@@ -28,8 +28,6 @@ class Community_Tour_Activator {
         self::upgrade( 10 );
         self::migrate_legacy_content();
 
-        Community_Tour_Docs_Service::create_or_assign_docs_page();
-
         // Flush rewrite rules on activation to make the dynamic tour routes work
         $base_slug = sanitize_title( get_option( 'ct_tour_base_slug', 'tour' ) );
         if ( empty( $base_slug ) ) {

@@ -28,7 +28,6 @@ function bp_activity_delete( $args ) {
 }
 function wp_register_style() {}
 function wp_enqueue_style() {}
-function plugins_url( $path ) { return 'https://example.test/' . $path; }
 function wp_trim_words( $text ) { return $text; }
 function wp_upload_dir() { return array( 'baseurl' => 'https://example.test/wp-content/uploads', 'basedir' => __DIR__, 'error' => false ); }
 function rest_url( $path = '' ) { return 'https://example.test/wp-json/' . $path; }

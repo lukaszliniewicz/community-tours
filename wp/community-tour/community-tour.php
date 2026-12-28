@@ -30,7 +30,8 @@ require_once plugin_dir_path( __FILE__ ) . 'includes/services/class-docs-media-d
 require_once plugin_dir_path( __FILE__ ) . 'includes/services/class-media-audit-service.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/services/class-media-storage.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/services/class-media-derivative-service.php';
-require_once plugin_dir_path( __FILE__ ) . 'includes/services/class-storage-health-service.php';
+require_once plugin_dir_path( __FILE__ ) . 'includes/services/class-app-identity-service.php';
+require_once plugin_dir_path( __FILE__ ) . 'includes/services/class-admin-notice-service.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/services/class-safe-http-client.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/services/class-rate-limit-service.php';
 
@@ -65,7 +66,6 @@ class Community_Tour_Plugin {
         
         // Add routing hooks
         add_action( 'init', array( $this, 'add_rewrite_rules' ) );
-        add_action( 'init', array( $this, 'ensure_docs_page' ), 9 );
         add_action( 'init', array( $this, 'ensure_help_rewrite_rules' ), 20 );
         add_filter( 'query_vars', array( $this, 'add_query_vars' ) );
         add_action( 'parse_request', array( $this, 'intercept_virtual_tour_request' ) );
@@ -88,7 +88,7 @@ class Community_Tour_Plugin {
         Community_Tour_Docs_Service::register_hooks();
         Community_Tour_Media_Storage::register_hooks();
         Community_Tour_Media_Derivative_Service::register_hooks();
-        Community_Tour_Storage_Health_Service::register_hooks();
+        Community_Tour_Admin_Notice_Service::register_hooks();
         
         // Initialize BuddyPress Integration
         new Community_Tour_BuddyPress();
@@ -148,10 +148,6 @@ class Community_Tour_Plugin {
             require_once plugin_dir_path( __FILE__ ) . 'includes/mcp/class-mcp-connect-adapter.php';
             Community_Tour_MCP_Connect_Adapter::register_resource( $catalog );
         }
-    }
-
-    public function ensure_docs_page() {
-        Community_Tour_Docs_Service::create_or_assign_docs_page();
     }
 
     public function ensure_help_rewrite_rules() {
@@ -488,11 +484,11 @@ JS
                 exit;
             }
 
-            $app_name = get_option('ct_pwa_app_name', 'Community Tour');
-            $short_name = get_option('ct_pwa_short_name', 'Tour');
+            $app_name = Community_Tour_App_Identity_Service::name();
+            $short_name = Community_Tour_App_Identity_Service::short_name();
             $theme_color = get_option('ct_pwa_theme_color', '#000000');
             $bg_color = get_option('ct_pwa_bg_color', '#ffffff');
-            $icon_url = get_option('ct_pwa_icon_url', '');
+            $icon_url = Community_Tour_App_Identity_Service::icon_url();
             $base_slug = sanitize_title( get_option( 'ct_tour_base_slug', 'tour' ) );
             if ( empty( $base_slug ) ) {
                 $base_slug = 'tour';
@@ -531,29 +527,12 @@ JS
                 'display' => 'standalone',
                 'background_color' => $bg_color,
                 'theme_color' => $theme_color,
-                'icons' => array()
+                'icons' => array(
+                    array( 'src' => $icon_url, 'sizes' => '192x192', 'type' => 'image/png', 'purpose' => 'any' ),
+                    array( 'src' => $icon_url, 'sizes' => '512x512', 'type' => 'image/png', 'purpose' => 'any' ),
+                    array( 'src' => $icon_url, 'sizes' => '512x512', 'type' => 'image/png', 'purpose' => 'maskable' ),
+                ),
             );
-
-            if ( $icon_url ) {
-                $manifest['icons'][] = array(
-                    'src' => $icon_url,
-                    'sizes' => '192x192',
-                    'type' => 'image/png',
-                    'purpose' => 'any'
-                );
-                $manifest['icons'][] = array(
-                    'src' => $icon_url,
-                    'sizes' => '512x512',
-                    'type' => 'image/png',
-                    'purpose' => 'any'
-                );
-                $manifest['icons'][] = array(
-                    'src' => $icon_url,
-                    'sizes' => '512x512',
-                    'type' => 'image/png',
-                    'purpose' => 'maskable'
-                );
-            }
 
             echo wp_json_encode($manifest);
             exit;
@@ -589,6 +568,46 @@ JS
         $wp->query_vars['pagename'] = $base_slug . '/' . $tour_slug;
     }
 
+    /** A page of the plugin between the header and footer of the theme, whichever kind of theme that is. */
+    private function print_in_theme( $html ) {
+        if ( ! wp_is_block_theme() ) {
+            get_header();
+            echo $html;
+            get_footer();
+            return;
+        }
+
+        // Its blocks have to be ready before the head, which prints their styles.
+        $parts = array();
+        foreach ( array( 'header', 'footer' ) as $name ) {
+            ob_start();
+            block_template_part( $name );
+            $parts[ $name ] = ob_get_clean();
+        }
+        ?>
+<!DOCTYPE html>
+<html <?php language_attributes(); ?>>
+<head>
+    <meta charset="<?php bloginfo( 'charset' ); ?>">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+        <?php if ( ! current_theme_supports( 'title-tag' ) ) : ?>
+    <title><?php echo esc_html( wp_get_document_title() ); ?></title>
+        <?php endif; ?>
+        <?php wp_head(); ?>
+</head>
+<body <?php body_class(); ?>>
+        <?php wp_body_open(); ?>
+    <div class="wp-site-blocks">
+        <header class="wp-block-template-part"><?php echo $parts['header']; ?></header>
+        <?php echo $html; ?>
+        <footer class="wp-block-template-part"><?php echo $parts['footer']; ?></footer>
+    </div>
+        <?php wp_footer(); ?>
+</body>
+</html>
+        <?php
+    }
+
     public function load_help_template() {
         if ( ! get_query_var( 'ct_tour_help' ) ) {
             return;
@@ -596,14 +615,14 @@ JS
 
         global $post, $wp_query;
 
-        $page_id = Community_Tour_Docs_Service::create_or_assign_docs_page();
-        $page    = $page_id > 0 ? get_post( $page_id ) : null;
+        $page = Community_Tour_Docs_Page_Service::get_assigned_page();
 
         if ( $wp_query ) {
             $wp_query->is_404  = false;
-            $wp_query->is_page = true;
-            $wp_query->is_singular = true;
+            $wp_query->is_home = false;
             if ( $page instanceof WP_Post ) {
+                $wp_query->is_page           = true;
+                $wp_query->is_singular       = true;
                 $wp_query->post              = $page;
                 $wp_query->posts             = array( $page );
                 $wp_query->post_count        = 1;
@@ -621,15 +640,13 @@ JS
             $did_setup_post = true;
         }
 
-        get_header();
-        echo '<main class="community-tour-help-section">';
         if ( $page instanceof WP_Post ) {
-            echo apply_filters( 'the_content', $page->post_content );
+            $content = apply_filters( 'the_content', $page->post_content );
         } else {
-            echo do_shortcode( '[community_tour_help]' );
+            $content = do_shortcode( '[community_tour_help]' );
+            add_filter( 'document_title_parts', static fn( $parts ) => array( 'title' => __( 'Help', 'community-tour' ), 'site' => get_bloginfo( 'name' ) ) );
         }
-        echo '</main>';
-        get_footer();
+        $this->print_in_theme( '<main class="community-tour-help-section">' . $content . '</main>' );
         if ( $did_setup_post ) {
             wp_reset_postdata();
         }
@@ -1167,8 +1184,9 @@ JS
         $config = $this->get_app_config();
 
         $this->register_asset_preloads( $entry, $config['cssUrl'] );
+        require_once plugin_dir_path( __FILE__ ) . 'includes/services/class-tour-admin-settings-service.php';
         wp_enqueue_script( $handle, $this->get_asset_url( $entry, $fallback ), array(), null, true );
-        wp_localize_script( $handle, 'communityTourAdminData', $config );
+        wp_localize_script( $handle, 'communityTourAdminData', $config + array( 'firstSteps' => Community_Tour_Tour_Admin_Settings_Service::get_first_steps() ) );
         $this->enqueue_media_picker();
     }
 }

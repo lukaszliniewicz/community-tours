@@ -116,7 +116,7 @@ function get_page_by_path( $path ) {
 }
 function wp_insert_post( $fields ) {
     $id = $GLOBALS['posts'] ? max( array_keys( $GLOBALS['posts'] ) ) + 1 : 1;
-    $GLOBALS['posts'][ $id ] = new WP_Post( array( 'ID' => $id ) + $fields );
+    $GLOBALS['posts'][ $id ] = new WP_Post( array( 'ID' => $id ) + $fields + array( 'post_name' => strtolower( $fields['post_title'] ) ) );
     $GLOBALS['writes'][] = 'insert';
     return $id;
 }
@@ -156,6 +156,9 @@ function sanitize_textarea_field( $value ) { return trim( strip_tags( (string) $
 function sanitize_mime_type( $value ) { return (string) $value; }
 function sanitize_hex_color( $value ) { return (string) $value; }
 function esc_url_raw( $value ) { return (string) $value; }
+function __( $text, $domain = '' ) { return $text; }
+function get_permalink( $post ) { return home_url( '/' . $post->post_name . '/' ); }
+function wp_is_using_https() { return true; }
 function home_url( $path = '' ) { return 'https://example.test' . $path; }
 function rest_url( $path = '' ) { return 'https://example.test/wp-json/' . ltrim( $path, '/' ); }
 function add_query_arg( $args, $url ) { return $url . ( false === strpos( $url, '?' ) ? '?' : '&' ) . http_build_query( $args ); }

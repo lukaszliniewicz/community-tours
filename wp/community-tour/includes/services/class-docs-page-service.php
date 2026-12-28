@@ -6,13 +6,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Owns the Help page and the addresses that lead to it.
  *
- * The plugin creates at most one page, once, and never edits a page afterwards.
- * The help address works with or without it.
+ * The help address needs no page. Until 1.13 the plugin created one, and where it
+ * exists it still decides whether the help is published.
  */
 class Community_Tour_Docs_Page_Service {
     private const HELP_SLUG = 'help';
-    private const HELP_TITLE = 'Help';
-    private const HELP_SHORTCODE = '[community_tour_help]';
     private const LEGACY_DOCS_SLUG = 'docs';
     private const LEGACY_DOCS_RULE = '^docs/?$';
     private const LEGACY_DOCS_QUERY = 'index.php?ct_legacy_docs=1';
@@ -35,54 +33,11 @@ class Community_Tour_Docs_Page_Service {
         return ! empty( $base_slug ) ? $base_slug : 'tour';
     }
 
-    private static function get_assigned_page() {
+    /** @return WP_Post|null */
+    public static function get_assigned_page() {
         $page_id = (int) get_option( 'ct_docs_page_id', 0 );
         $page    = $page_id > 0 ? get_post( $page_id ) : null;
         return ( $page instanceof WP_Post && 'page' === $page->post_type ) ? $page : null;
-    }
-
-    /**
-     * The assigned Help page, creating it on a site that has never had one.
-     *
-     * A stored ID, even one of 0 or of a page since deleted, means the question
-     * has been settled: nothing is created, adopted or changed.
-     *
-     * @return int Page ID, or 0 when there is none.
-     */
-    public static function create_or_assign_docs_page() {
-        if ( false !== get_option( 'ct_docs_page_id', false ) ) {
-            $page = self::get_assigned_page();
-            return $page ? (int) $page->ID : 0;
-        }
-
-        $parent_id = (int) get_option( 'ct_directory_page_id', 0 );
-        $parent    = $parent_id > 0 ? get_post( $parent_id ) : null;
-        if ( ! $parent instanceof WP_Post || 'page' !== $parent->post_type ) {
-            $parent = null;
-        }
-
-        $path = ( $parent ? get_page_uri( $parent ) . '/' : '' ) . self::HELP_SLUG;
-        if ( get_page_by_path( $path ) ) {
-            // The address already belongs to someone's page or file.
-            update_option( 'ct_docs_page_id', 0 );
-            return 0;
-        }
-
-        $page_id = wp_insert_post( array(
-            'post_title'   => self::HELP_TITLE,
-            'post_name'    => self::HELP_SLUG,
-            'post_status'  => 'publish',
-            'post_type'    => 'page',
-            'post_parent'  => $parent ? (int) $parent->ID : 0,
-            'post_content' => self::HELP_SHORTCODE,
-        ) );
-
-        if ( is_wp_error( $page_id ) || ! $page_id ) {
-            return 0;
-        }
-
-        update_option( 'ct_docs_page_id', (int) $page_id );
-        return (int) $page_id;
     }
 
     /**

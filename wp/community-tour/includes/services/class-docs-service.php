@@ -29,7 +29,7 @@ class Community_Tour_Docs_Service {
     const HELP_SHORTCODE  = '[community_tour_help]';
     const LEGACY_DOCS_SLUG = 'docs';
     const DEFAULT_HEADING = 'How to use the tours';
-    const DEFAULT_INTRO   = 'Clear guidance for people joining a tour and for people creating one, with screenshots and clips placed exactly where they help.';
+    const DEFAULT_INTRO   = 'For the people who travel, and for those who plan it.';
 
     public function __construct() {
         $this->markdown_service = new Community_Tour_Docs_Markdown_Service();
@@ -252,10 +252,6 @@ class Community_Tour_Docs_Service {
 
     public static function get_help_slug() {
         return Community_Tour_Docs_Page_Service::get_help_slug();
-    }
-
-    public static function create_or_assign_docs_page() {
-        return Community_Tour_Docs_Page_Service::create_or_assign_docs_page();
     }
 
     public function get_docs_page_url() {

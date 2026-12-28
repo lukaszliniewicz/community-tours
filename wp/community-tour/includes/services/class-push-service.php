@@ -7,6 +7,8 @@ use Minishlink\WebPush\WebPush;
 use Minishlink\WebPush\Subscription;
 use Minishlink\WebPush\VAPID;
 
+require_once __DIR__ . '/class-app-identity-service.php';
+
 class Community_Tour_Push_Service {
     private const MAX_SUBSCRIPTIONS_PER_USER = 10;
     private const TIMEOUT_SECONDS = 10;
@@ -90,6 +92,21 @@ class Community_Tour_Push_Service {
         return false !== openssl_pkey_get_public(
             "-----BEGIN PUBLIC KEY-----\n" . chunk_split( base64_encode( $der ), 64, "\n" ) . "-----END PUBLIC KEY-----\n"
         );
+    }
+
+    /**
+     * A pair of keys by which the push services know this website.
+     *
+     * @return string[] Public and private, or two empty ones where this server cannot make any.
+     */
+    public static function create_keys() {
+        try {
+            $keys = VAPID::createVapidKeys();
+            return array( $keys['publicKey'], $keys['privateKey'] );
+        } catch ( Throwable $error ) {
+            error_log( 'Community Tour: no keys for push messages could be made: ' . $error->getMessage() );
+            return array( '', '' );
+        }
     }
 
     /** @return true|WP_Error For the settings screen, before keys are saved. */
@@ -196,8 +213,8 @@ class Community_Tour_Push_Service {
             'title' => $title,
             'body'  => $body,
             'url'   => $url,
-            'icon'  => get_option( 'ct_pwa_icon_url', '' ),
-            'badge' => get_option( 'ct_pwa_icon_url', '' ),
+            'icon'  => Community_Tour_App_Identity_Service::icon_url(),
+            'badge' => Community_Tour_App_Identity_Service::icon_url(),
             'tag'   => self::get_tag( $title, $body, $url ),
         ) );
 

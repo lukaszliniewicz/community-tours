@@ -282,7 +282,7 @@ export default function DirectoryApp() {
                             <h3 className="text-2xl font-bold text-slate-800">{year}</h3>
                             <div className="h-px bg-slate-200 flex-1"></div>
                         </div>
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,18rem),1fr))] gap-6">
                             {yearTours.map(tour => (
                                 <div 
                                     key={tour.id} 
