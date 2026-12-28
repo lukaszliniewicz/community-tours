@@ -17,6 +17,7 @@ import {
     UNASSIGNED
 } from './batchUploadModel';
 import { getStopTextClass } from '../../utils/stopColor';
+import { __, _n, sprintf } from '../../i18n';
 
 const DROP_TARGET = ['ring-2', 'ring-indigo-400', 'bg-indigo-50'];
 
@@ -40,7 +41,8 @@ const PhotoTile = React.memo(function PhotoTile({
 }) {
     const label = formatCaptureLabel(file, { short: true });
     const uploadNote = describeUploadState(file, uploadState);
-    const kind = file.isVideo ? 'video' : 'photo';
+    const chooseLabel = sprintf(file.isVideo ? __('Choose video %s') : __('Choose photo %s'), file.name);
+    const openLabel = sprintf(file.isVideo ? __('Open video %s') : __('Open photo %s'), file.name);
 
     return (
         <div
@@ -67,7 +69,7 @@ const PhotoTile = React.memo(function PhotoTile({
                 <button
                     type="button"
                     onClick={() => (isSelecting ? toggleFileSelection(file.id) : onOpen(file.id))}
-                    aria-label={isSelecting ? `Choose ${kind} ${file.name}` : `Open ${kind} ${file.name}`}
+                    aria-label={isSelecting ? chooseLabel : openLabel}
                     className="absolute inset-0 h-full w-full"
                 >
                     {file.isVideo ? (
@@ -80,7 +82,7 @@ const PhotoTile = React.memo(function PhotoTile({
                     type="button"
                     onClick={() => toggleFileSelection(file.id)}
                     aria-pressed={isSelected}
-                    aria-label={`Choose ${kind} ${file.name}`}
+                    aria-label={chooseLabel}
                     className="absolute left-0 top-0 flex h-11 w-11 items-start justify-start p-1.5"
                 >
                     <span className={`flex h-6 w-6 items-center justify-center rounded-full border-2 border-white text-xs text-white shadow ${isSelected ? 'bg-indigo-600' : 'bg-slate-900/50'}`}>
@@ -88,7 +90,7 @@ const PhotoTile = React.memo(function PhotoTile({
                     </span>
                 </button>
                 {hasAnnotations(file.annotations) && (
-                    <span className="pointer-events-none absolute right-1.5 top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-slate-900/70 text-xs text-white" title="Has a drawing">
+                    <span className="pointer-events-none absolute right-1.5 top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-slate-900/70 text-xs text-white" title={__('Has a drawing')}>
                         <Icon name="pen-nib" />
                     </span>
                 )}
@@ -103,8 +105,8 @@ const PhotoTile = React.memo(function PhotoTile({
             <div className="hidden md:block">
                 <MentionInput
                     as="input"
-                    placeholder="Caption"
-                    ariaLabel={`Caption: ${file.name}`}
+                    placeholder={__('Caption')}
+                    ariaLabel={sprintf(__('Caption: %s'), file.name)}
                     className="min-h-9 w-full rounded border border-slate-300 bg-white px-2 text-xs text-slate-800 outline-none focus:border-indigo-500"
                     value={file.caption || ''}
                     onChange={(e) => updateFileCaption(file.id, e.target.value)}
@@ -183,7 +185,7 @@ export const BatchBucketSection = React.memo(function BatchBucketSection({
                     onClick={() => metaKey && updateBucketMeta(metaKey, { expanded: true })}
                     className="min-h-11 shrink-0 px-2 text-sm font-bold text-indigo-700 hover:text-indigo-900"
                 >
-                    Add text
+                    {__('Add text')}
                 </button>
             </div>
         );
@@ -198,22 +200,31 @@ export const BatchBucketSection = React.memo(function BatchBucketSection({
             <div className="mb-3 flex items-center gap-2">
                 {marker}
                 <h3 className="min-w-0 flex-1 text-base font-bold leading-snug text-slate-800">{title}</h3>
-                {fileArray.length > 0 && <span className="shrink-0 text-sm text-slate-600">{fileArray.length} {fileArray.length === 1 ? 'photo' : 'photos'}</span>}
+                {fileArray.length > 0 && <span className="shrink-0 text-sm text-slate-600">{sprintf(_n('%d photo', '%d photos', fileArray.length), fileArray.length)}</span>}
                 {metaKey && fileArray.length === 0 && (
                     <button type="button" onClick={() => updateBucketMeta(metaKey, { content: '', expanded: false, rating: 0 })} className="min-h-11 shrink-0 px-2 text-sm font-bold text-slate-700 hover:text-slate-900">
-                        Remove
+                        {__('Remove')}
                     </button>
                 )}
             </div>
 
             {isUnassigned && (
-                <p className="mb-3 text-sm text-slate-800">These say neither where nor clearly when they were taken. Press a photo to choose its place, or mark several first.</p>
+                <p className="mb-3 text-sm text-slate-800">{__('These say neither where nor clearly when they were taken. Press a photo to choose its place, or mark several first.')}</p>
             )}
             {isCustom && clusterByPlaceAndDay(fileArray).length > 1 && (
-                <p className="mb-3 text-sm text-slate-600">These are from {clusterByPlaceAndDay(fileArray).length} different places or days, so each becomes its own story. The text below goes with the first.</p>
+                <p className="mb-3 text-sm text-slate-600">{sprintf(_n(
+                    'These are from %d different place or day, so each becomes its own story. The text below goes with the first.',
+                    'These are from %d different places or days, so each becomes its own story. The text below goes with the first.',
+                    clusterByPlaceAndDay(fileArray).length
+                ), clusterByPlaceAndDay(fileArray).length)}</p>
             )}
             {!isCustom && !isUnassigned && fileArray.length > MAX_STORY_MEDIA && (
-                <p className="mb-3 text-sm text-slate-600">A story holds {MAX_STORY_MEDIA} photos, so these become {Math.ceil(fileArray.length / MAX_STORY_MEDIA)} stories.</p>
+                <p className="mb-3 text-sm text-slate-600">{sprintf(
+                    /* translators: 1: photos a story holds, 2: number of stories */
+                    _n('A story holds %1$d photos, so these become %2$d story.', 'A story holds %1$d photos, so these become %2$d stories.', Math.ceil(fileArray.length / MAX_STORY_MEDIA)),
+                    MAX_STORY_MEDIA,
+                    Math.ceil(fileArray.length / MAX_STORY_MEDIA)
+                )}</p>
             )}
 
             {fileArray.length > 0 && (
@@ -247,7 +258,7 @@ export const BatchBucketSection = React.memo(function BatchBucketSection({
                     onClick={() => beginMapAssignment(fileArray.map(f => f.id))}
                     className="mt-3 min-h-12 w-full rounded-lg border border-slate-300 bg-white px-4 text-sm font-bold text-slate-800 transition-colors hover:bg-slate-100"
                 >
-                    {fileArray.length === 1 ? 'Place it on the map' : `Place all ${fileArray.length} on the map`}
+                    {sprintf(_n('Place it on the map', 'Place all %d on the map', fileArray.length), fileArray.length)}
                 </button>
             )}
 
@@ -256,8 +267,8 @@ export const BatchBucketSection = React.memo(function BatchBucketSection({
                     <MentionInput
                         as="textarea"
                         rows={3}
-                        placeholder={fileArray.length > 0 ? 'Write about these photos' : 'Write about this stop'}
-                        ariaLabel={`Text: ${title}`}
+                        placeholder={fileArray.length > 0 ? __('Write about these photos') : __('Write about this stop')}
+                        ariaLabel={sprintf(__('Text: %s'), title)}
                         className="block w-full resize-y rounded-lg border border-slate-300 bg-white p-3 text-base text-slate-800 outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
                         value={meta.content || ''}
                         onChange={(e) => updateBucketMeta(metaKey, { content: e.target.value })}
@@ -266,7 +277,7 @@ export const BatchBucketSection = React.memo(function BatchBucketSection({
                     {canUseParticipantVisibility && (
                         <ParticipantsOnlyField visibility={meta.visibility} onChange={(visibility) => updateBucketMeta(metaKey, { visibility })} />
                     )}
-                    <MoreOptions set={[meta.rating > 0 && `${meta.rating} out of 5 stars`]}>
+                    <MoreOptions set={[meta.rating > 0 && sprintf(__('%s out of 5 stars'), meta.rating)]}>
                         <RatingField value={meta.rating} onChange={(rating) => updateBucketMeta(metaKey, { rating })} />
                     </MoreOptions>
                 </div>
@@ -296,10 +307,10 @@ export const BatchDaySection = React.memo(function BatchDaySection({ group, stat
                 </h2>
                 <span className="shrink-0 text-sm text-slate-600">
                     {stats.photoCount > 0
-                        ? `${stats.photoCount} ${stats.photoCount === 1 ? 'photo' : 'photos'}`
+                        ? sprintf(_n('%d photo', '%d photos', stats.photoCount), stats.photoCount)
                         : stats.storyDetailCount > 0
-                            ? 'Text only'
-                            : `${group.stops.length} ${group.stops.length === 1 ? 'stop' : 'stops'}`}
+                            ? __('Text only')
+                            : sprintf(_n('%d stop', '%d stops', group.stops.length), group.stops.length)}
                 </span>
             </button>
 

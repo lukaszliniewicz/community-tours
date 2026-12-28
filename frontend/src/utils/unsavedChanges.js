@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef } from 'react';
 
 import { useToast } from '../context/ToastContext';
+import { __ } from '../i18n';
 
 // Each form and whether it is being sent.
 const unsavedForms = new Map();
@@ -15,8 +16,8 @@ export function useConfirmDiscard() {
     // Pressing Back twice asks one question, not two.
     return useCallback(() => {
         openQuestion ??= ([...unsavedForms.values()].includes(true)
-            ? confirmAction('What you have written is still being sent. If you leave now, it may or may not arrive.', 'Leave now?', 'Leave', 'Stay')
-            : confirmAction('What you have written has not been saved. Discard it?', 'Unsaved changes', 'Discard', 'Keep writing')
+            ? confirmAction(__('What you have written is still being sent. If you leave now, it may or may not arrive.'), __('Leave now?'), __('Leave'), __('Stay'))
+            : confirmAction(__('What you have written has not been saved. Discard it?'), __('Unsaved changes'), __('Discard'), __('Keep writing'))
         ).finally(() => { openQuestion = null; });
         return openQuestion;
     }, [confirmAction]);

@@ -7,6 +7,7 @@ import SearchWorker from '../workers/searchWorker?worker';
 import { wrap } from 'comlink';
 import Icon from './Icon';
 import { useDialog } from './ui/useDialog';
+import { __, sprintf } from '../i18n';
 
 const worker = new SearchWorker();
 const searchApi = wrap(worker);
@@ -146,40 +147,40 @@ export default function SearchModal({ onClose }) {
 
     return (
         <div className="fixed inset-0 z-[1000005] flex items-start justify-center bg-slate-950/70 sm:p-6" onClick={onClose}>
-            <div ref={dialogRef} role="dialog" aria-modal="true" aria-label="Search" tabIndex={-1} className="outline-none w-full flex h-full max-w-3xl flex-col overflow-hidden bg-slate-50 shadow-2xl sm:mt-10 sm:h-auto sm:rounded-2xl animate-in fade-in zoom-in-95 duration-200" onClick={e => e.stopPropagation()}>
+            <div ref={dialogRef} role="dialog" aria-modal="true" aria-label={__('Search')} tabIndex={-1} className="outline-none w-full flex h-full max-w-3xl flex-col overflow-hidden bg-slate-50 shadow-2xl sm:mt-10 sm:h-auto sm:rounded-2xl animate-in fade-in zoom-in-95 duration-200" onClick={e => e.stopPropagation()}>
                 <div className="flex shrink-0 items-center gap-3 border-b border-slate-200 bg-white py-2 pl-4 pr-2">
                     <Icon name="magnifying-glass" className="text-lg text-slate-600" />
                     <input
                         data-autofocus
                         type="search"
-                        aria-label="Search the tour"
+                        aria-label={__('Search the tour')}
                         value={query}
                         onChange={e => setQuery(e.target.value)}
-                        placeholder="Search stops and stories"
+                        placeholder={__('Search stops and stories')}
                         className="flex-1 bg-transparent outline-none min-h-11 text-lg text-slate-800 placeholder:text-slate-500 min-w-0"
                     />
-                    <button type="button" onClick={onClose} aria-label="Close search" className="h-11 shrink-0 rounded-full px-3 text-sm font-bold text-slate-700 transition-colors hover:bg-slate-100">
-                        Close
+                    <button type="button" onClick={onClose} aria-label={__('Close search')} className="h-11 shrink-0 rounded-full px-3 text-sm font-bold text-slate-700 transition-colors hover:bg-slate-100">
+                        {__('Close')}
                     </button>
                 </div>
 
                 <div className="min-h-0 flex-1 overflow-y-auto custom-scrollbar p-4 sm:max-h-[70dvh] sm:p-5">
                     {!hasQuery ? (
-                        <p className="px-2 py-6 text-center text-base text-slate-600">Type a place, a topic or a person. The search looks in stops, stories and photo captions.</p>
+                        <p className="px-2 py-6 text-center text-base text-slate-600">{__('Type a place, a topic or a person. The search looks in stops, stories and photo captions.')}</p>
                     ) : isSearching && totalResults === 0 ? (
                         <div role="status" className="text-center py-12 px-6 font-bold text-slate-600">
-                            <Icon name="circle-notch" className="animate-spin mr-2" /> Searching...
+                            <Icon name="circle-notch" className="animate-spin mr-2" /> {__('Searching...')}
                         </div>
                     ) : totalResults === 0 ? (
                         <div className="text-center py-12 px-6 text-slate-600">
-                            <p className="text-base font-bold text-slate-800">Nothing found for “{query}”</p>
-                            <p className="text-sm mt-1">Try a shorter word, or the name of a place or a person.</p>
+                            <p className="text-base font-bold text-slate-800">{sprintf(__('Nothing found for “%s”'), query)}</p>
+                            <p className="text-sm mt-1">{__('Try a shorter word, or the name of a place or a person.')}</p>
                         </div>
                     ) : (
                         <div className="space-y-5">
                             {results.stops.length > 0 && (
                                 <section>
-                                    <h2 className="mb-2 px-1 text-base font-bold text-slate-800">Stops</h2>
+                                    <h2 className="mb-2 px-1 text-base font-bold text-slate-800">{__('Stops')}</h2>
                                     <div className="space-y-2">
                                         {results.stops.map(result => <ResultCard key={result.id} result={result} onOpen={openResult} />)}
                                     </div>
@@ -187,7 +188,7 @@ export default function SearchModal({ onClose }) {
                             )}
                             {results.stories.length > 0 && (
                                 <section>
-                                    <h2 className="mb-2 px-1 text-base font-bold text-slate-800">Stories</h2>
+                                    <h2 className="mb-2 px-1 text-base font-bold text-slate-800">{__('Stories')}</h2>
                                     <div className="space-y-2">
                                         {results.stories.map(result => <ResultCard key={result.id} result={result} onOpen={openResult} />)}
                                     </div>

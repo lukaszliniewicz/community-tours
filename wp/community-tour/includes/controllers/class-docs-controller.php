@@ -110,7 +110,7 @@ class Community_Tour_Docs_Controller {
         $tour_service = new Community_Tour_Tour_Service();
         $tour = $tour_service->get_tour( $tour_id );
         if ( ! $tour ) {
-            return new WP_Error( 'not_found', 'Tour not found.', array( 'status' => 404 ) );
+            return new WP_Error( 'not_found', __( 'Tour not found.', 'community-tour' ), array( 'status' => 404 ) );
         }
 
         if ( ! class_exists( 'Community_Tour_Tour_Controller' ) ) {
@@ -120,7 +120,7 @@ class Community_Tour_Docs_Controller {
         $tour_controller = new Community_Tour_Tour_Controller();
         $access = $tour_controller->get_tour_access_state( $tour, $request );
         if ( empty( $access['can_view'] ) ) {
-            return new WP_Error( 'forbidden', 'You cannot view documentation for this tour.', array( 'status' => 403 ) );
+            return new WP_Error( 'forbidden', __( 'You cannot view documentation for this tour.', 'community-tour' ), array( 'status' => 403 ) );
         }
 
         return true;
@@ -157,7 +157,7 @@ class Community_Tour_Docs_Controller {
     public function can_view_media_item( $request ) {
         $item = $this->service->get_raw_media_item( (int) $request['id'] );
         if ( ! $item ) {
-            return new WP_Error( 'not_found', 'Documentation media was not found.', array( 'status' => 404 ) );
+            return new WP_Error( 'not_found', __( 'Documentation media was not found.', 'community-tour' ), array( 'status' => 404 ) );
         }
         if ( 'tour' !== ( $item['scope'] ?? '' ) ) {
             return true;
@@ -242,7 +242,7 @@ class Community_Tour_Docs_Controller {
         $tour_id  = (int) $request->get_param( 'tour_id' );
         $markdown = $request->get_param( 'markdown' );
         if ( ! is_string( $markdown ) ) {
-            return new WP_Error( 'missing_markdown', 'No help text was sent, so nothing was changed.', array( 'status' => 400 ) );
+            return new WP_Error( 'missing_markdown', __( 'No help text was sent, so nothing was changed.', 'community-tour' ), array( 'status' => 400 ) );
         }
         // Editors loaded before revisions existed send none and are not checked.
         $revision = $request->get_param( 'base_revision' );
@@ -325,7 +325,7 @@ class Community_Tour_Docs_Controller {
             $content_length > self::MAX_MEDIA_METADATA_BODY_BYTES
             || ( is_string( $body ) && strlen( $body ) > self::MAX_MEDIA_METADATA_BODY_BYTES )
         ) {
-            return new WP_Error( 'docs_media_metadata_too_large', 'Media metadata may not exceed 256 KiB.', array( 'status' => 413 ) );
+            return new WP_Error( 'docs_media_metadata_too_large', __( 'Media metadata may not exceed 256 KiB.', 'community-tour' ), array( 'status' => 413 ) );
         }
         $limited = community_tour_rate_limit_request( 'docs_media_update', 600, HOUR_IN_SECONDS );
         if ( is_wp_error( $limited ) ) {
@@ -344,14 +344,14 @@ class Community_Tour_Docs_Controller {
             $annotations = $request->get_param( 'annotations' );
             $annotations_json = is_string( $annotations ) ? $annotations : wp_json_encode( $annotations );
             if ( ! is_string( $annotations_json ) || strlen( $annotations_json ) > self::MAX_ANNOTATION_BYTES ) {
-                return new WP_Error( 'docs_annotations_too_large', 'Media annotations may not exceed 256 KiB.', array( 'status' => 413 ) );
+                return new WP_Error( 'docs_annotations_too_large', __( 'Media annotations may not exceed 256 KiB.', 'community-tour' ), array( 'status' => 413 ) );
             }
             $metadata['annotations'] = $annotations;
         }
 
         $result = $this->service->update_media( (int) $request['id'], $metadata, $request );
         if ( ! $result ) {
-            return new WP_Error( 'not_found', 'Media slot not found.', array( 'status' => 404 ) );
+            return new WP_Error( 'not_found', __( 'Media slot not found.', 'community-tour' ), array( 'status' => 404 ) );
         }
 
         return rest_ensure_response( $result );

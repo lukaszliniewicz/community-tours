@@ -4,6 +4,7 @@ import { UPLOAD_ACCEPT } from '../utils/heicUtils';
 import { checkUploadFile, uploadFileChunked } from '../utils/uploadUtil';
 import { runUploads } from './batch-upload/uploadRunner';
 import Icon from './Icon';
+import { __, sprintf } from '../i18n';
 
 /**
  * `onUploadComplete` receives the files that uploaded. Failed ones stay listed
@@ -11,7 +12,7 @@ import Icon from './Icon';
  * `onBusyChange` (optional) lets the form hold its Post or Save button, and
  * `onFailedChange` (optional) tells it how many files are waiting for "Try again".
  */
-export default function ChunkedUploader({ onUploadComplete, onBusyChange, onFailedChange, tourId, tourTimeZone = 'UTC', multiple = false, label = 'Choose files' }) {
+export default function ChunkedUploader({ onUploadComplete, onBusyChange, onFailedChange, tourId, tourTimeZone = 'UTC', multiple = false, label = __('Choose files') }) {
     const [progress, setProgress] = useState(null);
     const [failed, setFailed] = useState([]);
     const controllerRef = useRef(null);
@@ -65,7 +66,7 @@ export default function ChunkedUploader({ onUploadComplete, onBusyChange, onFail
         const uploaded = items.map(item => results.get(item.id)).filter(Boolean);
         setFailed(cancelled ? [] : errors.map(({ item, error }) => ({ file: item.file, error })));
         if (errors.length && !cancelled) {
-            toast?.addToast(`Not uploaded: ${errors.map(({ item }) => item.file.name).join(', ')}`, 'error');
+            toast?.addToast(sprintf(__('Not uploaded: %s'), errors.map(({ item }) => item.file.name).join(', ')), 'error');
         }
         if (uploaded.length) onUploadComplete?.(uploaded);
     };
@@ -99,21 +100,21 @@ export default function ChunkedUploader({ onUploadComplete, onBusyChange, onFail
             )}
             {uploading && (
                 <div className="flex items-center gap-3">
-                    <div role="progressbar" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100} aria-label="Upload" className="flex-1 bg-slate-100 rounded-full h-2.5 overflow-hidden border border-slate-200">
+                    <div role="progressbar" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100} aria-label={__('Upload')} className="flex-1 bg-slate-100 rounded-full h-2.5 overflow-hidden border border-slate-200">
                         <div className="bg-indigo-500 h-2.5 rounded-full transition-all duration-300" style={{ width: `${progress}%` }}></div>
                     </div>
-                    <button type="button" onClick={() => controllerRef.current?.abort()} className="min-h-11 rounded-lg bg-slate-200 px-4 text-sm font-bold text-slate-800">Cancel</button>
+                    <button type="button" onClick={() => controllerRef.current?.abort()} className="min-h-11 rounded-lg bg-slate-200 px-4 text-sm font-bold text-slate-800">{__('Cancel')}</button>
                 </div>
             )}
             {failed.length > 0 && (
                 <div role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm">
-                    <p className="font-bold text-red-700">Not uploaded: {failed.length}</p>
+                    <p className="font-bold text-red-700">{sprintf(__('Not uploaded: %d'), failed.length)}</p>
                     <ul className="my-1">
                         {failed.map((item, index) => (
                             <li key={index} className="break-all text-slate-700"><strong>{item.file.name}</strong>: {item.error}</li>
                         ))}
                     </ul>
-                    <button type="button" onClick={() => upload(failed.map(item => item.file))} className="min-h-11 rounded-lg bg-indigo-600 px-4 font-bold text-white">Try again</button>
+                    <button type="button" onClick={() => upload(failed.map(item => item.file))} className="min-h-11 rounded-lg bg-indigo-600 px-4 font-bold text-white">{__('Try again')}</button>
                 </div>
             )}
         </div>

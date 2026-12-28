@@ -23,6 +23,7 @@ import {
 import { enablePush, getPushSubscription, isPushAvailable } from './pushAlerts';
 import { useShowToday } from './useShowToday';
 import { useTourSharing } from './useTourSharing';
+import { __, sprintf } from '../../i18n';
 
 const rowClass = 'flex min-h-12 w-full items-center gap-3 px-5 py-2 text-left text-base font-semibold text-slate-800 transition-colors hover:bg-slate-100 md:min-h-11 md:text-sm';
 
@@ -33,7 +34,7 @@ export function ProfileAvatar({ className = 'h-full w-full' }) {
 
 const useUserName = () => {
   const currentUser = useTourStore((state) => state.currentUser);
-  return currentUser?.name || window.communityTourData?.userName || 'My account';
+  return currentUser?.name || window.communityTourData?.userName || __('My account');
 };
 
 /** One line of the menu: a button, or a link when it has an address. */
@@ -91,12 +92,13 @@ function MenuChoice({ icon, label, onChoose, options, value }) {
 
 function SaveRow({ device, onClick }) {
   const { copy, done, isSaving, total } = useSavedCopy();
-  const progress = total > 0 ? `Saving ${done} of ${total}` : 'Saving...';
-  if (!copy && !isSaving) return <MenuRow icon="download" onClick={onClick}>Save on this {device}</MenuRow>;
+  const progress = total > 0 ? sprintf(__('Saving %1$s of %2$s'), done, total) : __('Saving...');
+  const isPhone = device === 'phone';
+  if (!copy && !isSaving) return <MenuRow icon="download" onClick={onClick}>{isPhone ? __('Save on this phone') : __('Save on this device')}</MenuRow>;
   return (
     <MenuRow icon="check-circle" onClick={onClick}>
-      <span className="block">Saved on this {device}</span>
-      <span className="block text-sm font-normal text-slate-600 md:text-xs">{isSaving ? progress : `As of ${formatDateTime(copy.savedAt)}`}</span>
+      <span className="block">{isPhone ? __('Saved on this phone') : __('Saved on this device')}</span>
+      <span className="block text-sm font-normal text-slate-600 md:text-xs">{isSaving ? progress : sprintf(__('As of %s'), formatDateTime(copy.savedAt))}</span>
     </MenuRow>
   );
 }
@@ -123,16 +125,16 @@ function AccountRows({ close, onNotificationSettings }) {
 
   return (
     <>
-      <MenuRow icon="bookmark" onClick={act(() => setShowProfileView(true))}>My stories and bookmarks</MenuRow>
-      {!savedAt && <MenuRow icon="bell" onClick={act(onNotificationSettings)}>Notifications</MenuRow>}
+      <MenuRow icon="bookmark" onClick={act(() => setShowProfileView(true))}>{__('My stories and bookmarks')}</MenuRow>
+      {!savedAt && <MenuRow icon="bell" onClick={act(onNotificationSettings)}>{__('Notifications')}</MenuRow>}
       {pushAvailable && !savedAt && !isSubscribed && (
         <MenuRow
           icon="bell"
           onClick={act(() => enablePush()
-            .then(() => addToast('Alerts are on for this device.', 'success'))
-            .catch((error) => addToast(`Alerts could not be turned on. ${error?.message || ''}`.trim(), 'error')))}
+            .then(() => addToast(__('Alerts are on for this device.'), 'success'))
+            .catch((error) => addToast(sprintf(__('Alerts could not be turned on. %s'), error?.message || '').trim(), 'error')))}
         >
-          Turn on alerts on this device
+          {__('Turn on alerts on this device')}
         </MenuRow>
       )}
     </>
@@ -141,7 +143,7 @@ function AccountRows({ close, onNotificationSettings }) {
 
 function LogoutRow() {
   const logoutUrl = getLogoutUrl();
-  return logoutUrl ? <MenuRow icon="arrow-right-from-bracket" href={logoutUrl}>Log out</MenuRow> : null;
+  return logoutUrl ? <MenuRow icon="arrow-right-from-bracket" href={logoutUrl}>{__('Log out')}</MenuRow> : null;
 }
 
 /** Everything the tour offers, in plain words. The phone also finds its account and the stop filter here. */
@@ -198,13 +200,13 @@ function MenuItems({ close, installPWA, isInstallable, isPhone, layout, onAddSto
     setTourFullscreenTab(tab);
   });
   const mapViews = [
-    ['timeline', isPhone ? 'Day by day' : 'Map and day by day', 'list'],
-    ['map-only', isPhone ? 'Map' : 'Map only', 'map'],
+    ['timeline', isPhone ? __('Day by day') : __('Map and day by day'), 'list'],
+    ['map-only', isPhone ? __('Map') : __('Map only'), 'map'],
   ].filter(([view]) => !savedAt && enabledViews.includes(view));
   const saveStartView = (view) => {
     localStorage.setItem('ct_pref_layout', view);
     setStartView(view);
-    addToast(`Tours will open with ${view === 'timeline' ? 'the days' : 'the map'} on this device.`, 'success');
+    addToast(view === 'timeline' ? __('Tours will open with the days on this device.') : __('Tours will open with the map on this device.'), 'success');
   };
 
   return (
@@ -219,18 +221,18 @@ function MenuItems({ close, installPWA, isInstallable, isPhone, layout, onAddSto
           ) : (
             <>
               <a href={getLoginUrl()} className="flex min-h-12 items-center justify-center rounded-xl bg-indigo-600 px-4 text-base font-bold text-white hover:bg-indigo-700">
-                <Icon name="arrow-right-to-bracket" className="mr-2" /> Log in
+                <Icon name="arrow-right-to-bracket" className="mr-2" /> {__('Log in')}
               </a>
-              <p className="mt-2 text-sm text-slate-600">Travellers log in to add stories and save bookmarks. You come back to this tour.</p>
+              <p className="mt-2 text-sm text-slate-600">{__('Travellers log in to add stories and save bookmarks. You come back to this tour.')}</p>
             </>
           )}
           {canPostStory && (
             <div className="grid grid-cols-2 gap-2">
               <button type="button" onClick={act(onAddStory)} className="flex min-h-12 items-center justify-center rounded-xl bg-indigo-600 px-3 text-base font-bold text-white hover:bg-indigo-700">
-                <Icon name="plus" className="mr-2" /> Add story
+                <Icon name="plus" className="mr-2" /> {__('Add story')}
               </button>
               <button type="button" onClick={act(() => setShowBatchWizard(true))} className="flex min-h-12 items-center justify-center rounded-xl bg-indigo-100 px-3 text-base font-bold text-indigo-800 hover:bg-indigo-200">
-                <Icon name="images" className="mr-2" /> Many photos
+                <Icon name="images" className="mr-2" /> {__('Many photos')}
               </button>
             </div>
           )}
@@ -238,21 +240,21 @@ function MenuItems({ close, installPWA, isInstallable, isPhone, layout, onAddSto
       )}
       {isPhone && <Divider />}
 
-      {isPhone && showToday && <MenuRow icon="calendar-day" onClick={act(showToday)}>Today</MenuRow>}
-      <MenuRow icon="circle-info" onClick={openTab('overview')}>About this tour</MenuRow>
-      <MenuRow icon="calendar" onClick={openTab('itinerary')}>Itinerary</MenuRow>
-      {hasAccommodation && <MenuRow icon="bed" onClick={openTab('accommodation')}>Accommodation</MenuRow>}
-      {enabledViews.includes('stories') && <MenuRow icon="comments" onClick={openTab('stories')}>Stories</MenuRow>}
+      {isPhone && showToday && <MenuRow icon="calendar-day" onClick={act(showToday)}>{__('Today')}</MenuRow>}
+      <MenuRow icon="circle-info" onClick={openTab('overview')}>{__('About this tour')}</MenuRow>
+      <MenuRow icon="calendar" onClick={openTab('itinerary')}>{__('Itinerary')}</MenuRow>
+      {hasAccommodation && <MenuRow icon="bed" onClick={openTab('accommodation')}>{__('Accommodation')}</MenuRow>}
+      {enabledViews.includes('stories') && <MenuRow icon="comments" onClick={openTab('stories')}>{__('Stories')}</MenuRow>}
       {getVisibleDocuments(tourDetails, isLoggedIn).length > 0 && (
-        <MenuRow icon="folder-open" onClick={act(() => setShowTourDocs(true))}>Documents</MenuRow>
+        <MenuRow icon="folder-open" onClick={act(() => setShowTourDocs(true))}>{__('Documents')}</MenuRow>
       )}
       {enabledViews.includes('slideshow') && (
-        <MenuRow icon="play" isCurrent={layout === 'slideshow'} onClick={act(() => setLayout('slideshow'))}>Slideshow</MenuRow>
+        <MenuRow icon="play" isCurrent={layout === 'slideshow'} onClick={act(() => setLayout('slideshow'))}>{__('Slideshow')}</MenuRow>
       )}
-      {isPhone && canShareTour && <MenuRow icon="share-nodes" onClick={act(onShare)}>Share this tour</MenuRow>}
-      {canEdit && <MenuRow icon="bullhorn" onClick={act(() => setShowAnnouncementDialog(true))}>Write an announcement</MenuRow>}
-      {isPhone && canEdit && <MenuRow icon="pen-to-square" onClick={act(onOpenCreator)}>Edit this tour</MenuRow>}
-      {calendarOffer && <MenuRow icon="calendar-plus" onClick={act(() => setShowCalendarDialog(true))}>Add to my calendar</MenuRow>}
+      {isPhone && canShareTour && <MenuRow icon="share-nodes" onClick={act(onShare)}>{__('Share this tour')}</MenuRow>}
+      {canEdit && <MenuRow icon="bullhorn" onClick={act(() => setShowAnnouncementDialog(true))}>{__('Write an announcement')}</MenuRow>}
+      {isPhone && canEdit && <MenuRow icon="pen-to-square" onClick={act(onOpenCreator)}>{__('Edit this tour')}</MenuRow>}
+      {calendarOffer && <MenuRow icon="calendar-plus" onClick={act(() => setShowCalendarDialog(true))}>{__('Add to my calendar')}</MenuRow>}
       {!savedAt && canWorkOffline() && <SaveRow device={isPhone ? 'phone' : 'device'} onClick={act(onSaveTour)} />}
 
       {(isPhone || !savedAt) && <Divider />}
@@ -267,13 +269,13 @@ function MenuItems({ close, installPWA, isInstallable, isPhone, layout, onAddSto
             setMapClickLocation(null);
           })}
         >
-          Show the whole route
+          {__('Show the whole route')}
         </MenuRow>
       )}
       {isPhone && (
         <MenuChoice
           icon="filter"
-          label="Stops shown"
+          label={__('Stops shown')}
           options={getStopFilterOptions(tourDetails)}
           value={stopTypeFilter}
           onChoose={(filter) => act(() => setStopTypeFilter(filter))()}
@@ -282,7 +284,7 @@ function MenuItems({ close, installPWA, isInstallable, isPhone, layout, onAddSto
       {!savedAt && availableLayers.length > 0 && (
         <MenuChoice
           icon="layer-group"
-          label="Map style"
+          label={__('Map style')}
           options={mapLayerChoices}
           value={activeMapLayer}
           onChoose={(layer) => act(() => setActiveMapLayer(layer))()}
@@ -294,18 +296,18 @@ function MenuItems({ close, installPWA, isInstallable, isPhone, layout, onAddSto
       {mapViews.length > 1 && (
         <MenuChoice
           icon="flag"
-          label="Open tours with"
+          label={__('Open tours with')}
           options={[
-            ...(startView ? [] : [{ id: '', label: "The organiser's choice" }]),
-            { id: 'map-only', label: 'The map' },
-            { id: 'timeline', label: 'The days' },
+            ...(startView ? [] : [{ id: '', label: __("The organiser's choice") }]),
+            { id: 'map-only', label: __('The map') },
+            { id: 'timeline', label: __('The days') },
           ]}
           value={startView}
           onChoose={(view) => view && saveStartView(view)}
         />
       )}
-      {isInstallable && <MenuRow icon="download" onClick={act(installPWA)}>Install as an app</MenuRow>}
-      {!savedAt && <MenuRow icon="circle-question" href={helpUrl} target="_blank" rel="noreferrer">Help</MenuRow>}
+      {isInstallable && <MenuRow icon="download" onClick={act(installPWA)}>{__('Install as an app')}</MenuRow>}
+      {!savedAt && <MenuRow icon="circle-question" href={helpUrl} target="_blank" rel="noreferrer">{__('Help')}</MenuRow>}
       {isPhone && isLoggedIn && <LogoutRow />}
     </>
   );
@@ -323,14 +325,14 @@ export function PhoneMenu(props) {
         ref={ref}
         role="dialog"
         aria-modal="true"
-        aria-label="Menu"
+        aria-label={__('Menu')}
         tabIndex={-1}
         onClick={(event) => event.stopPropagation()}
         className="flex h-full w-full flex-col bg-white shadow-2xl outline-none sm:max-w-sm"
       >
         <div className="flex shrink-0 items-center justify-between border-b border-slate-200 py-2 pl-5 pr-2">
-          <h2 className="text-lg font-bold text-slate-800">Menu</h2>
-          <button type="button" onClick={close} aria-label="Close menu" className="flex h-11 w-11 items-center justify-center rounded-full text-slate-700 hover:bg-slate-100">
+          <h2 className="text-lg font-bold text-slate-800">{__('Menu')}</h2>
+          <button type="button" onClick={close} aria-label={__('Close menu')} className="flex h-11 w-11 items-center justify-center rounded-full text-slate-700 hover:bg-slate-100">
             <Icon name="xmark" className="text-xl" />
           </button>
         </div>
@@ -363,7 +365,7 @@ function DesktopPanel({ children, close, label }) {
 
 export function DesktopMenu(props) {
   return (
-    <DesktopPanel close={props.close} label="Menu">
+    <DesktopPanel close={props.close} label={__('Menu')}>
       <MenuItems {...props} isPhone={false} />
     </DesktopPanel>
   );
@@ -374,7 +376,7 @@ export function StopFilterMenu({ close }) {
   const stopTypeFilter = useTourStore((state) => state.stopTypeFilter);
   const tourDetails = useTourStore((state) => state.tourDetails);
   return (
-    <DesktopPanel close={close} label="Stops shown">
+    <DesktopPanel close={close} label={__('Stops shown')}>
       {getStopFilterOptions(tourDetails).map((option) => (
         <MenuRow
           key={option.id}
@@ -395,7 +397,7 @@ export function StopFilterMenu({ close }) {
 
 export function AccountMenu({ close, onNotificationSettings }) {
   return (
-    <DesktopPanel close={close} label="My account">
+    <DesktopPanel close={close} label={__('My account')}>
       <p className="truncate px-5 pb-2 pt-1 text-sm font-bold text-slate-800">{useUserName()}</p>
       <AccountRows close={close} onNotificationSettings={onNotificationSettings} />
       <Divider />

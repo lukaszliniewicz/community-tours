@@ -1,6 +1,7 @@
 import { stripHtml } from './mediaUtils.js';
 import { getLegLines } from './routeLines.js';
 import { formatStopTime, getStopAddress, getStopLocationDetail, getTourNowParts, hasTimeZone, parseTimeToMinutes } from './tourUtils.js';
+import { __, sprintf } from '../i18n.js';
 
 // MySQL may answer 0000-00-00 for no date.
 const ISO_DATE = /^[1-9]\d{3}-\d{2}-\d{2}$/;
@@ -89,7 +90,7 @@ export function buildCalendarFile({ itinerary, now = new Date(), pageUrl, tour }
     const date = day.actual_date || '';
     if (!ISO_DATE.test(date)) return [];
     const stops = day.stops || [];
-    const number = `Day ${day.day_number || index + 1}`;
+    const number = sprintf(__('Day %s'), day.day_number || index + 1);
     const title = day.title && day.title !== number ? `${number}: ${day.title}` : number;
     const overview = stops.map((stop) => {
       const time = formatStopTime(stop.start_time, stop.end_time, stop.time_string);
@@ -102,7 +103,7 @@ export function buildCalendarFile({ itinerary, now = new Date(), pageUrl, tour }
         `DTSTART;VALUE=DATE:${shiftDate(date, 0)}`,
         `DTEND;VALUE=DATE:${shiftDate(date, 1)}`,
         `SUMMARY:${escapeText(`${tour.name}, ${title}`)}`,
-        `DESCRIPTION:${describe(overview, `In the tour: ${url.href}`)}`,
+        `DESCRIPTION:${describe(overview, sprintf(__('In the tour: %s'), url.href))}`,
         `URL:${url.href}`,
         // It must not mark the whole day as busy.
         'TRANSP:TRANSPARENT',
@@ -112,14 +113,14 @@ export function buildCalendarFile({ itinerary, now = new Date(), pageUrl, tour }
         if (start === null) return [];
         const end = parseTimeToMinutes(stop.end_time);
         const place = getPlace(stop);
-        const localTime = isZoned && `Local time: ${formatStopTime(stop.start_time, stop.end_time, stop.time_string)}`;
+        const localTime = isZoned && sprintf(__('Local time: %s'), formatStopTime(stop.start_time, stop.end_time, stop.time_string));
         return addEvent([
           `UID:${uid(`stop-${stop.id}`)}`,
           `DTSTART:${writeStopTime(date, start)}`,
           end !== null && end !== start && `DTEND:${writeStopTime(date, end < start ? end + MINUTES_IN_A_DAY : end)}`,
           `SUMMARY:${escapeText(stop.title)}`,
           place && `LOCATION:${escapeText(place)}`,
-          `DESCRIPTION:${describe(localTime, describeStop(stop), `In the tour: ${linkTo(stop)}`)}`,
+          `DESCRIPTION:${describe(localTime, describeStop(stop), sprintf(__('In the tour: %s'), linkTo(stop)))}`,
           `URL:${linkTo(stop)}`,
         ]);
       }),

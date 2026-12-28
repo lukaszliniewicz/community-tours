@@ -3,6 +3,7 @@ import { uploadFileChunked } from '../../utils/uploadUtil.js';
 import { isMissingFile, normalizeUploadedMedia } from './batchUploadModel.js';
 import { getUploadId, recallUpload, rememberUpload } from './uploadCache.js';
 import { runUploads } from './uploadRunner.js';
+import { __ } from '../../i18n';
 
 export default function useBatchUploads({ filesRef, setFiles, setProgress, tourId, tourTimeZone }) {
     const [uploadStates, setUploadStates] = useState({});
@@ -19,7 +20,7 @@ export default function useBatchUploads({ filesRef, setFiles, setProgress, tourI
         const wanted = new Set(ids);
         const items = filesRef.current.filter(file => wanted.has(file.id) && !file.uploadedMedia);
         const missing = items.filter(isMissingFile);
-        missing.forEach(file => setState(file.id, { state: 'failed', error: 'Not saved with the draft. Add this photo again.' }));
+        missing.forEach(file => setState(file.id, { state: 'failed', error: __('Not saved with the draft. Add this photo again.') }));
 
         const controller = new AbortController();
         controllerRef.current = controller;

@@ -7,6 +7,7 @@ import {
     markSettingsSaved,
     validateMapProviderConfigDraft
 } from './tourCreatorModel.js';
+import { __, sprintf } from '../../../i18n.js';
 
 const findPendingUpload = (days) => days
     .flatMap(day => day.stops || [])
@@ -59,7 +60,7 @@ export default async function publishCreatorDraft({
         try {
             media = normalizeMediaItem(await uploadPhoto(current.file));
         } catch (error) {
-            error.message = `The photo ${current.file.name} could not be uploaded. ${error.message}`;
+            error.message = sprintf(__('The photo %1$s could not be uploaded. %2$s'), current.file.name, error.message);
             throw error;
         }
         updateDraft(draft => ({ ...draft, days: replacePendingUpload(draft.days, current, media) }));
@@ -89,7 +90,7 @@ export default async function publishCreatorDraft({
         updateDraft(draft => markSettingsSaved(draft, sentSettings, response));
         return { url: response.url, shareToken: response.share_token };
     } catch (error) {
-        if (days) error.message = `The days and stops are published, but the settings and route lines are not. ${error.message}`;
+        if (days) error.message = sprintf(__('The days and stops are published, but the settings and route lines are not. %s'), error.message);
         throw error;
     }
 }

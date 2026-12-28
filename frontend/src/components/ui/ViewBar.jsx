@@ -1,6 +1,7 @@
 import React from 'react';
 
 import Icon from '../Icon';
+import { __ } from '../../i18n';
 
 const round = 'h-11 items-center justify-center rounded-full transition-colors';
 const onPhoto = 'lg:border lg:border-white/20 lg:text-white lg:shadow-xl';
@@ -22,7 +23,7 @@ export default function ViewBar({ backLabel, children, onBack }) {
         className={`mr-auto flex ${round} pl-3 pr-4 text-sm font-bold text-slate-800 hover:bg-slate-100 ${onPhoto} lg:order-last lg:mr-0 lg:w-11 lg:bg-slate-900/60 lg:p-0 lg:hover:bg-slate-900/80`}
       >
         <Icon name="arrow-left" className="mr-2 text-lg lg:hidden" />
-        <span className="lg:hidden">Back</span>
+        <span className="lg:hidden">{__('Back')}</span>
         <Icon name="xmark" className="hidden text-lg lg:inline" />
       </button>
       {children}

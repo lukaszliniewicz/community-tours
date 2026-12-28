@@ -2,6 +2,7 @@ import { readWrittenDate } from '../../utils/copyTour.js';
 import { formatDate, formatDayDate } from '../../utils/dayDate.js';
 import { formatStopTime, getStopAddress, getStopLocationDetail } from '../../utils/tourUtils.js';
 import { MAX_LENGTH } from './announcements.js';
+import { __, _n, sprintf } from '../../i18n.js';
 
 const MAX_PART_LENGTH = 80;
 const MAX_PLACE_LENGTH = 200;
@@ -32,7 +33,7 @@ const readTime = (stop) => {
   // The itinerary shows an end on its own just like a start.
   if (!start) [start, end] = [end, ''];
   if (end === start) end = '';
-  const span = end ? `${start} to ${end}` : start;
+  const span = end ? sprintf(__('%1$s to %2$s'), start, end) : start;
   return { start, end, words, written, figures: getFigures(written), text: shorten(words ? written : span) };
 };
 
@@ -41,10 +42,10 @@ const describeTime = (was, is) => {
   if (!was.text || was.text === is.text) return '';
   if (((was.start || is.start) && was.figures === is.figures) || isSameOnDial(was, is)) return '';
   if (was.start && is.start && getFigures(was.words) === getFigures(is.words)) {
-    if (was.start === is.start) return was.end && is.end ? `until ${is.end}, not ${was.end}` : '';
-    if (was.end === is.end) return `${is.start}, not ${was.start}`;
+    if (was.start === is.start) return was.end && is.end ? sprintf(__('until %1$s, not %2$s'), is.end, was.end) : '';
+    if (was.end === is.end) return sprintf(__('%1$s, not %2$s'), is.start, was.start);
   }
-  return `${is.text || 'time still open'}, not ${was.text}`;
+  return sprintf(__('%1$s, not %2$s'), is.text || __('time still open'), was.text);
 };
 
 const readPlace = (stop) => ({ address: clean(getStopAddress(stop)), detail: clean(getStopLocationDetail(stop)) });
@@ -93,11 +94,11 @@ const describePlace = (was, is) => {
     const isDetailKnown = was.detail && (!was.address || isSameAddress(was.address, is.address));
     const old = isDetailKnown ? was.detail : nameOldPlace(was.address, is.address || is.detail);
     // The new place is told in full, because people look it up on a map.
-    return `${shorten(tell(is), MAX_PLACE_LENGTH)} instead of ${shorten(old, MAX_OLD_PLACE_LENGTH)}`;
+    return sprintf(__('%1$s instead of %2$s'), shorten(tell(is), MAX_PLACE_LENGTH), shorten(old, MAX_OLD_PLACE_LENGTH));
   }
   // "The entrance" and "the back entrance" are two places, so here every word counts.
   if (!was.detail || !is.detail || hasSameWords(was.detail, is.detail)) return '';
-  return `${shorten(is.detail, MAX_PLACE_LENGTH)} instead of ${shorten(was.detail, MAX_OLD_PLACE_LENGTH)}`;
+  return sprintf(__('%1$s instead of %2$s'), shorten(is.detail, MAX_PLACE_LENGTH), shorten(was.detail, MAX_OLD_PLACE_LENGTH));
 };
 
 /** Every stop by its name and day, because people may stay for other nights in the same hotel. */
@@ -107,7 +108,11 @@ const listStops = (stops) => {
   const days = new Map(stops.map(({ name }) => [name, new Set()]));
   stops.forEach(({ name, day }) => days.get(name).add(day.label));
   const list = [...days].map(([name, labels]) => join(name, ...labels)).join('; ');
-  return list.length <= MAX_PLACE_LENGTH ? list : `${join(first.name, first.day.label)}, and ${others.length} more stops (see the itinerary)`;
+  return list.length <= MAX_PLACE_LENGTH ? list : sprintf(
+    _n('%1$s, and %2$d more stop (see the itinerary)', '%1$s, and %2$d more stops (see the itinerary)', others.length),
+    join(first.name, first.day.label),
+    others.length,
+  );
 };
 
 const NAMES_A_DAY = /^(?=.*\b\d{1,2}(?:st|nd|rd|th)?\b).*\b(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\b/i;
@@ -120,7 +125,7 @@ const readLabel = (label, year) => {
 const readProgramme = (days, year) => {
   const programme = { days: new Map(), stops: new Map() };
   days.forEach((item, index) => {
-    const [number, label, field] = [`Day ${index + 1}`, clean(formatDayDate(item)), readWrittenDate(item.actual_date || '')];
+    const [number, label, field] = [sprintf(__('Day %s'), index + 1), clean(formatDayDate(item)), readWrittenDate(item.actual_date || '')];
     // Travellers read the words, and the date only where there are none.
     const written = field && !clean(item.date_string) ? field : readLabel(label, year);
     const kind = ((written || field) && 'date') || (label && 'label') || 'number';
@@ -135,7 +140,7 @@ const readProgramme = (days, year) => {
       label: shorten(label) || number,
     };
     programme.days.set(item.id, day);
-    (item.stops || []).forEach((stop) => programme.stops.set(stop.id, { day, name: shorten(clean(stop.title) || 'A stop'), time: readTime(stop), place: readPlace(stop) }));
+    (item.stops || []).forEach((stop) => programme.stops.set(stop.id, { day, name: shorten(clean(stop.title) || __('A stop')), time: readTime(stop), place: readPlace(stop) }));
   });
   return programme;
 };
@@ -171,7 +176,7 @@ export function getProgrammeChanges(before, after, { today, year }) {
     const is = current.days.get(id);
     // A day that gets its first date has not moved.
     const moved = is && is.kind === was.kind && !isOver(was, is) && compareDays(was, is);
-    return moved && is.name ? [`${is.name}: ${moved[1]}, not ${moved[0]}.`] : [];
+    return moved && is.name ? [sprintf(__('%1$s: %2$s, not %3$s.'), is.name, moved[1], moved[0])] : [];
   });
 
   // A stop that was deleted and made again is still the same one for a traveller.
@@ -189,13 +194,13 @@ export function getProgrammeChanges(before, after, { today, year }) {
   const stops = [...old.stops].flatMap(([id, was]) => {
     const is = current.stops.get(id) || madeAgain.get(id);
     if (isOver(was.day, is?.day)) return [];
-    if (!is) return was.time.text ? [`${join(was.name, was.day.label, was.time.text)}: cancelled.`] : [];
+    if (!is) return was.time.text ? [sprintf(__('%s: cancelled.'), join(was.name, was.day.label, was.time.text))] : [];
     const place = describePlace(was.place, is.place);
     const moved = was.day.id === is.day.id ? null : compareDays(was.day, is.day);
     const time = describeTime(was.time, is.time);
-    const isElsewhere = place ? ` New place: ${place}.` : '';
-    if (moved) return [`${is.name}: ${join(moved[1], is.time.text)} instead of ${join(moved[0], was.time.text)}.${isElsewhere}`];
-    if (time) return [`${join(is.name, is.day.label)}: ${time}.${isElsewhere}`];
+    const isElsewhere = place ? ` ${sprintf(__('New place: %s.'), place)}` : '';
+    if (moved) return [sprintf(__('%1$s: %2$s instead of %3$s.'), is.name, join(moved[1], is.time.text), join(moved[0], was.time.text)) + isElsewhere];
+    if (time) return [sprintf(__('%1$s: %2$s.'), join(is.name, is.day.label), time) + isElsewhere];
     if (!place) return [];
     const together = elsewhere.get(place) || [];
     together.push(is);
@@ -203,18 +208,18 @@ export function getProgrammeChanges(before, after, { today, year }) {
     return together.length === 1 ? [{ together, place }] : [];
   });
   return [...days, ...stops]
-    .map((change) => (typeof change === 'string' ? change : `${listStops(change.together)}. New place: ${change.place}.`).replaceAll('….', '…'));
+    .map((change) => (typeof change === 'string' ? change : sprintf(__('%1$s. New place: %2$s.'), listStops(change.together), change.place)).replaceAll('….', '…'));
 }
 
 /** The changes as an announcement. Those that do not fit are counted. */
 export function writeAnnouncement(changes) {
   if (changes.length < 2 && (changes[0] || '').length <= MAX_LENGTH) return changes[0] || '';
   const write = (count) => [
-    'The programme has changed:',
+    __('The programme has changed:'),
     ...changes.slice(0, count).map((change) => `• ${change}`),
-    ...(count < changes.length ? [`And ${changes.length - count} more. Please look at the itinerary.`] : []),
+    ...(count < changes.length ? [sprintf(_n('And %d more. Please look at the itinerary.', 'And %d more. Please look at the itinerary.', changes.length - count), changes.length - count)] : []),
   ].join('\n');
   let count = changes.length;
   while (count > 0 && write(count).length > MAX_LENGTH) count -= 1;
-  return count > 0 ? write(count) : 'The programme has changed. Please look at the itinerary.';
+  return count > 0 ? write(count) : __('The programme has changed. Please look at the itinerary.');
 }

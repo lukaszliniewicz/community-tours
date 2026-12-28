@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import MediaLibraryModal from './admin/MediaLibraryModal';
 import Icon from './Icon';
+import { __ } from '../i18n';
 
 export default function MediaInput({ value, onChange, placeholder, inputClassName, buttonClassName, multiple = false, onMultiSelect, hideInput = false, buttonLabel = '' }) {
     const [isModalOpen, setIsModalOpen] = useState(false);
@@ -24,8 +25,8 @@ export default function MediaInput({ value, onChange, placeholder, inputClassNam
                         <input 
                             type="url" 
                             className={inputClassName || "w-full text-sm pl-8 p-2.5 rounded-lg bg-slate-50 border border-slate-200 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:bg-white outline-none transition-all"} 
-                            aria-label={placeholder || 'Web address of the photo (optional)'}
-                            placeholder={placeholder || 'Web address of the photo (optional)'}
+                            aria-label={placeholder || __('Web address of the photo (optional)')}
+                            placeholder={placeholder || __('Web address of the photo (optional)')}
                             value={value}
                             onChange={(e) => onChange(e.target.value)}
                         />
@@ -35,8 +36,8 @@ export default function MediaInput({ value, onChange, placeholder, inputClassNam
                     type="button" 
                     onClick={() => setIsModalOpen(true)}
                     className={buttonClassName || "bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-sm font-bold py-2.5 px-4 rounded-lg transition-colors whitespace-nowrap flex items-center justify-center"}
-                    title="Upload a photo or choose one"
-                    aria-label={buttonLabel ? undefined : 'Upload a photo or choose one'}
+                    title={__('Upload a photo or choose one')}
+                    aria-label={buttonLabel ? undefined : __('Upload a photo or choose one')}
                 >
                     <Icon name={multiple ? 'images' : 'image'} />
                     {buttonLabel && <span className="ml-2">{buttonLabel}</span>}

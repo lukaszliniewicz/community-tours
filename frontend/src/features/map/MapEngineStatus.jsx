@@ -1,5 +1,6 @@
 import React from 'react';
 import Icon from '../../components/Icon';
+import { __ } from '../../i18n';
 
 export default function MapEngineStatus({
   loading,
@@ -24,8 +25,8 @@ export default function MapEngineStatus({
           />
           <span>
             {error
-              ? 'The map could not be loaded.'
-              : 'Loading the map...'}
+              ? __('The map could not be loaded.')
+              : __('Loading the map...')}
           </span>
           {error && onRetry && (
             <button
@@ -33,7 +34,7 @@ export default function MapEngineStatus({
               onClick={onRetry}
               className="min-h-11 shrink-0 rounded-full bg-rose-50 px-4 text-sm font-bold text-rose-700 hover:bg-rose-100"
             >
-              Try again
+              {__('Try again')}
             </button>
           )}
         </div>

@@ -1,6 +1,7 @@
 import React from 'react';
 
 import Icon from '../Icon';
+import { __ } from '../../i18n';
 
 /** The title of a dialog with its Close button. */
 export default function DialogHeader({ children, id, onClose }) {
@@ -10,8 +11,8 @@ export default function DialogHeader({ children, id, onClose }) {
       <button
         type="button"
         onClick={onClose}
-        aria-label="Close"
-        title="Close"
+        aria-label={__('Close')}
+        title={__('Close')}
         className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-slate-700 transition-colors hover:bg-slate-100"
       >
         <Icon name="xmark" className="text-lg" />

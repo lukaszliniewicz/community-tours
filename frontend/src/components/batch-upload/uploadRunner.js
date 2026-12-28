@@ -1,3 +1,5 @@
+import { __ } from '../../i18n';
+
 /**
  * Upload a few files at a time. One failure never stops the others, and each
  * result is handed over as soon as it exists.
@@ -19,8 +21,8 @@ export async function runUploads({
         while (queue.length) {
             const item = queue.shift();
             if (signal?.aborted) {
-                failed.push({ item, error: 'Upload cancelled.' });
-                onState(item.id, { state: 'failed', error: 'Upload cancelled.' });
+                failed.push({ item, error: __('Upload cancelled.') });
+                onState(item.id, { state: 'failed', error: __('Upload cancelled.') });
                 continue;
             }
             try {
@@ -33,7 +35,7 @@ export async function runUploads({
                 onUploaded(item, media);
                 onState(item.id, { state: 'done' });
             } catch (error) {
-                const message = signal?.aborted ? 'Upload cancelled.' : error.message;
+                const message = signal?.aborted ? __('Upload cancelled.') : error.message;
                 failed.push({ item, error: message });
                 onState(item.id, { state: 'failed', error: message });
                 // Signed out or no storage: the rest would fail the same way.

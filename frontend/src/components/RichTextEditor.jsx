@@ -4,6 +4,7 @@ import StarterKit from '@tiptap/starter-kit';
 import { apiGet } from '../api/client';
 import { findMentionQuery } from '../utils/mentions';
 import Icon from './Icon';
+import { __, sprintf } from '../i18n';
 
 const MenuBar = ({ editor }) => {
     const editorState = useEditorState({
@@ -20,24 +21,24 @@ const MenuBar = ({ editor }) => {
     if (!editor) return null;
     return (
         <div className="flex flex-wrap gap-1 p-2 bg-slate-100 border-b border-slate-200 rounded-t-lg items-center">
-            <button type="button" onClick={() => editor.chain().focus().toggleBold().run()} className={`w-11 h-11 rounded-lg flex items-center justify-center transition-colors ${editorState.isBold ? 'bg-indigo-200 text-indigo-800' : 'text-slate-700 hover:bg-slate-200'}`} title="Bold" aria-label="Bold" aria-pressed={editorState.isBold}><Icon name="bold" /></button>
-            <button type="button" onClick={() => editor.chain().focus().toggleItalic().run()} className={`w-11 h-11 rounded-lg flex items-center justify-center transition-colors ${editorState.isItalic ? 'bg-indigo-200 text-indigo-800' : 'text-slate-700 hover:bg-slate-200'}`} title="Italic" aria-label="Italic" aria-pressed={editorState.isItalic}><Icon name="italic" /></button>
+            <button type="button" onClick={() => editor.chain().focus().toggleBold().run()} className={`w-11 h-11 rounded-lg flex items-center justify-center transition-colors ${editorState.isBold ? 'bg-indigo-200 text-indigo-800' : 'text-slate-700 hover:bg-slate-200'}`} title={__('Bold')} aria-label={__('Bold')} aria-pressed={editorState.isBold}><Icon name="bold" /></button>
+            <button type="button" onClick={() => editor.chain().focus().toggleItalic().run()} className={`w-11 h-11 rounded-lg flex items-center justify-center transition-colors ${editorState.isItalic ? 'bg-indigo-200 text-indigo-800' : 'text-slate-700 hover:bg-slate-200'}`} title={__('Italic')} aria-label={__('Italic')} aria-pressed={editorState.isItalic}><Icon name="italic" /></button>
             <div className="hidden h-5 w-px bg-slate-300 mx-1 sm:block"></div>
-            <button type="button" onClick={() => editor.chain().focus().toggleBulletList().run()} className={`w-11 h-11 rounded-lg flex items-center justify-center transition-colors ${editorState.isBulletList ? 'bg-indigo-200 text-indigo-800' : 'text-slate-700 hover:bg-slate-200'}`} title="List" aria-label="List" aria-pressed={editorState.isBulletList}><Icon name="list-ul" /></button>
-            <button type="button" onClick={() => editor.chain().focus().toggleOrderedList().run()} className={`w-11 h-11 rounded-lg flex items-center justify-center transition-colors ${editorState.isOrderedList ? 'bg-indigo-200 text-indigo-800' : 'text-slate-700 hover:bg-slate-200'}`} title="Numbered list" aria-label="Numbered list" aria-pressed={editorState.isOrderedList}><Icon name="list-ol" /></button>
+            <button type="button" onClick={() => editor.chain().focus().toggleBulletList().run()} className={`w-11 h-11 rounded-lg flex items-center justify-center transition-colors ${editorState.isBulletList ? 'bg-indigo-200 text-indigo-800' : 'text-slate-700 hover:bg-slate-200'}`} title={__('List')} aria-label={__('List')} aria-pressed={editorState.isBulletList}><Icon name="list-ul" /></button>
+            <button type="button" onClick={() => editor.chain().focus().toggleOrderedList().run()} className={`w-11 h-11 rounded-lg flex items-center justify-center transition-colors ${editorState.isOrderedList ? 'bg-indigo-200 text-indigo-800' : 'text-slate-700 hover:bg-slate-200'}`} title={__('Numbered list')} aria-label={__('Numbered list')} aria-pressed={editorState.isOrderedList}><Icon name="list-ol" /></button>
             <div className="hidden h-5 w-px bg-slate-300 mx-1 sm:block"></div>
             <button type="button" onClick={() => {
                 const previousUrl = editor.getAttributes('link').href;
-                const url = window.prompt('Address of the page to link to', previousUrl || '');
+                const url = window.prompt(__('Address of the page to link to'), previousUrl || '');
                 if (url === null) return; // cancelled
                 if (url === '') { editor.chain().focus().extendMarkRange('link').unsetLink().run(); return; }
                 editor.chain().focus().extendMarkRange('link').setLink({ href: url }).run();
-            }} className={`w-11 h-11 rounded-lg flex items-center justify-center transition-colors ${editorState.isLink ? 'bg-indigo-200 text-indigo-800' : 'text-slate-700 hover:bg-slate-200'}`} title="Link" aria-label="Link" aria-pressed={editorState.isLink}><Icon name="link" /></button>
+            }} className={`w-11 h-11 rounded-lg flex items-center justify-center transition-colors ${editorState.isLink ? 'bg-indigo-200 text-indigo-800' : 'text-slate-700 hover:bg-slate-200'}`} title={__('Link')} aria-label={__('Link')} aria-pressed={editorState.isLink}><Icon name="link" /></button>
         </div>
     );
 };
 
-export default function RichTextEditor({ value, onChange, minHeight = '100px', enableMentions = true, label = 'Text', tourId }) {
+export default function RichTextEditor({ value, onChange, minHeight = '100px', enableMentions = true, label = __('Text'), tourId }) {
     const [mentionQuery, setMentionQuery] = useState(null);
     const [mentionResults, setMentionResults] = useState([]);
     const [mentionIndex, setMentionIndex] = useState(0);
@@ -213,12 +214,12 @@ export default function RichTextEditor({ value, onChange, minHeight = '100px', e
                 <EditorContent editor={activeEditor} />
             </div>
             <div className="sr-only" aria-live="polite">
-                {mentionResults.length > 0 ? `${mentionResults[mentionIndex]?.name}, ${mentionIndex + 1} of ${mentionResults.length}. Press Enter to mention.` : ''}
+                {mentionResults.length > 0 ? sprintf(__('%1$s, %2$d of %3$d. Press Enter to mention.'), mentionResults[mentionIndex]?.name, mentionIndex + 1, mentionResults.length) : ''}
             </div>
             {mentionResults.length > 0 && mentionPosition && (
                 <div
                     role="listbox"
-                    aria-label="People to mention"
+                    aria-label={__('People to mention')}
                     className="fixed z-[1000006] bg-white border border-slate-200 rounded-xl shadow-2xl w-64 max-h-56 overflow-y-auto pointer-events-auto"
                     style={{ top: mentionPosition.top, left: mentionPosition.left }}
                 >

@@ -117,7 +117,7 @@ class Community_Tour_Upload_Reservation_Service {
         if ( $exists !== $table ) {
             return new WP_Error(
                 'upload_reservation_unavailable',
-                'Upload reservations are temporarily unavailable.',
+                __( 'Upload reservations are temporarily unavailable.', 'community-tour' ),
                 array( 'status' => 503 )
             );
         }
@@ -132,7 +132,7 @@ class Community_Tour_Upload_Reservation_Service {
         if ( 1 !== $acquired ) {
             return new WP_Error(
                 'upload_reservation_busy',
-                'The site is busy. Please try again in a moment.',
+                __( 'The site is busy. Please try again in a moment.', 'community-tour' ),
                 array( 'status' => 503, 'retry_after' => 5 )
             );
         }
@@ -179,7 +179,7 @@ class Community_Tour_Upload_Reservation_Service {
                 if ( (int) ( $reserved['active_count'] ?? 0 ) >= $limits['active'] ) {
                     return new WP_Error(
                         'too_many_active_uploads',
-                        'Too many files are being uploaded at the same moment. Please wait a little.',
+                        __( 'Too many files are being uploaded at the same moment. Please wait a little.', 'community-tour' ),
                         array( 'status' => 429, 'retry_after' => 15 )
                     );
                 }
@@ -211,7 +211,7 @@ class Community_Tour_Upload_Reservation_Service {
             if ( false === $inserted ) {
                 return new WP_Error(
                     'upload_reservation_failed',
-                    'Could not reserve upload capacity.',
+                    __( 'Could not reserve upload capacity.', 'community-tour' ),
                     array( 'status' => 503 )
                 );
             }

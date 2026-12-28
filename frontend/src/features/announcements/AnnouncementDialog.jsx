@@ -9,14 +9,18 @@ import { useTourStore } from '../../store/tourStore';
 import { useConfirmDiscard, useIsOpen, useUnsavedChanges } from '../../utils/unsavedChanges';
 import FormError from '../stories/FormError';
 import { getPinChoices, MAX_LENGTH } from './announcements';
+import { __, _n, sprintf } from '../../i18n';
 
 const SHOW_LEFT_BELOW = 100;
-const people = (count) => `${count} ${count === 1 ? 'person' : 'people'}`;
 
 const describeReach = (recipients) => {
-  if (recipients === null) return 'Everybody on the tour gets it by email and on the website, and as an alert on their phone if they have switched that on.';
-  if (recipients === 0) return 'At the moment nobody would get a message, because there is no other participant or nobody wants announcements. It is only shown in the tour.';
-  return `${people(recipients)} will get it by email and on the website, and as an alert on their phone if they have switched that on.`;
+  if (recipients === null) return __('Everybody on the tour gets it by email and on the website, and as an alert on their phone if they have switched that on.');
+  if (recipients === 0) return __('At the moment nobody would get a message, because there is no other participant or nobody wants announcements. It is only shown in the tour.');
+  return sprintf(_n(
+    '%d person will get it by email and on the website, and as an alert on their phone if they have switched that on.',
+    '%d people will get it by email and on the website, and as an alert on their phone if they have switched that on.',
+    recipients,
+  ), recipients);
 };
 
 /**
@@ -73,10 +77,10 @@ export default function AnnouncementDialog({ initialMessage = '', onClose, onSen
       });
       addAnnouncement(announcement);
       onSent?.();
-      addToast(reached > 0 ? `Your announcement is on its way to ${people(reached)}.` : 'Your announcement is in the tour.', 'success');
+      addToast(reached > 0 ? sprintf(_n('Your announcement is on its way to %d person.', 'Your announcement is on its way to %d people.', reached), reached) : __('Your announcement is in the tour.'), 'success');
       if (isOpen.current) onClose();
     } catch (requestError) {
-      const text = `Your announcement was not sent. ${requestError.message}`;
+      const text = sprintf(__('Your announcement was not sent. %s'), requestError.message);
       if (!isOpen.current) addToast(text, 'error');
       setError(text);
       setIsSending(false);
@@ -109,45 +113,45 @@ export default function AnnouncementDialog({ initialMessage = '', onClose, onSen
         onSubmit={send}
         className="flex max-h-[100dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-2xl bg-white shadow-2xl outline-none sm:rounded-2xl"
       >
-        <DialogHeader id="ct-announcement-title" onClose={close}>Write an announcement</DialogHeader>
+        <DialogHeader id="ct-announcement-title" onClose={close}>{__('Write an announcement')}</DialogHeader>
         <div className="space-y-4 overflow-y-auto p-5">
           <p className="text-sm leading-6 text-slate-700">{describeReach(recipients)}</p>
           <label className="block text-sm font-bold text-slate-800">
-            What does everybody need to know?
+            {__('What does everybody need to know?')}
             <textarea
               data-autofocus
               value={message}
               onChange={(event) => setMessage(event.target.value)}
               maxLength={MAX_LENGTH}
               rows={5}
-              placeholder="The coach leaves at 08:30, not at 09:00."
+              placeholder={__('The coach leaves at 08:30, not at 09:00.')}
               className={`${field} p-3 placeholder:text-slate-500`}
             />
-            {charactersLeft < SHOW_LEFT_BELOW && <span className="mt-1 block font-normal text-slate-600">{charactersLeft} characters left</span>}
+            {charactersLeft < SHOW_LEFT_BELOW && <span className="mt-1 block font-normal text-slate-600">{sprintf(_n('%d character left', '%d characters left', charactersLeft), charactersLeft)}</span>}
           </label>
           <label className="block text-sm font-bold text-slate-800">
-            Keep it at the top of the tour until
+            {__('Keep it at the top of the tour until')}
             <select value={pin} onChange={(event) => setPin(event.target.value)} className={`${field} min-h-11 px-3`}>
               {getPinChoices().map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
             </select>
           </label>
           <fieldset>
-            <legend className="text-sm font-bold text-slate-800">Who can read it in the tour</legend>
-            {renderReader('participants', 'Participants and organisers')}
-            {renderReader('everyone', 'Everyone who can open the tour', isPublic ? 'This tour is public, so that is anybody.' : 'Also people without an account who have the link.')}
+            <legend className="text-sm font-bold text-slate-800">{__('Who can read it in the tour')}</legend>
+            {renderReader('participants', __('Participants and organisers'))}
+            {renderReader('everyone', __('Everyone who can open the tour'), isPublic ? __('This tour is public, so that is anybody.') : __('Also people without an account who have the link.'))}
           </fieldset>
           <FormError>{error}</FormError>
         </div>
         <div className="flex shrink-0 justify-end gap-2 border-t border-slate-200 px-5 py-3">
           <button type="button" onClick={close} className="min-h-11 rounded-lg px-4 text-sm font-bold text-slate-700 transition-colors hover:bg-slate-100">
-            Cancel
+            {__('Cancel')}
           </button>
           <button
             type="submit"
             disabled={isBlank || isSending}
             className="min-h-11 rounded-lg bg-indigo-600 px-5 text-sm font-bold text-white transition-colors hover:bg-indigo-700 disabled:opacity-50"
           >
-            {isSending ? 'Sending...' : (recipients > 0 && `Send to ${people(recipients)}`) || (recipients === 0 && 'Show in the tour') || 'Send'}
+            {isSending ? __('Sending...') : (recipients > 0 && sprintf(_n('Send to %d person', 'Send to %d people', recipients), recipients)) || (recipients === 0 && __('Show in the tour')) || __('Send')}
           </button>
         </div>
       </form>

@@ -28,10 +28,10 @@ class Community_Tour_Chunked_Upload_Service {
     public function handle_chunked_upload( $file, $chunk_index, $total_chunks, $file_name, $upload_id, $tour_id = 0, $metadata = array(), $expected_bytes = 0 ) {
         $source_path = isset( $file['tmp_name'] ) ? (string) $file['tmp_name'] : '';
         if ( '' === $source_path || ! is_file( $source_path ) || ! is_readable( $source_path ) || filesize( $source_path ) <= 0 ) {
-            return new WP_Error( 'invalid_upload_chunk', 'The upload chunk is missing or unreadable.', array( 'status' => 400 ) );
+            return new WP_Error( 'invalid_upload_chunk', __( 'The upload chunk is missing or unreadable.', 'community-tour' ), array( 'status' => 400 ) );
         }
         if ( $expected_bytes <= 0 || $expected_bytes > self::MAX_ASSEMBLED_UPLOAD_BYTES ) {
-            return new WP_Error( 'invalid_upload_size', 'The declared upload size is invalid.', array( 'status' => 413 ) );
+            return new WP_Error( 'invalid_upload_size', __( 'The declared upload size is invalid.', 'community-tour' ), array( 'status' => 413 ) );
         }
 
         $directory = $this->transform_service->prepare_upload_directory( self::DIRECTORY );
@@ -51,11 +51,11 @@ class Community_Tour_Chunked_Upload_Service {
 
         $lock = @fopen( $upload['state_path'], 'c+b' );
         if ( ! $lock ) {
-            return new WP_Error( 'upload_failed', 'The upload could not be saved. Please try again.', array( 'status' => 500 ) );
+            return new WP_Error( 'upload_failed', __( 'The upload could not be saved. Please try again.', 'community-tour' ), array( 'status' => 500 ) );
         }
         if ( ! flock( $lock, LOCK_EX | LOCK_NB ) ) {
             fclose( $lock );
-            return new WP_Error( 'upload_busy', 'The previous part of this file is still being saved.', array( 'status' => 409, 'retry_after' => 2 ) );
+            return new WP_Error( 'upload_busy', __( 'The previous part of this file is still being saved.', 'community-tour' ), array( 'status' => 409, 'retry_after' => 2 ) );
         }
 
         try {
@@ -95,7 +95,7 @@ class Community_Tour_Chunked_Upload_Service {
         if ( null === $state ) {
             if ( 0 !== $chunk_index ) {
                 ftruncate( $lock, 0 );
-                return new WP_Error( 'upload_restart_required', 'This upload has to start again from the beginning.', array( 'status' => 409, 'next_index' => 0 ) );
+                return new WP_Error( 'upload_restart_required', __( 'This upload has to start again from the beginning.', 'community-tour' ), array( 'status' => 409, 'next_index' => 0 ) );
             }
             $started = $this->start_upload( $upload );
             if ( is_wp_error( $started ) ) {
@@ -109,11 +109,11 @@ class Community_Tour_Chunked_Upload_Service {
                 'received_bytes' => 0,
             );
         } elseif ( $state['total_chunks'] !== $upload['total_chunks'] || $state['expected_bytes'] !== $upload['expected_bytes'] ) {
-            return new WP_Error( 'upload_reservation_mismatch', 'This file is not the one whose upload was started.', array( 'status' => 409 ) );
+            return new WP_Error( 'upload_reservation_mismatch', __( 'This file is not the one whose upload was started.', 'community-tour' ), array( 'status' => 409 ) );
         }
 
         if ( $chunk_index > $state['next_index'] ) {
-            return new WP_Error( 'unexpected_upload_chunk', 'An earlier part of this file is still missing.', array( 'status' => 409, 'next_index' => $state['next_index'] ) );
+            return new WP_Error( 'unexpected_upload_chunk', __( 'An earlier part of this file is still missing.', 'community-tour' ), array( 'status' => 409, 'next_index' => $state['next_index'] ) );
         }
         if ( $chunk_index === $state['next_index'] ) {
             $received = $this->append_chunk( $upload, $state['received_bytes'], $source_path );
@@ -125,10 +125,10 @@ class Community_Tour_Chunked_Upload_Service {
             $is_complete = $state['next_index'] === $state['total_chunks'];
             if ( $received > $state['expected_bytes'] || $is_complete !== ( $received === $state['expected_bytes'] ) ) {
                 $this->discard( $upload, $lock );
-                return new WP_Error( 'upload_size_mismatch', 'The file changed while it was being uploaded. Please add it again.', array( 'status' => 413 ) );
+                return new WP_Error( 'upload_size_mismatch', __( 'The file changed while it was being uploaded. Please add it again.', 'community-tour' ), array( 'status' => 413 ) );
             }
             if ( ! $this->write_state( $lock, $state ) ) {
-                return new WP_Error( 'upload_failed', 'The upload could not be saved. Please try again.', array( 'status' => 500 ) );
+                return new WP_Error( 'upload_failed', __( 'The upload could not be saved. Please try again.', 'community-tour' ), array( 'status' => 500 ) );
             }
             $this->reservation_service->update_chunked_upload_reservation( $upload['key'], $received );
         }
@@ -187,7 +187,7 @@ class Community_Tour_Chunked_Upload_Service {
         }
         return $is_written
             ? $received_bytes + filesize( $source_path )
-            : new WP_Error( 'upload_failed', 'The upload could not be saved. Please try again.', array( 'status' => 500 ) );
+            : new WP_Error( 'upload_failed', __( 'The upload could not be saved. Please try again.', 'community-tour' ), array( 'status' => 500 ) );
     }
 
     private function finish_upload( $upload, $metadata, $lock ) {

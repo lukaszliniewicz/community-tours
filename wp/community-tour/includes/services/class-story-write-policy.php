@@ -51,13 +51,13 @@ class Community_Tour_Story_Write_Policy {
             return $current_user_id;
         }
         if ( empty( $access['can_edit'] ) ) {
-            return new WP_Error( 'forbidden', 'Only tour editors can post as a participant.', array( 'status' => 403 ) );
+            return new WP_Error( 'forbidden', __( 'Only tour editors can post as a participant.', 'community-tour' ), array( 'status' => 403 ) );
         }
         if ( ! get_user_by( 'id', $requested_author_id ) ) {
-            return new WP_Error( 'invalid_author', 'Selected participant was not found.', array( 'status' => 400 ) );
+            return new WP_Error( 'invalid_author', __( 'Selected participant was not found.', 'community-tour' ), array( 'status' => 400 ) );
         }
         if ( ! $this->is_tour_participant_user( $tour_id, $requested_author_id ) ) {
-            return new WP_Error( 'invalid_author', 'Selected author is not a participant on this tour.', array( 'status' => 400 ) );
+            return new WP_Error( 'invalid_author', __( 'Selected author is not a participant on this tour.', 'community-tour' ), array( 'status' => 400 ) );
         }
         return $requested_author_id;
     }
@@ -125,7 +125,7 @@ class Community_Tour_Story_Write_Policy {
     public function validate_story_content( $content ) {
         return strlen( (string) $content ) <= self::MAX_STORY_CONTENT_BYTES
             ? true
-            : new WP_Error( 'story_content_too_large', 'Story content is too large.', array( 'status' => 413 ) );
+            : new WP_Error( 'story_content_too_large', __( 'Story content is too large.', 'community-tour' ), array( 'status' => 413 ) );
     }
 
     /**
@@ -143,10 +143,10 @@ class Community_Tour_Story_Write_Policy {
 
     public function prepare_draft_state( $state ) {
         if ( ! is_array( $state ) ) {
-            return new WP_Error( 'invalid_data', 'Draft state is required.', array( 'status' => 400 ) );
+            return new WP_Error( 'invalid_data', __( 'Draft state is required.', 'community-tour' ), array( 'status' => 400 ) );
         }
         if ( isset( $state['files'] ) && ( ! is_array( $state['files'] ) || count( $state['files'] ) > self::MAX_DRAFT_FILES ) ) {
-            return new WP_Error( 'draft_file_limit', 'The draft contains too many files.', array( 'status' => 413 ) );
+            return new WP_Error( 'draft_file_limit', __( 'The draft contains too many files.', 'community-tour' ), array( 'status' => 413 ) );
         }
 
         $stack = array( array( 'value' => $state, 'depth' => 0 ) );
@@ -156,7 +156,7 @@ class Community_Tour_Story_Write_Policy {
             $node = array_pop( $stack );
             $nodes++;
             if ( $nodes > self::MAX_DRAFT_NODES || (int) $node['depth'] > self::MAX_DRAFT_NESTING ) {
-                return new WP_Error( 'draft_structure_too_large', 'The draft structure is too large or deeply nested.', array( 'status' => 413 ) );
+                return new WP_Error( 'draft_structure_too_large', __( 'The draft structure is too large or deeply nested.', 'community-tour' ), array( 'status' => 413 ) );
             }
             foreach ( $node['value'] as $key => $item ) {
                 if ( in_array( $key, array( 'id', 'media_id' ), true ) && is_numeric( $item ) ) {
@@ -172,7 +172,7 @@ class Community_Tour_Story_Write_Policy {
 
         $json = wp_json_encode( $state );
         if ( ! is_string( $json ) || strlen( $json ) > self::MAX_DRAFT_STATE_BYTES ) {
-            return new WP_Error( 'draft_state_too_large', 'The draft exceeds the maximum saved size.', array( 'status' => 413 ) );
+            return new WP_Error( 'draft_state_too_large', __( 'The draft exceeds the maximum saved size.', 'community-tour' ), array( 'status' => 413 ) );
         }
 
         return array(
@@ -185,20 +185,20 @@ class Community_Tour_Story_Write_Policy {
         if ( $parent_id > 0 ) {
             $parent = $this->get_story_row( $parent_id );
             if ( ! $parent || ( $tour_id > 0 && (int) $parent['tour_id'] !== (int) $tour_id ) ) {
-                return new WP_Error( 'parent_not_found', 'Parent story not found.', array( 'status' => 404 ) );
+                return new WP_Error( 'parent_not_found', __( 'Parent story not found.', 'community-tour' ), array( 'status' => 404 ) );
             }
             if ( (int) ( $parent['parent_id'] ?? 0 ) > 0 ) {
-                return new WP_Error( 'nested_reply_not_allowed', 'Replies may only be attached to a root story.', array( 'status' => 400 ) );
+                return new WP_Error( 'nested_reply_not_allowed', __( 'Replies may only be attached to a root story.', 'community-tour' ), array( 'status' => 400 ) );
             }
             if ( ! Community_Tour_Story_Access_Service::can_view_story( $parent, $access ) ) {
-                return new WP_Error( 'forbidden', 'You cannot reply to a story you cannot view.', array( 'status' => 403 ) );
+                return new WP_Error( 'forbidden', __( 'You cannot reply to a story you cannot view.', 'community-tour' ), array( 'status' => 403 ) );
             }
             return Community_Tour_Story_Access_Service::get_effective_story_visibility( $parent );
         }
 
         $visibility = Community_Tour_Story_Access_Service::normalize_story_visibility( $request->get_param( 'visibility' ) );
         if ( 'participants_only' === $visibility && ! Community_Tour_Story_Access_Service::can_mark_participants_only( $access ) ) {
-            return new WP_Error( 'forbidden', 'Only tour participants can mark stories as participants only.', array( 'status' => 403 ) );
+            return new WP_Error( 'forbidden', __( 'Only tour participants can mark stories as participants only.', 'community-tour' ), array( 'status' => 403 ) );
         }
         return $visibility;
     }

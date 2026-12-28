@@ -1,4 +1,5 @@
 import React from 'react';
+import { __ } from '../../i18n';
 
 export default function ParticipantsOnlyField({ onChange, visibility }) {
   return (
@@ -10,8 +11,8 @@ export default function ParticipantsOnlyField({ onChange, visibility }) {
         onChange={(event) => onChange(event.target.checked ? 'participants_only' : 'tour')}
       />
       <span>
-        <span className="block font-bold">Only for participants</span>
-        Other visitors to the tour will not see it.
+        <span className="block font-bold">{__('Only for participants')}</span>
+        {__('Other visitors to the tour will not see it.')}
       </span>
     </label>
   );

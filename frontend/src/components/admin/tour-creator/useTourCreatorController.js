@@ -41,6 +41,7 @@ import {
 } from './tourCreatorModel';
 import useCreatorDraft from './useCreatorDraft';
 import useTourPublisher from './useTourPublisher';
+import { __, _n, sprintf } from '../../../i18n';
 
 // Generates a local thumbnail for chosen photos
 const generateThumb = (file) => new Promise((resolve) => {
@@ -239,7 +240,7 @@ export default function useTourCreatorController(tourId) {
         const added = [];
         for (const file of files) {
             if (!file.type.startsWith('image/') && !isHeicFile(file)) {
-                addToast(`${file.name} is not a photo, so it was not added.`, 'error');
+                addToast(sprintf(__('%s is not a photo, so it was not added.'), file.name), 'error');
                 continue;
             }
             let gps = null;
@@ -287,7 +288,7 @@ export default function useTourCreatorController(tourId) {
     const addStop = (values = {}, dayId = lastDayIdRef.current) => {
         const stop = {
             id: createDraftId(),
-            title: 'New stop',
+            title: __('New stop'),
             type: 'landmark',
             color: 'bg-indigo-600',
             image: '',
@@ -301,7 +302,7 @@ export default function useTourCreatorController(tourId) {
         const before = getDraft().days;
         const day = before.find(({ id }) => id === dayId)
             || before.at(-1)
-            || { id: createDraftId(), title: 'Day 1', stops: [] };
+            || { id: createDraftId(), title: sprintf(__('Day %s'), 1), stops: [] };
         if (!stop.coords) {
             const center = mapRef.current?.getCenter();
             stop.coords = getNewStopCoords(before, day.id, center && [center.lat, center.lng]);
@@ -316,7 +317,7 @@ export default function useTourCreatorController(tourId) {
 
     const addDay = () => {
         const id = createDraftId();
-        setDraftDays(previous => [...previous, { id, title: `Day ${previous.length + 1}`, stops: [] }]);
+        setDraftDays(previous => [...previous, { id, title: sprintf(__('Day %s'), previous.length + 1), stops: [] }]);
         setExpandedDayIds(previous => ({ ...previous, [id]: true }));
         openEditor({ type: 'day', dayId: id, isNew: true });
     };
@@ -342,7 +343,8 @@ export default function useTourCreatorController(tourId) {
             pendingUploads: [...(stop.pendingUploads || []), toPendingUpload(ghost, 'gallery')]
         })));
         removePhoto(ghost);
-        addToast(`Added to “${flatStops.find(({ id }) => id === stopId)?.title || 'the stop'}”.`, 'success');
+        const title = flatStops.find(({ id }) => id === stopId)?.title;
+        addToast(title ? sprintf(__('Added to “%s”.'), title) : __('Added to the stop.'), 'success');
     };
 
     const updateStop = useCallback((stopId, key, value) => {
@@ -359,7 +361,7 @@ export default function useTourCreatorController(tourId) {
             legs
         }));
         if (keptDrawnLine) {
-            addToast('The line drawn to or from this stop was kept. Please check that it still fits.', 'info');
+            addToast(__('The line drawn to or from this stop was kept. Please check that it still fits.'), 'info');
         }
     }, [addToast, getDraft, updateDraft]);
 
@@ -411,7 +413,7 @@ export default function useTourCreatorController(tourId) {
         setDraftDays(previous => moveCreatorStop(previous, stopId, dayId, target));
         if (getDraft().days === before) return;
         setSelection(previous => (previous?.stopId === stopId ? { ...previous, dayId } : previous));
-        addToast('The stop has moved. Between stops that were not neighbours before, the map shows a straight line.', 'info');
+        addToast(__('The stop has moved. Between stops that were not neighbours before, the map shows a straight line.'), 'info');
     };
 
     const stepDay = (dayId, step) => setDraftDays(previous => stepCreatorDay(previous, dayId, step));
@@ -438,9 +440,9 @@ export default function useTourCreatorController(tourId) {
         const stops = days.find(day => day.id === dayId)?.stops || [];
         if (!(await confirmAction(
             stops.length
-                ? 'When you publish, this day and all its stops will be deleted. Stories told at these stops stay with the tour.'
-                : 'When you publish, this day will be deleted.',
-            'Delete this day?', 'Delete day'
+                ? __('When you publish, this day and all its stops will be deleted. Stories told at these stops stay with the tour.')
+                : __('When you publish, this day will be deleted.'),
+            __('Delete this day?'), __('Delete day')
         ))) return;
         setActiveDrawingLeg(null);
         setDraftDays(previous => previous.filter(day => day.id !== dayId));
@@ -449,8 +451,8 @@ export default function useTourCreatorController(tourId) {
 
     const handleDeleteStop = async (stopId) => {
         if (!(await confirmAction(
-            'When you publish, this stop will be deleted. Stories told at it stay with the tour.',
-            'Delete this stop?', 'Delete stop'
+            __('When you publish, this stop will be deleted. Stories told at it stay with the tour.'),
+            __('Delete this stop?'), __('Delete stop')
         ))) return;
         setActiveDrawingLeg(null);
         setDraftDays(previous => previous.map(day => ({
@@ -488,14 +490,19 @@ export default function useTourCreatorController(tourId) {
                     generated += 1;
                 }
             } catch (error) {
-                if (isWanted({ from, to })) failures.push(`${from.title} to ${to.title}: ${error.message}`);
+                if (isWanted({ from, to })) failures.push(sprintf(__('%1$s to %2$s: %3$s'), from.title, to.title, error.message));
                 if (error.status === 429) break;
             }
         }
         setCalculations(count => count - 1);
 
         if (requests.some(isWanted)) setRouteErrors(failures);
-        if (generated && requests.length > 1) addToast(`${generated} of ${requests.length} lines were calculated.`, 'success');
+        if (generated && requests.length > 1) {
+            addToast(sprintf(
+                _n('%1$d of %2$d line was calculated.', '%1$d of %2$d lines were calculated.', requests.length),
+                generated, requests.length
+            ), 'success');
+        }
     };
 
     /** A new text starts in the middle of the map, from where it can be dragged. */
@@ -527,7 +534,7 @@ export default function useTourCreatorController(tourId) {
         updateDrawings(remove);
     };
     const removeAllDrawings = async () => {
-        if (!(await confirmAction('Every text, line and area on this list will be deleted.', 'Delete all drawings?', 'Delete all'))) return;
+        if (!(await confirmAction(__('Every text, line and area on this list will be deleted.'), __('Delete all drawings?'), __('Delete all')))) return;
         await drawingRef.current?.startTool(null);
         updateDrawings(() => []);
     };
@@ -550,8 +557,11 @@ export default function useTourCreatorController(tourId) {
         const changing = connections.filter(({ leg }) => !isDrawnLine(leg));
         const drawn = connections.length - changing.length;
         if (!(await confirmAction(
-            `This changes ${changing.length} lines.${drawn ? ` ${drawn} drawn by hand will be kept.` : ''}`,
-            'Change all lines?', 'Change all'
+            [
+                sprintf(_n('This changes %d line.', 'This changes %d lines.', changing.length), changing.length),
+                drawn && sprintf(_n('%d drawn by hand will be kept.', '%d drawn by hand will be kept.', drawn), drawn)
+            ].filter(Boolean).join(' '),
+            __('Change all lines?'), __('Change all')
         ))) return;
         setActiveDrawingLeg(null);
         lineRequests.current = {};
@@ -572,8 +582,8 @@ export default function useTourCreatorController(tourId) {
         const legKey = getLegKey(from, to);
         const leg = getDraft().legs[legKey];
         if (isDrawnLine(leg) && !(await confirmAction(
-            'The line drawn by hand will be removed.',
-            'Remove the drawn line?', 'Remove line'
+            __('The line drawn by hand will be removed.'),
+            __('Remove the drawn line?'), __('Remove line')
         ))) return;
         setActiveDrawingLeg(null);
         delete lineRequests.current[legKey];
@@ -603,7 +613,7 @@ export default function useTourCreatorController(tourId) {
         : [];
 
     const applyImageToMatches = async (matches, imageUrl) => {
-        if (!(await confirmAction(`Replace the cover picture of ${matches.length} other ${matches.length === 1 ? 'stop' : 'stops'} with this one?`, 'Use this picture there too?', 'Replace'))) return;
+        if (!(await confirmAction(sprintf(_n('Replace the cover picture of %d other stop with this one?', 'Replace the cover picture of %d other stops with this one?', matches.length), matches.length), __('Use this picture there too?'), __('Replace')))) return;
         const ids = matches.map(match => match.id);
         setDraftDays(previous => previous.map(day => ({
             ...day,

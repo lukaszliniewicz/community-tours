@@ -5,6 +5,7 @@ import { useTourStore } from '../../../store/tourStore';
 import { getTourNowParts } from '../../../utils/tourUtils';
 import Icon from '../../Icon';
 import { primaryButton, secondaryButton } from './fields';
+import { __, _n, sprintf } from '../../../i18n';
 
 /**
  * Offers a ready-written announcement when the published programme no longer is what people know. It
@@ -40,12 +41,12 @@ export default function ProgrammeNews({ isPublishing, keepFocus, published: { da
                     <div className="border-b border-amber-300 bg-amber-50 px-4 py-3 text-sm text-slate-900">
                         <p className="flex gap-2 font-bold">
                             <Icon name="bullhorn" className="mt-0.5 shrink-0 text-amber-800" />
-                            {changes.length === 1 ? 'Tell everybody on the tour about this change?' : `Tell everybody on the tour about these ${changes.length} changes?`}
+                            {sprintf(_n('Tell everybody on the tour about this change?', 'Tell everybody on the tour about these %d changes?', changes.length), changes.length)}
                         </p>
                         <p className="mt-1 line-clamp-3 whitespace-pre-line break-words">{news}</p>
                         <div className="mt-2 flex flex-wrap gap-2">
-                            <button type="button" onClick={() => setIsWriting(true)} className={primaryButton}>Write an announcement</button>
-                            <button type="button" onClick={() => setDeclined(news)} className={secondaryButton}>Not now</button>
+                            <button type="button" onClick={() => setIsWriting(true)} className={primaryButton}>{__('Write an announcement')}</button>
+                            <button type="button" onClick={() => setDeclined(news)} className={secondaryButton}>{__('Not now')}</button>
                         </div>
                     </div>
                 )}

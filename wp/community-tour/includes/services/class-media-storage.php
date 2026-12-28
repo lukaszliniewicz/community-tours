@@ -80,20 +80,20 @@ class Community_Tour_Protected_Local_Media_Storage implements Community_Tour_Med
      */
     public function ensure_ready() {
         if ( ! preg_match( '#^(?:[A-Za-z]:/|/)#', $this->root ) || preg_match( '#(^|/)\.\.?(/|$)#', $this->root ) ) {
-            return self::root_error( 'private_media_root_invalid', $this->root, 'is not a complete path' );
+            return self::root_error( 'private_media_root_invalid', $this->root, 'incomplete' );
         }
 
         $fallback = self::fallback();
         $is_fallback = $this->root === ( $fallback['path'] ?? '' );
         if ( $is_fallback ? ! empty( $fallback['reachable'] ) : self::is_inside_web_root( $this->root ) ) {
-            return self::root_error( 'private_media_root_public', $this->root, 'can be opened from the web' );
+            return self::root_error( 'private_media_root_public', $this->root, 'public' );
         }
 
         if ( ! @is_dir( $this->root ) && ! @wp_mkdir_p( $this->root ) ) {
             if ( $this->root === self::default_root() && true === $this->use_fallback() ) {
                 return true;
             }
-            return self::root_error( 'private_media_root_unwritable', $this->root, 'does not exist and could not be created' );
+            return self::root_error( 'private_media_root_unwritable', $this->root, 'missing' );
         }
 
         $real_root = realpath( $this->root );
@@ -102,23 +102,39 @@ class Community_Tour_Protected_Local_Media_Storage implements Community_Tour_Med
             if ( $this->root === self::default_root() && true === $this->use_fallback() ) {
                 return true;
             }
-            return self::root_error( 'private_media_root_unwritable', $this->root, 'cannot be written to' );
+            return self::root_error( 'private_media_root_unwritable', $this->root, 'unwritable' );
         }
         if ( ! $is_fallback && self::is_inside_web_root( $real_root ) ) {
-            return self::root_error( 'private_media_root_public', $this->root, 'can be opened from the web' );
+            return self::root_error( 'private_media_root_public', $this->root, 'public' );
         }
 
         return true;
     }
 
     private static function root_error( $code, $root, $problem ) {
+        switch ( $problem ) {
+            case 'incomplete':
+                /* translators: %s: folder path */
+                $what = __( 'Community Tours keeps photos in a private folder, but the folder %s is not a complete path.', 'community-tour' );
+                break;
+            case 'public':
+                /* translators: %s: folder path */
+                $what = __( 'Community Tours keeps photos in a private folder, but the folder %s can be opened from the web.', 'community-tour' );
+                break;
+            case 'missing':
+                /* translators: %s: folder path */
+                $what = __( 'Community Tours keeps photos in a private folder, but the folder %s does not exist and could not be created.', 'community-tour' );
+                break;
+            default:
+                /* translators: %s: folder path */
+                $what = __( 'Community Tours keeps photos in a private folder, but the folder %s cannot be written to.', 'community-tour' );
+        }
+        /* translators: %s: a line of PHP code */
+        $advice = __( 'Create a folder outside the public website that WordPress can write to, then add this line to wp-config.php with its path: %s', 'community-tour' );
+
         return new WP_Error(
             $code,
-            sprintf(
-                'Community Tours keeps photos in a private folder, but the folder %1$s %2$s. Create a folder outside the public website that WordPress can write to, then add this line to wp-config.php with its path: define( \'COMMUNITY_TOUR_PRIVATE_MEDIA_DIR\', \'/path/to/folder\' );',
-                $root,
-                $problem
-            ),
+            sprintf( $what, $root ) . ' ' . sprintf( $advice, "define( 'COMMUNITY_TOUR_PRIVATE_MEDIA_DIR', '/path/to/folder' );" ),
             array( 'status' => 507, 'path' => $root )
         );
     }
@@ -250,7 +266,7 @@ class Community_Tour_Protected_Local_Media_Storage implements Community_Tour_Med
         }
         $key = $this->normalize_key( $parent ) . '/' . bin2hex( random_bytes( 16 ) );
         if ( ! wp_mkdir_p( dirname( $this->root . '/' . $key ) ) || ! mkdir( $this->root . '/' . $key ) ) {
-            return new WP_Error( 'private_media_directory_failed', 'The photo could not be saved, because no folder could be created for it.', array( 'status' => 507 ) );
+            return new WP_Error( 'private_media_directory_failed', __( 'The photo could not be saved, because no folder could be created for it.', 'community-tour' ), array( 'status' => 507 ) );
         }
         return $key;
     }
@@ -263,12 +279,12 @@ class Community_Tour_Protected_Local_Media_Storage implements Community_Tour_Med
 
         $key = $this->normalize_key( $key );
         if ( '' === $key || ! file_exists( $source_path ) || ! is_file( $source_path ) ) {
-            return new WP_Error( 'private_media_invalid_source', 'The protected media source or destination is invalid.' );
+            return new WP_Error( 'private_media_invalid_source', __( 'The protected media source or destination is invalid.', 'community-tour' ) );
         }
 
         $target = $this->root . '/' . $key;
         if ( ! file_exists( dirname( $target ) ) && ! wp_mkdir_p( dirname( $target ) ) ) {
-            return new WP_Error( 'private_media_directory_failed', 'The protected media directory could not be created.' );
+            return new WP_Error( 'private_media_directory_failed', __( 'The protected media directory could not be created.', 'community-tour' ) );
         }
 
         if ( wp_normalize_path( $source_path ) === wp_normalize_path( $target ) ) {
@@ -283,7 +299,7 @@ class Community_Tour_Protected_Local_Media_Storage implements Community_Tour_Med
             }
         }
         if ( ! $copied || ! file_exists( $target ) ) {
-            return new WP_Error( 'private_media_store_failed', 'The media file could not be stored in protected storage.', array( 'status' => 507 ) );
+            return new WP_Error( 'private_media_store_failed', __( 'The media file could not be stored in protected storage.', 'community-tour' ), array( 'status' => 507 ) );
         }
 
         return array( 'key' => $key, 'path' => wp_normalize_path( $target ), 'checksum' => hash_file( 'sha256', $target ) );
@@ -292,7 +308,7 @@ class Community_Tour_Protected_Local_Media_Storage implements Community_Tour_Med
     public function resolve( $key ) {
         $key = $this->normalize_key( $key );
         if ( '' === $key ) {
-            return new WP_Error( 'private_media_invalid_key', 'The protected media key is invalid.' );
+            return new WP_Error( 'private_media_invalid_key', __( 'The protected media key is invalid.', 'community-tour' ) );
         }
 
         foreach ( self::known_roots() as $root ) {
@@ -306,7 +322,7 @@ class Community_Tour_Protected_Local_Media_Storage implements Community_Tour_Med
                 return wp_normalize_path( $real_candidate );
             }
         }
-        return new WP_Error( 'private_media_missing', 'The protected media file is missing.', array( 'status' => 404 ) );
+        return new WP_Error( 'private_media_missing', __( 'The protected media file is missing.', 'community-tour' ), array( 'status' => 404 ) );
     }
 
     public function delete( $key ) {
@@ -609,11 +625,11 @@ class Community_Tour_Media_Storage {
                 );
             }
             if ( $before === $after ) {
-                return new WP_Error( 'media_privacy_migration_stalled', 'Media privacy migration made no progress.' );
+                return new WP_Error( 'media_privacy_migration_stalled', __( 'Media privacy migration made no progress.', 'community-tour' ) );
             }
         }
 
-        return new WP_Error( 'media_privacy_migration_incomplete', 'Media privacy migration exceeded its deployment batch budget.' );
+        return new WP_Error( 'media_privacy_migration_incomplete', __( 'Media privacy migration exceeded its deployment batch budget.', 'community-tour' ) );
     }
 
     public static function is_public_visibility( $visibility ) {
@@ -672,7 +688,7 @@ class Community_Tour_Media_Storage {
         $url = strtok( (string) ( $row['file_url'] ?? '' ), '?#' );
         $baseurl = rtrim( (string) ( $uploads['baseurl'] ?? '' ), '/' );
         if ( '' === $baseurl || 0 !== strpos( $url, $baseurl . '/' ) ) {
-            return new WP_Error( 'external_media', 'Only local Community Tour media can be resolved from storage.' );
+            return new WP_Error( 'external_media', __( 'Only local Community Tour media can be resolved from storage.', 'community-tour' ) );
         }
 
         $relative = ltrim( substr( $url, strlen( $baseurl ) ), '/' );
@@ -680,7 +696,7 @@ class Community_Tour_Media_Storage {
         $real_base = realpath( $uploads['basedir'] );
         $real_path = file_exists( $path ) ? realpath( $path ) : false;
         if ( ! $real_base || ! $real_path || 0 !== strpos( wp_normalize_path( $real_path ), trailingslashit( wp_normalize_path( $real_base ) ) ) ) {
-            return new WP_Error( 'missing_local_file', 'The local Community Tour media file is missing or outside uploads.' );
+            return new WP_Error( 'missing_local_file', __( 'The local Community Tour media file is missing or outside uploads.', 'community-tour' ) );
         }
 
         return wp_normalize_path( $real_path );
@@ -698,7 +714,7 @@ class Community_Tour_Media_Storage {
         global $wpdb;
         $media_id = (int) ( $row['id'] ?? 0 );
         if ( $media_id <= 0 ) {
-            return new WP_Error( 'invalid_media_row', 'The missing media row is invalid.' );
+            return new WP_Error( 'invalid_media_row', __( 'The missing media row is invalid.', 'community-tour' ) );
         }
 
         $metadata = self::metadata_array( $row['metadata'] ?? '' );
@@ -782,7 +798,7 @@ class Community_Tour_Media_Storage {
                     }
                     return is_wp_error( $stored )
                         ? $stored
-                        : new WP_Error( 'private_media_checksum_failed', 'A recovered derivative failed checksum verification.' );
+                        : new WP_Error( 'private_media_checksum_failed', __( 'A recovered derivative failed checksum verification.', 'community-tour' ) );
                 }
                 $stored['bytes'] = (int) filesize( $stored['path'] );
                 $stored['extension'] = strtolower( pathinfo( $stored['path'], PATHINFO_EXTENSION ) );
@@ -833,7 +849,7 @@ class Community_Tour_Media_Storage {
                 foreach ( array_unique( $stored_keys ) as $stored_key ) {
                     $driver->delete( $stored_key );
                 }
-                return new WP_Error( 'private_media_cleanup_failed', 'An unused recovered media copy could not be removed.' );
+                return new WP_Error( 'private_media_cleanup_failed', __( 'An unused recovered media copy could not be removed.', 'community-tour' ) );
             }
         }
         $stored_keys = $used_keys;
@@ -903,7 +919,7 @@ class Community_Tour_Media_Storage {
             foreach ( array_unique( $stored_keys ) as $stored_key ) {
                 $driver->delete( $stored_key );
             }
-            return new WP_Error( 'media_record_update_failed', 'The missing media record could not be protected after recovery.' );
+            return new WP_Error( 'media_record_update_failed', __( 'The missing media record could not be protected after recovery.', 'community-tour' ) );
         }
 
         $row['metadata'] = wp_json_encode( $metadata );
@@ -930,7 +946,7 @@ class Community_Tour_Media_Storage {
             || '' === $uploads_path
             || 0 !== strpos( $path, $uploads_path . '/community-tour/' )
         ) {
-            return new WP_Error( 'invalid_legacy_derivative', 'The legacy derivative URL is outside managed uploads.' );
+            return new WP_Error( 'invalid_legacy_derivative', __( 'The legacy derivative URL is outside managed uploads.', 'community-tour' ) );
         }
 
         $source_name = sanitize_file_name(
@@ -939,7 +955,7 @@ class Community_Tour_Media_Storage {
         $candidate_name = sanitize_file_name( wp_basename( $path ) );
         $expected_stem = pathinfo( $source_name, PATHINFO_FILENAME ) . '-' . sanitize_key( $profile );
         if ( $expected_stem !== pathinfo( $candidate_name, PATHINFO_FILENAME ) ) {
-            return new WP_Error( 'invalid_legacy_derivative', 'The legacy derivative filename does not match the media row.' );
+            return new WP_Error( 'invalid_legacy_derivative', __( 'The legacy derivative filename does not match the media row.', 'community-tour' ) );
         }
 
         $relative = ltrim( substr( $path, strlen( $uploads_path ) ), '/' );
@@ -957,7 +973,7 @@ class Community_Tour_Media_Storage {
                 trailingslashit( wp_normalize_path( $managed_root ) )
             )
         ) {
-            return new WP_Error( 'invalid_legacy_derivative', 'The legacy derivative resolved outside managed Community Tour uploads.' );
+            return new WP_Error( 'invalid_legacy_derivative', __( 'The legacy derivative resolved outside managed Community Tour uploads.', 'community-tour' ) );
         }
         return wp_normalize_path( $resolved );
     }
@@ -970,12 +986,12 @@ class Community_Tour_Media_Storage {
         $real_base = realpath( $uploads['basedir'] ?? '' );
         $real_path = file_exists( $path ) ? realpath( $path ) : false;
         if ( ! $real_base || ! $real_path ) {
-            return new WP_Error( 'missing_local_file', 'The managed upload file is missing.' );
+            return new WP_Error( 'missing_local_file', __( 'The managed upload file is missing.', 'community-tour' ) );
         }
         $real_base = trailingslashit( wp_normalize_path( $real_base ) );
         $real_path = wp_normalize_path( $real_path );
         if ( 0 !== strpos( $real_path, $real_base . 'community-tour/' ) ) {
-            return new WP_Error( 'unsafe_media_cleanup_path', 'The managed upload file is outside Community Tour storage.' );
+            return new WP_Error( 'unsafe_media_cleanup_path', __( 'The managed upload file is outside Community Tour storage.', 'community-tour' ) );
         }
         return ltrim( substr( $real_path, strlen( $real_base ) ), '/' );
     }
@@ -1027,10 +1043,10 @@ class Community_Tour_Media_Storage {
             array( '%d' )
         );
         if ( false === $updated ) {
-            return new WP_Error( 'media_cleanup_state_failed', 'The legacy media cleanup state could not be saved.' );
+            return new WP_Error( 'media_cleanup_state_failed', __( 'The legacy media cleanup state could not be saved.', 'community-tour' ) );
         }
         if ( ! empty( $remaining ) ) {
-            return new WP_Error( 'media_cleanup_failed', 'One or more legacy public derivatives could not be removed.' );
+            return new WP_Error( 'media_cleanup_failed', __( 'One or more legacy public derivatives could not be removed.', 'community-tour' ) );
         }
         return $metadata;
     }
@@ -1061,7 +1077,7 @@ class Community_Tour_Media_Storage {
         if ( ! is_wp_error( $source ) ) {
             $paths[] = $source;
         } elseif ( 'protected_local' === ( $metadata['storage']['driver'] ?? '' ) && ! array_filter( Community_Tour_Protected_Local_Media_Storage::known_roots(), 'is_dir' ) ) {
-            return new WP_Error( 'private_media_unavailable', 'The private folder for photos cannot be reached.' );
+            return new WP_Error( 'private_media_unavailable', __( 'The private folder for photos cannot be reached.', 'community-tour' ) );
         }
         $derivatives = is_array( $metadata['derivatives'] ?? null ) ? $metadata['derivatives'] : array();
         foreach ( array( 'profiles', 'legacy_variants', 'old_files' ) as $group ) {
@@ -1150,11 +1166,11 @@ class Community_Tour_Media_Storage {
             }
         }
         if ( ! $managed || ! is_file( $real_path ) ) {
-            return new WP_Error( 'unsafe_media_delete_path', 'A media file resolved outside managed storage.' );
+            return new WP_Error( 'unsafe_media_delete_path', __( 'A media file resolved outside managed storage.', 'community-tour' ) );
         }
         return @unlink( $real_path )
             ? true
-            : new WP_Error( 'media_delete_failed', 'A managed media file could not be deleted.' );
+            : new WP_Error( 'media_delete_failed', __( 'A managed media file could not be deleted.', 'community-tour' ) );
     }
 
     public static function reconcile_tour( $tour_id, $dry_run = true, $delete_source = false ) {
@@ -1220,7 +1236,7 @@ class Community_Tour_Media_Storage {
         }
         if ( hash_file( 'sha256', $source ) !== $stored['checksum'] ) {
             $driver->delete( $stored['key'] );
-            return new WP_Error( 'private_media_checksum_failed', 'The protected media copy failed checksum verification.' );
+            return new WP_Error( 'private_media_checksum_failed', __( 'The protected media copy failed checksum verification.', 'community-tour' ) );
         }
         $target = $stored['path'];
         $new_url = self::original_route_url( (int) $row['id'] );
@@ -1242,7 +1258,7 @@ class Community_Tour_Media_Storage {
         );
         if ( false === $updated ) {
             @unlink( $target );
-            return new WP_Error( 'media_record_update_failed', 'The media record could not be updated after copying the file.' );
+            return new WP_Error( 'media_record_update_failed', __( 'The media record could not be updated after copying the file.', 'community-tour' ) );
         }
 
         if ( $delete_source && wp_normalize_path( $source ) !== wp_normalize_path( $target ) ) {

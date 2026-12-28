@@ -92,6 +92,8 @@ function wp_create_nonce( $action ) { return 'nonce-for-' . $GLOBALS['site']->us
 function is_wp_error( $value ) { return $value instanceof WP_Error; }
 function absint( $value ) { return abs( (int) $value ); }
 function __( $text, $domain = '' ) { return $text; }
+function determine_locale() { return 'en_US'; }
+function get_translations_for_domain( $domain ) { return (object) array( 'entries' => array(), 'headers' => array() ); }
 function esc_html( $text ) { return htmlspecialchars( (string) $text, ENT_QUOTES ); }
 function esc_attr( $text ) { return esc_html( $text ); }
 function esc_url( $url ) { return esc_html( $url ); }

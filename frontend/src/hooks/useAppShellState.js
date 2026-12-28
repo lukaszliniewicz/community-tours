@@ -8,6 +8,7 @@ import { hasOpenDialog } from '../utils/historyLayers';
 import { idsMatch } from '../utils/idUtils';
 import { isNavigationKey } from '../utils/keyboard';
 import { hasControlledNavigationTarget } from '../utils/navigationState';
+import { __, sprintf } from '../i18n';
 
 /** The view with the map: what is left when the slideshow or the stories are closed. */
 export const getMapView = (tourDetails) => {
@@ -54,10 +55,10 @@ export function useAppShellState({
         if (!data?.user) return;
 
         useTourStore.setState({ sharedProfileData: data, showProfileView: true });
-        addToast(`Viewing ${data.user.name}'s profile.`, 'info');
+        addToast(sprintf(__("Viewing %s's profile."), data.user.name), 'info');
       })
       .catch((requestError) => {
-        addToast(`The shared profile could not be opened. ${requestError.message}`, 'error');
+        addToast(sprintf(__('The shared profile could not be opened. %s'), requestError.message), 'error');
       });
   }, [tourDetails, addToast]);
 

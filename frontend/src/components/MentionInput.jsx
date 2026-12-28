@@ -2,6 +2,7 @@ import React, { useState, useEffect, useId, useRef } from 'react';
 import { apiGet } from '../api/client';
 import { findMentionQuery, isNumberedHandle } from '../utils/mentions';
 import Icon from './Icon';
+import { __, _n, sprintf } from '../i18n';
 
 export default function MentionInput({ as = 'input', value, onChange, className, placeholder, rows, autoFocus, onBlur, tourId, ariaLabel }) {
     const [mentionQuery, setMentionQuery] = useState(null);
@@ -159,9 +160,9 @@ export default function MentionInput({ as = 'input', value, onChange, className,
                     ))}
                 </div>
             )}
-            {busy && <p role="status" className="mt-1 text-xs font-semibold text-amber-700">Too many name searches. Try again in a minute.</p>}
+            {busy && <p role="status" className="mt-1 text-xs font-semibold text-amber-700">{__('Too many name searches. Try again in a minute.')}</p>}
             <div className="sr-only" aria-live="polite">
-                {mentionResults.length > 0 ? `${mentionResults.length} mention suggestion${mentionResults.length === 1 ? '' : 's'} available.` : ''}
+                {mentionResults.length > 0 ? sprintf(_n('%d mention suggestion available.', '%d mention suggestions available.', mentionResults.length), mentionResults.length) : ''}
             </div>
         </div>
     );

@@ -1,12 +1,13 @@
 import React from 'react';
 import Icon from '../Icon';
+import { __, sprintf } from '../../i18n';
 
 export const describeUploadState = (file, state) => {
-    if (state?.state === 'failed') return `Failed: ${state.error}`;
-    if (state?.state === 'uploading') return `Uploading ${state.progress || 0}%`;
-    if (file.uploadedMedia) return 'Uploaded';
-    if (!file.file) return 'Add this photo again';
-    return state?.state === 'waiting' ? 'Waiting' : '';
+    if (state?.state === 'failed') return sprintf(__('Failed: %s'), state.error);
+    if (state?.state === 'uploading') return sprintf(__('Uploading %s%%'), state.progress || 0);
+    if (file.uploadedMedia) return __('Uploaded');
+    if (!file.file) return __('Add this photo again');
+    return state?.state === 'waiting' ? __('Waiting') : '';
 };
 
 const Row = ({ name, note, failed }) => (
@@ -28,9 +29,9 @@ export default function BatchUploadStatus({ files, uploadStates, rejected, busy,
         <div className="shrink-0 border-b border-slate-200 bg-white px-4 py-3 text-sm" role="status">
             {active.length > 0 && (
                 <div className="flex items-center justify-between gap-3">
-                    <p className="font-bold text-slate-800">{done} of {active.length} uploaded</p>
+                    <p className="font-bold text-slate-800">{sprintf(__('%1$d of %2$d uploaded'), done, active.length)}</p>
                     {canCancel && done < active.length && (
-                        <button type="button" onClick={onCancel} className="min-h-11 rounded-lg bg-slate-200 px-4 font-bold text-slate-800">Cancel upload</button>
+                        <button type="button" onClick={onCancel} className="min-h-11 rounded-lg bg-slate-200 px-4 font-bold text-slate-800">{__('Cancel upload')}</button>
                     )}
                 </div>
             )}
@@ -38,9 +39,9 @@ export default function BatchUploadStatus({ files, uploadStates, rejected, busy,
                 <div className="flex items-center justify-between gap-3">
                     <p className="font-bold text-red-700">
                         <Icon name="circle-exclamation" className="mr-2" />
-                        Not uploaded: {failed.length}
+                        {sprintf(__('Not uploaded: %d'), failed.length)}
                     </p>
-                    <button type="button" onClick={onRetry} className="min-h-11 rounded-lg bg-indigo-600 px-4 font-bold text-white">Try again</button>
+                    <button type="button" onClick={onRetry} className="min-h-11 rounded-lg bg-indigo-600 px-4 font-bold text-white">{__('Try again')}</button>
                 </div>
             )}
             {rows.length > 0 && (
@@ -53,8 +54,8 @@ export default function BatchUploadStatus({ files, uploadStates, rejected, busy,
             {rejected.length > 0 && (
                 <div className="mt-2">
                     <div className="flex items-center justify-between gap-3">
-                        <p className="font-bold text-red-700">Not added: {rejected.length}</p>
-                        <button type="button" onClick={onDismissRejected} className="min-h-11 min-w-11 rounded-lg bg-slate-200 px-4 font-bold text-slate-800">OK</button>
+                        <p className="font-bold text-red-700">{sprintf(__('Not added: %d'), rejected.length)}</p>
+                        <button type="button" onClick={onDismissRejected} className="min-h-11 min-w-11 rounded-lg bg-slate-200 px-4 font-bold text-slate-800">{__('OK')}</button>
                     </div>
                     <ul className="max-h-32 overflow-y-auto">
                         {rejected.map((item, index) => <Row key={index} name={item.name} note={item.reason} failed />)}

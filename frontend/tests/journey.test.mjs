@@ -15,8 +15,8 @@ test('stories stand under their dates, in the order in which they came', () => {
 
 test('the heading names the first and the last date once', () => {
   const day = (date) => new Date(date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
-  assert.equal(describePeriod(stories), `${day('2027-09-14').replace(' 2027', '')} to ${day('2027-09-20')}`);
-  assert.equal(describePeriod([{ date: '2027-12-30' }, { date: '2028-01-02' }]), `${day('2027-12-30')} to ${day('2028-01-02')}`);
+  assert.match(describePeriod(stories), /^14\W+20 Sept 2027$/u);
+  assert.match(describePeriod([{ date: '2027-12-30' }, { date: '2028-01-02' }]), /^30 Dec 2027\W+2 Jan 2028$/u);
   assert.equal(describePeriod(stories.slice(0, 2)), day('2027-09-14'));
   assert.equal(describePeriod([]), '');
 });

@@ -4,6 +4,7 @@ import { registerRoute } from 'workbox-routing';
 import { StaleWhileRevalidate } from 'workbox-strategies';
 import { ExpirationPlugin } from 'workbox-expiration';
 import { parsePhotoAddress, savedCacheName, savedPageKey, savedPhotoKey } from './offline/savedKeys';
+import { __ } from './i18n';
 
 setCacheNameDetails({
   prefix: 'community-tour',
@@ -149,13 +150,13 @@ const getSafeNotificationUrl = (candidate) => {
 
 // Push notifications
 self.addEventListener('push', function (event) {
-  let data = { title: 'New Notification', body: 'You have a new message.', url: '/' };
+  let data = { title: __('New Notification'), body: __('You have a new message.'), url: '/' };
   
   if (event.data) {
     try {
       data = event.data.json();
     } catch (e) {
-      data = { title: 'Notification', body: event.data.text(), url: '/' };
+      data = { title: __('Notification'), body: event.data.text(), url: '/' };
     }
   }
 

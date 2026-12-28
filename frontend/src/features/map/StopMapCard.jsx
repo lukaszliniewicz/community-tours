@@ -9,11 +9,12 @@ import {
   getStopLocationDetail,
   STOP_ARCHETYPES,
 } from '../../utils/tourUtils';
+import { __, sprintf, withElements } from '../../i18n';
 
 const getStopDayMeta = (item, dayById) => {
   const day = dayById?.get(parseInt(item?.day_id, 10));
   if (!day) return '';
-  const dayLabel = day.day_number ? `Day ${day.day_number}` : '';
+  const dayLabel = day.day_number ? sprintf(__('Day %s'), day.day_number) : '';
   const dayContext = formatDayDate(day, dayLabel) || day.title || '';
   return [dayLabel, dayContext].filter(Boolean).join(', ');
 };
@@ -46,8 +47,8 @@ export default function StopMapCard({
         <button
           type="button"
           onClick={onClose}
-          aria-label="Close"
-          title="Close"
+          aria-label={__('Close')}
+          title={__('Close')}
           className="absolute right-1.5 top-1.5 z-20 flex h-11 w-11 items-center justify-center rounded-full bg-slate-900/75 text-white hover:bg-slate-900"
         >
           <Icon name="xmark" className="text-lg" />
@@ -77,7 +78,7 @@ export default function StopMapCard({
           type="button"
           className="group relative flex h-28 shrink-0 cursor-pointer items-center justify-center overflow-hidden bg-slate-200 text-left sm:h-auto sm:w-2/5"
           onClick={() => setFullscreenStop(item)}
-          aria-label={`Open ${item.title || 'stop'} details`}
+          aria-label={item.title ? sprintf(__('Open %s details'), item.title) : __('Open stop details')}
         >
           {primaryImageUrl ? (
             <img
@@ -132,7 +133,7 @@ export default function StopMapCard({
               onClick={() => setFullscreenStop(item)}
               className="flex min-h-11 flex-1 items-center justify-center whitespace-nowrap rounded-lg bg-indigo-600 px-2 text-sm font-bold text-white hover:bg-indigo-700"
             >
-              Open stop
+              {__('Open stop')}
             </button>
             {canOpenStories && (
               <button
@@ -140,7 +141,7 @@ export default function StopMapCard({
                 onClick={() => setStoryModalItem(item)}
                 className="flex min-h-11 flex-1 items-center justify-center whitespace-nowrap rounded-lg border border-indigo-200 bg-indigo-50 px-2 text-sm font-bold text-indigo-800 hover:bg-indigo-100"
               >
-                Stories ({loadingStories ? '…' : storyCount})
+                {sprintf(__('Stories (%s)'), loadingStories ? '…' : storyCount)}
               </button>
             )}
             {item.gmaps && (
@@ -148,8 +149,8 @@ export default function StopMapCard({
                 href={item.gmaps}
                 target="_blank"
                 rel="noreferrer"
-                aria-label="Google Maps"
-                title="Google Maps"
+                aria-label={__('Google Maps')}
+                title={__('Google Maps')}
                 className="flex min-h-11 shrink-0 items-center justify-center whitespace-nowrap rounded-lg border border-slate-300 bg-white px-3 text-sm font-bold text-slate-700 hover:bg-slate-100 sm:flex-1 sm:px-2"
               >
                 <Icon name="map-location-dot" className="mr-1.5 hidden sm:inline" /> <span className="mr-1 hidden sm:inline">Google</span>Maps

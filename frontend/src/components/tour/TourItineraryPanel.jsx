@@ -21,19 +21,20 @@ import { getStopPrimaryImageUrl } from '../../utils/mediaUtils';
 import Icon from '../Icon';
 import { useDialog } from '../ui/useDialog';
 import { getStopTextClass } from '../../utils/stopColor';
+import { __, sprintf } from '../../i18n';
 
 /** The server prepares these. */
 const DOCUMENTS = [
-  { format: 'pdf', mode: 'visual', icon: 'file-pdf', label: 'Print with pictures (PDF)' },
-  { format: 'pdf', mode: 'compact', icon: 'file-pdf', label: 'Print without pictures (PDF)' },
-  { format: 'text', mode: '', icon: 'file-lines', label: 'Plain text' },
+  { format: 'pdf', mode: 'visual', icon: 'file-pdf', label: __('Print with pictures (PDF)') },
+  { format: 'pdf', mode: 'compact', icon: 'file-pdf', label: __('Print without pictures (PDF)') },
+  { format: 'text', mode: '', icon: 'file-lines', label: __('Plain text') },
 ];
 
 /** The browser makes these from what is on screen, also without a connection. */
 const FILES = {
   calendar: {
     icon: 'calendar',
-    label: 'Calendar file (ICS)',
+    label: __('Calendar file (ICS)'),
     extension: 'ics',
     type: 'text/calendar;charset=utf-8',
     build: ({ isLoggedIn, itinerary, tourDetails }) => {
@@ -46,7 +47,7 @@ const FILES = {
   },
   gpx: {
     icon: 'map-pin',
-    label: 'Stops for a map app (GPX)',
+    label: __('Stops for a map app (GPX)'),
     extension: 'gpx',
     type: 'application/gpx+xml',
     build: ({ allStops, tourDetails }) => buildGpxFile({ stops: allStops, tour: tourDetails }),
@@ -75,7 +76,7 @@ function ExportMenu() {
         fallbackFilename: `tour-${tourId}.${format === 'pdf' ? 'pdf' : 'txt'}`,
       });
     } catch (error) {
-      addToast(`The itinerary could not be downloaded. ${error.message}`, 'error');
+      addToast(sprintf(__('The itinerary could not be downloaded. %s'), error.message), 'error');
     } finally {
       setIsExporting(false);
     }
@@ -90,7 +91,7 @@ function ExportMenu() {
   const choices = [
     ...(calendarOffer ? [{
       icon: 'calendar-plus',
-      label: 'Add to my calendar',
+      label: __('Add to my calendar'),
       onClick: () => {
         close();
         setShowCalendarDialog(true);
@@ -113,12 +114,12 @@ function ExportMenu() {
         className="flex min-h-11 items-center rounded-lg border border-slate-200 bg-white px-4 text-sm font-bold text-slate-700 shadow-sm transition-colors hover:bg-slate-50 disabled:opacity-60"
       >
         <Icon name={isExporting ? 'circle-notch' : 'download'} className={`mr-2 ${isExporting ? 'animate-spin' : ''}`} />
-        {isExporting ? 'Preparing...' : 'Download'}
+        {isExporting ? __('Preparing...') : __('Download')}
       </button>
       {isOpen && (
         <>
           <div className="fixed inset-0 z-40" onClick={close} />
-          <div ref={menuRef} role="menu" aria-label="Download" tabIndex={-1} className="absolute right-0 z-50 mt-2 w-64 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl outline-none">
+          <div ref={menuRef} role="menu" aria-label={__('Download')} tabIndex={-1} className="absolute right-0 z-50 mt-2 w-64 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl outline-none">
             {choices.map((choice) => (
               <button
                 key={choice.label}
@@ -151,7 +152,7 @@ function TransitToNext({ stop }) {
                 className="text-xs"
               />
             </div>
-            <span>{TRANSIT_MODES[transit.mode]?.label || 'Transit'}</span>
+            <span>{TRANSIT_MODES[transit.mode]?.label || __('Transit')}</span>
             {transit.duration && (
               <span className="ml-auto text-slate-700 bg-slate-200/60 px-2 py-0.5 rounded-md text-xs">
                 {transit.duration}
@@ -209,7 +210,7 @@ export default function TourItineraryPanel({ onOpenStop }) {
   return (
     <div className="max-w-3xl mx-auto space-y-6 sm:space-y-8">
       <div className="flex justify-between items-center mb-2">
-        <h2 className="text-2xl font-bold text-slate-800">Itinerary</h2>
+        <h2 className="text-2xl font-bold text-slate-800">{__('Itinerary')}</h2>
         <ExportMenu />
       </div>
 

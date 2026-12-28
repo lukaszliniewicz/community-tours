@@ -40,7 +40,7 @@ class Community_Tour_Story_Draft_Service {
         $user_id = get_current_user_id();
         $access = $this->write_policy->get_access_matrix( $tour_id, $request );
         if ( empty( $access['can_view'] ) ) {
-            return new WP_Error( 'forbidden', 'You cannot view drafts for this tour.', array( 'status' => 403 ) );
+            return new WP_Error( 'forbidden', __( 'You cannot view drafts for this tour.', 'community-tour' ), array( 'status' => 403 ) );
         }
 
         $drafts = $wpdb->get_results(
@@ -76,7 +76,7 @@ class Community_Tour_Story_Draft_Service {
         $user_id = get_current_user_id();
         $access = $this->write_policy->get_access_matrix( $tour_id, $request );
         if ( empty( $access['can_post_story'] ) ) {
-            return new WP_Error( 'forbidden', 'You are not authorized to save story drafts for this tour.', array( 'status' => 403 ) );
+            return new WP_Error( 'forbidden', __( 'You are not authorized to save story drafts for this tour.', 'community-tour' ), array( 'status' => 403 ) );
         }
 
         $prepared_state = $this->write_policy->prepare_draft_state( $request->get_param( 'state' ) );
@@ -98,7 +98,7 @@ class Community_Tour_Story_Draft_Service {
             (int) ( $usage['draft_count'] ?? 0 ) >= self::MAX_DRAFTS_PER_USER_TOUR
             || (int) ( $usage['state_bytes'] ?? 0 ) + strlen( $prepared_state['json'] ) > self::MAX_DRAFT_BYTES_PER_USER_TOUR
         ) {
-            return new WP_Error( 'draft_quota_exceeded', 'Your saved-draft quota for this tour has been reached.', array( 'status' => 413 ) );
+            return new WP_Error( 'draft_quota_exceeded', __( 'Your saved-draft quota for this tour has been reached.', 'community-tour' ), array( 'status' => 413 ) );
         }
 
         $now = current_time( 'mysql' );
@@ -107,7 +107,7 @@ class Community_Tour_Story_Draft_Service {
             array(
                 'tour_id'    => $tour_id,
                 'user_id'    => $user_id,
-                'title'      => sanitize_text_field( $request->get_param( 'title' ) ?: 'Batch story draft' ),
+                'title'      => sanitize_text_field( $request->get_param( 'title' ) ?: __( 'Batch story draft', 'community-tour' ) ),
                 'state'      => $prepared_state['json'],
                 'media_ids'  => implode( ',', $prepared_state['ids'] ),
                 'created_at' => $now,
@@ -116,7 +116,7 @@ class Community_Tour_Story_Draft_Service {
             array( '%d', '%d', '%s', '%s', '%s', '%s', '%s' )
         );
         if ( false === $inserted ) {
-            return new WP_Error( 'db_error', 'Unable to save draft.', array( 'status' => 500 ) );
+            return new WP_Error( 'db_error', __( 'Unable to save draft.', 'community-tour' ), array( 'status' => 500 ) );
         }
 
         return rest_ensure_response(
@@ -127,15 +127,15 @@ class Community_Tour_Story_Draft_Service {
     public function get_draft( $request ) {
         $draft = $this->get_draft_row( (int) $request['draft_id'] );
         if ( ! $draft ) {
-            return new WP_Error( 'not_found', 'Draft not found.', array( 'status' => 404 ) );
+            return new WP_Error( 'not_found', __( 'Draft not found.', 'community-tour' ), array( 'status' => 404 ) );
         }
         if ( ! $this->can_manage_draft( $draft, get_current_user_id() ) ) {
-            return new WP_Error( 'forbidden', 'Not authorized.', array( 'status' => 403 ) );
+            return new WP_Error( 'forbidden', __( 'Not authorized.', 'community-tour' ), array( 'status' => 403 ) );
         }
 
         $access = $this->write_policy->get_access_matrix( (int) $draft['tour_id'], $request );
         if ( empty( $access['can_view'] ) ) {
-            return new WP_Error( 'forbidden', 'You cannot view this draft.', array( 'status' => 403 ) );
+            return new WP_Error( 'forbidden', __( 'You cannot view this draft.', 'community-tour' ), array( 'status' => 403 ) );
         }
         return rest_ensure_response( $this->prepare_response( $draft, $request ) );
     }
@@ -149,15 +149,15 @@ class Community_Tour_Story_Draft_Service {
         global $wpdb;
         $draft = $this->get_draft_row( (int) $request['draft_id'] );
         if ( ! $draft ) {
-            return new WP_Error( 'not_found', 'Draft not found.', array( 'status' => 404 ) );
+            return new WP_Error( 'not_found', __( 'Draft not found.', 'community-tour' ), array( 'status' => 404 ) );
         }
         if ( ! $this->can_manage_draft( $draft, get_current_user_id() ) ) {
-            return new WP_Error( 'forbidden', 'Not authorized.', array( 'status' => 403 ) );
+            return new WP_Error( 'forbidden', __( 'Not authorized.', 'community-tour' ), array( 'status' => 403 ) );
         }
 
         $access = $this->write_policy->get_access_matrix( (int) $draft['tour_id'], $request );
         if ( empty( $access['can_post_story'] ) ) {
-            return new WP_Error( 'forbidden', 'You are not authorized to update story drafts for this tour.', array( 'status' => 403 ) );
+            return new WP_Error( 'forbidden', __( 'You are not authorized to update story drafts for this tour.', 'community-tour' ), array( 'status' => 403 ) );
         }
 
         $prepared_state = $this->write_policy->prepare_draft_state( $request->get_param( 'state' ) );
@@ -175,7 +175,7 @@ class Community_Tour_Story_Draft_Service {
             )
         );
         if ( $other_state_bytes + strlen( $prepared_state['json'] ) > self::MAX_DRAFT_BYTES_PER_USER_TOUR ) {
-            return new WP_Error( 'draft_quota_exceeded', 'Your saved-draft quota for this tour has been reached.', array( 'status' => 413 ) );
+            return new WP_Error( 'draft_quota_exceeded', __( 'Your saved-draft quota for this tour has been reached.', 'community-tour' ), array( 'status' => 413 ) );
         }
 
         $updated = $wpdb->update(
@@ -191,7 +191,7 @@ class Community_Tour_Story_Draft_Service {
             array( '%d' )
         );
         if ( false === $updated ) {
-            return new WP_Error( 'db_error', 'Unable to update draft.', array( 'status' => 500 ) );
+            return new WP_Error( 'db_error', __( 'Unable to update draft.', 'community-tour' ), array( 'status' => 500 ) );
         }
 
         return rest_ensure_response(
@@ -203,10 +203,10 @@ class Community_Tour_Story_Draft_Service {
         global $wpdb;
         $draft = $this->get_draft_row( (int) $request['draft_id'] );
         if ( ! $draft ) {
-            return new WP_Error( 'not_found', 'Draft not found.', array( 'status' => 404 ) );
+            return new WP_Error( 'not_found', __( 'Draft not found.', 'community-tour' ), array( 'status' => 404 ) );
         }
         if ( ! $this->can_manage_draft( $draft, get_current_user_id() ) ) {
-            return new WP_Error( 'forbidden', 'Not authorized.', array( 'status' => 403 ) );
+            return new WP_Error( 'forbidden', __( 'Not authorized.', 'community-tour' ), array( 'status' => 403 ) );
         }
 
         $wpdb->delete(

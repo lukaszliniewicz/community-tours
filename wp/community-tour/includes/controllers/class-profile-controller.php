@@ -286,7 +286,7 @@ class Community_Tour_Profile_Controller {
                 || abs( $lng ) > 180
             )
         ) {
-            return new WP_Error( 'invalid_coordinates', 'A valid stop or latitude/longitude pair is required.', array( 'status' => 400 ) );
+            return new WP_Error( 'invalid_coordinates', __( 'A valid stop or latitude/longitude pair is required.', 'community-tour' ), array( 'status' => 400 ) );
         }
         $bookmark_count = (int) $wpdb->get_var(
             $wpdb->prepare(
@@ -296,7 +296,7 @@ class Community_Tour_Profile_Controller {
             )
         );
         if ( $bookmark_count >= 200 ) {
-            return new WP_Error( 'bookmark_limit', 'A maximum of 200 bookmarks may be saved per tour.', array( 'status' => 413 ) );
+            return new WP_Error( 'bookmark_limit', __( 'A maximum of 200 bookmarks may be saved per tour.', 'community-tour' ), array( 'status' => 413 ) );
         }
 
         // Prevent duplicate official stops
@@ -308,12 +308,12 @@ class Community_Tour_Profile_Controller {
                 )
             );
             if ( $stop_tour_id !== $tour_id ) {
-                return new WP_Error( 'invalid_stop', 'The selected stop does not belong to this tour.', array( 'status' => 400 ) );
+                return new WP_Error( 'invalid_stop', __( 'The selected stop does not belong to this tour.', 'community-tour' ), array( 'status' => 400 ) );
             }
 
             $existing = $wpdb->get_var($wpdb->prepare("SELECT id FROM {$wpdb->prefix}ct_tour_bookmarks WHERE tour_id = %d AND user_id = %d AND stop_id = %d", $tour_id, $user_id, $stop_id));
             if ($existing) {
-                return new WP_Error( 'bookmark_exists', 'Already bookmarked', array( 'status' => 400 ) );
+                return new WP_Error( 'bookmark_exists', __( 'Already bookmarked', 'community-tour' ), array( 'status' => 400 ) );
             }
         } 
         // NEW: Prevent duplicate custom locations (round to 4 decimal places approx 11 meters)
@@ -323,7 +323,7 @@ class Community_Tour_Profile_Controller {
                 $tour_id, $user_id, $lat, $lng
             ));
             if ($existing) {
-                return new WP_Error( 'bookmark_exists', 'Location already bookmarked', array( 'status' => 400 ) );
+                return new WP_Error( 'bookmark_exists', __( 'Location already bookmarked', 'community-tour' ), array( 'status' => 400 ) );
             }
         }
 
@@ -339,7 +339,7 @@ class Community_Tour_Profile_Controller {
         $result = $wpdb->insert( "{$wpdb->prefix}ct_tour_bookmarks", $data, array('%d', '%d', '%d', '%f', '%f', '%s') );
 
         if ( $result === false ) {
-            return new WP_Error( 'db_error', 'Could not save bookmark', array( 'status' => 500 ) );
+            return new WP_Error( 'db_error', __( 'Could not save bookmark', 'community-tour' ), array( 'status' => 500 ) );
         }
 
         $data['id'] = $wpdb->insert_id;
@@ -363,7 +363,7 @@ class Community_Tour_Profile_Controller {
             return rest_ensure_response( array( 'success' => true ) );
         }
 
-        return new WP_Error( 'not_found', 'Bookmark not found or not owned by user.', array( 'status' => 404 ) );
+        return new WP_Error( 'not_found', __( 'Bookmark not found or not owned by user.', 'community-tour' ), array( 'status' => 404 ) );
     }
 
     public function generate_token( $request ) {
@@ -386,7 +386,7 @@ class Community_Tour_Profile_Controller {
         // Asked without the request, and so without the link that may have let this person in.
         require_once plugin_dir_path( dirname( __FILE__ ) ) . 'services/class-story-access-service.php';
         if ( empty( Community_Tour_Story_Access_Service::get_current_tour_access( $tour_id )['can_view'] ) ) {
-            return new WP_Error( 'not_on_tour', 'You see this tour through a link that somebody sent you, so you cannot share your stories from it. Please ask the organisers to add you to the tour.', array( 'status' => 403 ) );
+            return new WP_Error( 'not_on_tour', __( 'You see this tour through a link that somebody sent you, so you cannot share your stories from it. Please ask the organisers to add you to the tour.', 'community-tour' ), array( 'status' => 403 ) );
         }
 
         // Saved map points are shared only by a dialog that says so.
@@ -433,7 +433,7 @@ class Community_Tour_Profile_Controller {
         }
 
         if ( empty( $token ) ) {
-            return new WP_Error( 'missing_token', 'Share token is required.', array( 'status' => 400 ) );
+            return new WP_Error( 'missing_token', __( 'Share token is required.', 'community-tour' ), array( 'status' => 400 ) );
         }
         $token_limited = community_tour_rate_limit_identity(
             'shared_profile_token_read',
@@ -454,12 +454,12 @@ class Community_Tour_Profile_Controller {
         ) );
 
         if ( empty( $users ) ) {
-            return new WP_Error( 'invalid_token', 'Invalid or revoked share token.', array( 'status' => 404 ) );
+            return new WP_Error( 'invalid_token', __( 'Invalid or revoked share token.', 'community-tour' ), array( 'status' => 404 ) );
         }
 
         $access = Community_Tour_Story_Access_Service::get_current_tour_access( $tour_id, $request );
         if ( empty( $access['can_view'] ) ) {
-            return new WP_Error( 'forbidden', 'This tour is private. Please use a valid tour access link.', array( 'status' => 403 ) );
+            return new WP_Error( 'forbidden', __( 'This tour is private. Please use a valid tour access link.', 'community-tour' ), array( 'status' => 403 ) );
         }
 
         $target_user_id = $users[0];

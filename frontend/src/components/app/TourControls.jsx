@@ -7,6 +7,7 @@ import { idsMatch } from '../../utils/idUtils';
 import Icon from '../Icon';
 import { getStopFilterOptions } from './appViewModel';
 import { AccountMenu, DesktopMenu, PhoneMenu, ProfileAvatar, StopFilterMenu } from './TourMenu';
+import { __ } from '../../i18n';
 
 const pill = 'flex h-11 shrink-0 items-center rounded-full border px-4 text-sm font-bold shadow-lg transition-colors';
 const lightPill = `${pill} border-white/50 bg-white/95 text-slate-800 hover:bg-white`;
@@ -56,23 +57,23 @@ export default function TourControls({
   return (
     <div className={`absolute right-4 top-4 z-[100000] flex gap-2 transition-opacity duration-700 pointer-events-none md:right-6 md:top-6 ${showLoading ? 'opacity-0' : 'opacity-100'}`}>
       <div className="hidden gap-2 pointer-events-auto md:flex">
-        <button type="button" onClick={search} className={lightPill} aria-label="Search">
-          <Icon name="magnifying-glass" className="xl:mr-2" /> <span className="hidden xl:inline">Search</span>
+        <button type="button" onClick={search} className={lightPill} aria-label={__('Search')}>
+          <Icon name="magnifying-glass" className="xl:mr-2" /> <span className="hidden xl:inline">{__('Search')}</span>
         </button>
         {canPostStory && (
-          <button type="button" onClick={addStory} className={darkPill} aria-label="Add story">
-            <Icon name="plus" className="xl:mr-2" /> <span className="hidden xl:inline">Add story</span>
+          <button type="button" onClick={addStory} className={darkPill} aria-label={__('Add story')}>
+            <Icon name="plus" className="xl:mr-2" /> <span className="hidden xl:inline">{__('Add story')}</span>
           </button>
         )}
         <div className="relative">
           <button type="button" onClick={() => toggle('filter')} aria-expanded={openMenu === 'filter'} className={isFiltered ? darkPill : lightPill}>
-            <Icon name="filter" className="mr-2" /> {filterLabel || 'All stops'}
+            <Icon name="filter" className="mr-2" /> {filterLabel || __('All stops')}
           </button>
           {openMenu === 'filter' && <StopFilterMenu close={close} />}
         </div>
         <div className="relative">
           <button type="button" onClick={() => toggle('menu')} aria-expanded={openMenu === 'menu'} className={lightPill}>
-            <Icon name="bars" className="mr-2" /> Menu
+            <Icon name="bars" className="mr-2" /> {__('Menu')}
           </button>
           {openMenu === 'menu' && <DesktopMenu {...menuProps} />}
         </div>
@@ -82,7 +83,7 @@ export default function TourControls({
               type="button"
               onClick={() => toggle('account')}
               aria-expanded={openMenu === 'account'}
-              aria-label="My account"
+              aria-label={__('My account')}
               className="h-11 w-11 shrink-0 rounded-full border border-white/50 bg-white shadow-lg"
             >
               <ProfileAvatar />
@@ -90,16 +91,16 @@ export default function TourControls({
             {openMenu === 'account' && <AccountMenu close={close} onNotificationSettings={onNotificationSettings} />}
           </div>
         ) : (
-          <a href={getLoginUrl()} onClick={returnToThisView} className={lightPill}>Log in</a>
+          <a href={getLoginUrl()} onClick={returnToThisView} className={lightPill}>{__('Log in')}</a>
         )}
       </div>
 
-      <button type="button" onClick={search} aria-label="Search" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/50 bg-white/95 text-slate-800 shadow-lg pointer-events-auto md:hidden">
+      <button type="button" onClick={search} aria-label={__('Search')} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/50 bg-white/95 text-slate-800 shadow-lg pointer-events-auto md:hidden">
         <Icon name="magnifying-glass" className="text-lg" />
       </button>
       <div className="pointer-events-auto md:hidden">
         <button type="button" onClick={() => toggle('phone')} aria-expanded={openMenu === 'phone'} className={`${isFiltered ? darkPill : lightPill} px-3.5`}>
-          <Icon name="bars" className="mr-2 text-lg" /> Menu
+          <Icon name="bars" className="mr-2 text-lg" /> {__('Menu')}
         </button>
         {openMenu === 'phone' && <PhoneMenu {...menuProps} />}
       </div>

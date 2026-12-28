@@ -7,6 +7,7 @@ import ImageAnnotator from '../ImageAnnotator';
 import { extractMediaIds, extractMediaPlaceholders, mediaArrayToMap } from '../../utils/docsMarkdown';
 import { convertHeicToJpeg, IMAGE_VIDEO_ACCEPT, isHeicFile } from '../../utils/heicUtils';
 import Icon from '../Icon';
+import { __, _n, sprintf, withElements } from '../../i18n';
 
 const emptySlot = (placeholderId) => ({
     id: null,
@@ -42,7 +43,7 @@ function MediaSlot({ slot, scope, tourId, onUploaded, onUpdated }) {
         try {
             const uploadFile = await convertHeicToJpeg(file);
             if (uploadFile !== file && isHeicFile(file)) {
-                addToast('HEIC photo converted to JPEG before upload.', 'info');
+                addToast(__('HEIC photo converted to JPEG before upload.'), 'info');
             }
 
             const formData = new FormData();
@@ -58,10 +59,10 @@ function MediaSlot({ slot, scope, tourId, onUploaded, onUpdated }) {
             const item = await response.json();
             onUploaded(item);
             setEdits({});
-            addToast('Media uploaded.', 'success');
+            addToast(__('Media uploaded.'), 'success');
         } catch (err) {
             console.error(err);
-            addToast(err.message || 'Upload failed.', 'error');
+            addToast(err.message || __('Upload failed.'), 'error');
         } finally {
             setUploading(false);
             if (inputRef.current) inputRef.current.value = '';
@@ -70,15 +71,15 @@ function MediaSlot({ slot, scope, tourId, onUploaded, onUpdated }) {
 
     const importFromWpMedia = () => {
         if (!window.wp?.media) {
-            addToast('WordPress media library is not available here.', 'error');
+            addToast(__('WordPress media library is not available here.'), 'error');
             return;
         }
 
         const mediaFrame = window.wp.media({
-            title: 'Select Help Media',
+            title: __('Select Help Media'),
             multiple: false,
             library: { type: ['image', 'video'] },
-            button: { text: 'Use in help' }
+            button: { text: __('Use in help') }
         });
 
         mediaFrame.on('select', async () => {
@@ -98,10 +99,10 @@ function MediaSlot({ slot, scope, tourId, onUploaded, onUpdated }) {
                 });
                 onUploaded(item);
                 setEdits({});
-                addToast('Media copied into the help library.', 'success');
+                addToast(__('Media copied into the help library.'), 'success');
             } catch (err) {
                 console.error(err);
-                addToast(err.message || 'Failed to import WordPress media.', 'error');
+                addToast(err.message || __('Failed to import WordPress media.'), 'error');
             } finally {
                 setUploading(false);
             }
@@ -133,7 +134,7 @@ function MediaSlot({ slot, scope, tourId, onUploaded, onUpdated }) {
         const files = Array.from(event.dataTransfer?.files || []);
         const file = files.find(item => item.type.startsWith('image/') || item.type.startsWith('video/') || isHeicFile(item));
         if (!file) {
-            addToast('Drop an image, HEIC photo, or browser-friendly video clip.', 'info');
+            addToast(__('Drop an image, HEIC photo, or browser-friendly video clip.'), 'info');
             return;
         }
 
@@ -142,7 +143,7 @@ function MediaSlot({ slot, scope, tourId, onUploaded, onUpdated }) {
 
     const saveMetadata = async () => {
         if (!draft.id) {
-            addToast('Upload media before saving its details.', 'info');
+            addToast(__('Upload media before saving its details.'), 'info');
             return;
         }
         setSavingMeta(true);
@@ -155,9 +156,9 @@ function MediaSlot({ slot, scope, tourId, onUploaded, onUpdated }) {
             });
             onUpdated(item);
             setEdits({});
-            addToast('Media details saved.', 'success');
+            addToast(__('Media details saved.'), 'success');
         } catch (err) {
-            addToast(err.message || 'Failed to save media details.', 'error');
+            addToast(err.message || __('Failed to save media details.'), 'error');
         } finally {
             setSavingMeta(false);
         }
@@ -165,7 +166,7 @@ function MediaSlot({ slot, scope, tourId, onUploaded, onUpdated }) {
 
     const saveAnnotations = async (annotations) => {
         if (!draft.id) {
-            addToast('Upload media before annotating it.', 'info');
+            addToast(__('Upload media before annotating it.'), 'info');
             return;
         }
 
@@ -179,22 +180,22 @@ function MediaSlot({ slot, scope, tourId, onUploaded, onUpdated }) {
             onUpdated(item);
             setEdits({});
             setAnnotating(false);
-            addToast('Annotations saved.', 'success');
+            addToast(__('Annotations saved.'), 'success');
         } catch (err) {
-            addToast(err.message || 'Failed to save annotations.', 'error');
+            addToast(err.message || __('Failed to save annotations.'), 'error');
         }
     };
 
     const removeMedia = async () => {
         if (!draft.id) return;
-        if (!(await confirmAction('The text keeps its place for a file.', 'Remove this file?', 'Remove'))) return;
+        if (!(await confirmAction(__('The text keeps its place for a file.'), __('Remove this file?'), __('Remove')))) return;
 
         try {
             const item = await apiDelete(`docs/media/${draft.id}`);
             onUpdated(item);
-            addToast('Media removed from slot.', 'success');
+            addToast(__('Media removed from slot.'), 'success');
         } catch (err) {
-            addToast(err.message || 'Failed to remove media.', 'error');
+            addToast(err.message || __('Failed to remove media.'), 'error');
         }
     };
 
@@ -210,7 +211,7 @@ function MediaSlot({ slot, scope, tourId, onUploaded, onUpdated }) {
                 <div>
                     <div className="font-mono text-sm font-bold text-indigo-700">{`{{media:${slot.placeholder_id}}}`}</div>
                     <div className={`mt-1 text-xs font-bold ${slot.file_url ? 'text-emerald-800' : 'text-amber-800'}`}>
-                        {slot.file_url ? 'Has a file' : 'No file yet'}
+                        {slot.file_url ? __('Has a file') : __('No file yet')}
                     </div>
                 </div>
                 <div className="flex flex-wrap gap-2">
@@ -221,7 +222,7 @@ function MediaSlot({ slot, scope, tourId, onUploaded, onUpdated }) {
                             disabled={uploading || !slot.id}
                             className="rounded-lg bg-emerald-50 px-3 min-h-11 text-sm font-bold text-emerald-700 transition-colors hover:bg-emerald-100 disabled:opacity-50"
                         >
-                            <Icon name="highlighter" className="mr-2" />Draw on it
+                            <Icon name="highlighter" className="mr-2" />{__('Draw on it')}
                         </button>
                     )}
                     <button
@@ -230,7 +231,7 @@ function MediaSlot({ slot, scope, tourId, onUploaded, onUpdated }) {
                         disabled={uploading}
                         className="rounded-lg bg-indigo-50 px-3 min-h-11 text-sm font-bold text-indigo-700 transition-colors hover:bg-indigo-100 disabled:opacity-50"
                     >
-                        <Icon name="photo-film" className="mr-2" />Library of the site
+                        <Icon name="photo-film" className="mr-2" />{__('Library of the site')}
                     </button>
                     <button
                         type="button"
@@ -238,7 +239,7 @@ function MediaSlot({ slot, scope, tourId, onUploaded, onUpdated }) {
                         disabled={uploading}
                         className="rounded-lg bg-slate-950 px-3 min-h-11 text-sm font-bold text-white transition-colors hover:bg-slate-800 disabled:opacity-50"
                     >
-                        {uploading ? <><Icon name="circle-notch" className="animate-spin mr-2" />Uploading</> : <><Icon name="upload" className="mr-2" />{slot.file_url ? 'Replace' : 'Upload'}</>}
+                        {uploading ? <><Icon name="circle-notch" className="animate-spin mr-2" />{__('Uploading')}</> : <><Icon name="upload" className="mr-2" />{slot.file_url ? __('Replace') : __('Upload')}</>}
                     </button>
                 </div>
                 <input
@@ -267,20 +268,20 @@ function MediaSlot({ slot, scope, tourId, onUploaded, onUpdated }) {
                 ) : (
                     <div className="flex aspect-video flex-col items-center justify-center p-5 text-center text-slate-600">
                         <Icon name="images" className="mb-3 text-3xl text-slate-300" />
-                        <div className="text-sm font-black text-slate-700">Drop a photo or video here</div>
-                        <div className="mt-1 text-xs leading-5 text-slate-600">or use the buttons above</div>
+                        <div className="text-sm font-black text-slate-700">{__('Drop a photo or video here')}</div>
+                        <div className="mt-1 text-xs leading-5 text-slate-600">{__('or use the buttons above')}</div>
                     </div>
                 )}
                 {slot.file_url && (
                     <div className="border-t border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-600">
-                        Drop a new file here to replace this one.
+                        {__('Drop a new file here to replace this one.')}
                     </div>
                 )}
             </div>
 
             <div className="space-y-3">
                 <div>
-                    <label htmlFor={`docs-alt-${slot.placeholder_id}`} className="mb-1 block text-sm font-bold text-slate-700">Description for people who cannot see it</label>
+                    <label htmlFor={`docs-alt-${slot.placeholder_id}`} className="mb-1 block text-sm font-bold text-slate-700">{__('Description for people who cannot see it')}</label>
                     <input
                         id={`docs-alt-${slot.placeholder_id}`}
                         type="text"
@@ -288,11 +289,11 @@ function MediaSlot({ slot, scope, tourId, onUploaded, onUpdated }) {
                         onChange={e => edit('alt_text', e.target.value)}
                         maxLength={255}
                         className="min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none transition-all focus:bg-white focus:ring-2 focus:ring-indigo-500"
-                        placeholder="For example, map with an open stop"
+                        placeholder={__('For example, map with an open stop')}
                     />
                 </div>
                 <div>
-                    <label htmlFor={`docs-caption-${slot.placeholder_id}`} className="mb-1 block text-sm font-bold text-slate-700">Caption</label>
+                    <label htmlFor={`docs-caption-${slot.placeholder_id}`} className="mb-1 block text-sm font-bold text-slate-700">{__('Caption')}</label>
                     <textarea
                         id={`docs-caption-${slot.placeholder_id}`}
                         value={draft.caption || ''}
@@ -300,12 +301,12 @@ function MediaSlot({ slot, scope, tourId, onUploaded, onUpdated }) {
                         maxLength={10000}
                         rows={2}
                         className="w-full resize-y rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none transition-all focus:bg-white focus:ring-2 focus:ring-indigo-500"
-                        placeholder="Shown under the picture"
+                        placeholder={__('Shown under the picture')}
                     />
                 </div>
                 {isVideo(slot) && (
                     <div>
-                        <label htmlFor={`docs-poster-${slot.placeholder_id}`} className="mb-1 block text-sm font-bold text-slate-700">Web address of the picture before it plays</label>
+                        <label htmlFor={`docs-poster-${slot.placeholder_id}`} className="mb-1 block text-sm font-bold text-slate-700">{__('Web address of the picture before it plays')}</label>
                         <input
                             id={`docs-poster-${slot.placeholder_id}`}
                             type="url"
@@ -324,13 +325,13 @@ function MediaSlot({ slot, scope, tourId, onUploaded, onUpdated }) {
                         disabled={savingMeta || !draft.id}
                         className="flex-1 rounded-lg bg-indigo-50 px-3 min-h-11 text-sm font-bold text-indigo-700 transition-colors hover:bg-indigo-100 disabled:opacity-50"
                     >
-                        {savingMeta ? 'Saving…' : 'Save description and caption'}
+                        {savingMeta ? __('Saving…') : __('Save description and caption')}
                     </button>
                     {slot.file_url && (
                         <button
                             type="button"
                             onClick={removeMedia}
-                            aria-label="Remove media"
+                            aria-label={__('Remove media')}
                             className="rounded-lg bg-rose-50 px-3 min-h-11 text-sm font-bold text-rose-700 transition-colors hover:bg-rose-100"
                         >
                             <Icon name="trash" />
@@ -350,7 +351,7 @@ function MediaSlot({ slot, scope, tourId, onUploaded, onUpdated }) {
     );
 }
 
-export default function DocsEditor({ scope = 'global', tourId = 0, title = 'Help', onBack = null, onDirtyChange = null }) {
+export default function DocsEditor({ scope = 'global', tourId = 0, title = __('Help'), onBack = null, onDirtyChange = null }) {
     const { addToast, confirmAction } = useToast();
     const [loading, setLoading] = useState(true);
     const [loadError, setLoadError] = useState('');
@@ -374,14 +375,14 @@ export default function DocsEditor({ scope = 'global', tourId = 0, title = 'Help
         setLoadError('');
         try {
             const data = await apiGet(`docs?${query}`);
-            if (typeof data?.markdown !== 'string') throw new Error('The server sent no help text.');
+            if (typeof data?.markdown !== 'string') throw new Error(__('The server sent no help text.'));
             setMarkdown(data.markdown);
             setSaved({ markdown: data.markdown, revision: data.revision || '' });
             setMedia(data.media || []);
             setConflict(false);
         } catch (err) {
             console.error(err);
-            setLoadError(err.message || 'The server could not be reached.');
+            setLoadError(err.message || __('The server could not be reached.'));
         } finally {
             setLoading(false);
         }
@@ -426,6 +427,8 @@ export default function DocsEditor({ scope = 'global', tourId = 0, title = 'Help
         };
     }), [placeholderIds, mediaById, placeholderMetaById]);
 
+    const filledCount = slots.filter(s => s.file_url).length;
+
     const save = async (revision) => {
         setSaving(true);
         const sent = markdown;
@@ -434,44 +437,44 @@ export default function DocsEditor({ scope = 'global', tourId = 0, title = 'Help
             setSaved({ markdown: sent, revision: data?.revision || '' });
             setMedia(data?.media || media);
             setConflict(false);
-            addToast('Help saved.', 'success');
+            addToast(__('Help saved.'), 'success');
         } catch (err) {
             console.error(err);
             if (err.status === 409) setConflict(true);
-            addToast(err.message || 'The help page could not be saved. Please try again.', 'error');
+            addToast(err.message || __('The help page could not be saved. Please try again.'), 'error');
         } finally {
             setSaving(false);
         }
     };
 
     const saveOverTheirs = async () => {
-        if (!(await confirmAction('Replace the version saved by someone else with the text in your editor?', 'Save Over Their Text', 'Replace theirs'))) return;
+        if (!(await confirmAction(__('Replace the version saved by someone else with the text in your editor?'), __('Save Over Their Text'), __('Replace theirs')))) return;
         try {
             const data = await apiGet(`docs?${query}`);
             await save(data?.revision || '');
         } catch (err) {
-            addToast(err.message || 'The help page could not be saved. Please try again.', 'error');
+            addToast(err.message || __('The help page could not be saved. Please try again.'), 'error');
         }
     };
 
     const loadTheirs = async () => {
-        if (!(await confirmAction('Discard the text in your editor and load the saved version?', 'Load Saved Version', 'Discard mine'))) return;
+        if (!(await confirmAction(__('Discard the text in your editor and load the saved version?'), __('Load Saved Version'), __('Discard mine')))) return;
         loadDocs();
     };
 
     const goBack = async () => {
-        if (dirty && !(await confirmAction('Leave without saving your changes?', 'Unsaved Changes', 'Leave', 'Stay'))) return;
+        if (dirty && !(await confirmAction(__('Leave without saving your changes?'), __('Unsaved Changes'), __('Leave'), __('Stay')))) return;
         onBack();
     };
 
     const deleteUnused = async (item) => {
-        if (!(await confirmAction(`Permanently delete the file uploaded for {{media:${item.placeholder_id}}}?`, 'Delete File', 'Delete'))) return;
+        if (!(await confirmAction(sprintf(__('Permanently delete the file uploaded for {{media:%s}}?'), item.placeholder_id), __('Delete File'), __('Delete')))) return;
         try {
             await apiDelete(`docs/media/${item.id}`);
             setMedia(prev => prev.filter(other => other.id !== item.id));
-            addToast('File deleted.', 'success');
+            addToast(__('File deleted.'), 'success');
         } catch (err) {
-            addToast(err.message || 'Failed to delete the file.', 'error');
+            addToast(err.message || __('Failed to delete the file.'), 'error');
         }
     };
 
@@ -479,16 +482,16 @@ export default function DocsEditor({ scope = 'global', tourId = 0, title = 'Help
         try {
             const text = await navigator.clipboard.readText();
             if (!text.trim()) {
-                addToast('There is no text to paste.', 'info');
+                addToast(__('There is no text to paste.'), 'info');
                 return;
             }
-            if (markdown.trim() && !(await confirmAction('Replace all the text in the editor with the clipboard?', 'Replace Text', 'Replace'))) return;
+            if (markdown.trim() && !(await confirmAction(__('Replace all the text in the editor with the clipboard?'), __('Replace Text'), __('Replace')))) return;
             setMarkdown(text);
             textareaRef.current?.focus();
-            addToast('The text is in the editor.', 'success');
+            addToast(__('The text is in the editor.'), 'success');
         } catch (err) {
             textareaRef.current?.focus();
-            addToast('Paste into the editor with your keyboard shortcut.', 'info');
+            addToast(__('Paste into the editor with your keyboard shortcut.'), 'info');
         }
     };
 
@@ -502,9 +505,9 @@ export default function DocsEditor({ scope = 'global', tourId = 0, title = 'Help
             a.download = data.filename || `community-tour-help-${scope}.md`;
             a.click();
             window.URL.revokeObjectURL(url);
-            addToast('The file is saved in your downloads.', 'success');
+            addToast(__('The file is saved in your downloads.'), 'success');
         } catch (err) {
-            addToast('The file could not be made. Please try again.', 'error');
+            addToast(__('The file could not be made. Please try again.'), 'error');
         }
     };
 
@@ -518,13 +521,13 @@ export default function DocsEditor({ scope = 'global', tourId = 0, title = 'Help
     if (loadError) {
         return (
             <div role="alert" className="rounded-2xl border border-rose-200 bg-rose-50 p-8 text-center text-rose-900">
-                <p className="font-black">The help page could not be loaded, so it cannot be edited.</p>
+                <p className="font-black">{__('The help page could not be loaded, so it cannot be edited.')}</p>
                 <p className="mt-2 text-sm">{loadError}</p>
                 <div className="mt-4 flex justify-center gap-2">
                     {onBack && (
-                        <button type="button" onClick={onBack} className="rounded-xl border border-rose-200 bg-white px-4 min-h-11 text-sm font-bold">Back</button>
+                        <button type="button" onClick={onBack} className="rounded-xl border border-rose-200 bg-white px-4 min-h-11 text-sm font-bold">{__('Back')}</button>
                     )}
-                    <button type="button" onClick={loadDocs} className="rounded-xl bg-rose-700 px-5 min-h-11 text-sm font-bold text-white">Try again</button>
+                    <button type="button" onClick={loadDocs} className="rounded-xl bg-rose-700 px-5 min-h-11 text-sm font-bold text-white">{__('Try again')}</button>
                 </div>
             </div>
         );
@@ -533,7 +536,7 @@ export default function DocsEditor({ scope = 'global', tourId = 0, title = 'Help
     if (loading) {
         return (
             <div className="flex min-h-[320px] items-center justify-center rounded-2xl border border-slate-200 bg-white text-slate-600">
-                <Icon name="circle-notch" className="animate-spin mr-3 text-indigo-500" /> Loading the help page…
+                <Icon name="circle-notch" className="animate-spin mr-3 text-indigo-500" /> {__('Loading the help page…')}
             </div>
         );
     }
@@ -544,34 +547,44 @@ export default function DocsEditor({ scope = 'global', tourId = 0, title = 'Help
                 <div>
                     <h2 data-view-heading tabIndex={-1} className="text-lg font-bold text-slate-900 outline-none">{title}</h2>
                     <p className="mt-1 max-w-2xl text-sm leading-6 text-slate-600">
-                        This text is written in Markdown. A note starts with <code className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-xs text-slate-700">{'> [!TIP]'}</code>. A photo or video goes where you write a line like <code className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-xs text-slate-700">{'{{media:intro-map | caption="Tap a stop to open details." | alt="Map with a stop card open"}}'}</code>.
+                        {withElements(
+                            sprintf(
+                                __('This text is written in Markdown. A note starts with <note>%1$s</note>. A photo or video goes where you write a line like <media>%2$s</media>.'),
+                                '> [!TIP]',
+                                __('{{media:intro-map | caption="Tap a stop to open details." | alt="Map with a stop card open"}}')
+                            ),
+                            {
+                                note: <code className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-xs text-slate-700" />,
+                                media: <code className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-xs text-slate-700" />
+                            }
+                        )}
                     </p>
                 </div>
                 <div className="flex flex-wrap gap-2">
                     {onBack && (
                         <button type="button" onClick={goBack} className="rounded-xl border border-slate-200 bg-white px-4 min-h-11 text-sm font-bold text-slate-700 hover:bg-slate-50">
-                            <Icon name="arrow-left" className="mr-2" /> Back
+                            <Icon name="arrow-left" className="mr-2" /> {__('Back')}
                         </button>
                     )}
                     <button type="button" onClick={pasteFromClipboard} className="rounded-xl bg-emerald-50 px-4 min-h-11 text-sm font-bold text-emerald-700 hover:bg-emerald-100">
-                        <Icon name="paste" className="mr-2" /> Paste a text
+                        <Icon name="paste" className="mr-2" /> {__('Paste a text')}
                     </button>
                     <button type="button" onClick={exportDocs} className="rounded-xl bg-slate-100 px-4 min-h-11 text-sm font-bold text-slate-700 hover:bg-slate-200">
-                        <Icon name="file-export" className="mr-2" /> Save as a file
+                        <Icon name="file-export" className="mr-2" /> {__('Save as a file')}
                     </button>
                     <button type="button" onClick={() => save(saved.revision)} disabled={saving} className="rounded-xl bg-indigo-600 px-5 min-h-11 text-sm font-bold text-white shadow-sm hover:bg-indigo-700 disabled:opacity-50">
-                        {saving ? <><Icon name="circle-notch" className="animate-spin mr-2" /> Saving</> : <><Icon name="cloud-arrow-up" className="mr-2" /> Save</>}
+                        {saving ? <><Icon name="circle-notch" className="animate-spin mr-2" /> {__('Saving')}</> : <><Icon name="cloud-arrow-up" className="mr-2" /> {__('Save')}</>}
                     </button>
                 </div>
             </div>
 
             {conflict && (
                 <div role="alert" className="rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950">
-                    <p className="font-black">Someone else saved this page after you opened it.</p>
-                    <p className="mt-1">Your text is still in the editor. You can copy it first, then choose which version to keep.</p>
+                    <p className="font-black">{__('Someone else saved this page after you opened it.')}</p>
+                    <p className="mt-1">{__('Your text is still in the editor. You can copy it first, then choose which version to keep.')}</p>
                     <div className="mt-3 flex flex-wrap gap-2">
-                        <button type="button" onClick={loadTheirs} className="rounded-lg border border-amber-300 bg-white px-3 min-h-11 text-sm font-bold">Load their version</button>
-                        <button type="button" onClick={saveOverTheirs} disabled={saving} className="rounded-lg bg-amber-700 px-3 min-h-11 text-sm font-bold text-white disabled:opacity-50">Save mine over it</button>
+                        <button type="button" onClick={loadTheirs} className="rounded-lg border border-amber-300 bg-white px-3 min-h-11 text-sm font-bold">{__('Load their version')}</button>
+                        <button type="button" onClick={saveOverTheirs} disabled={saving} className="rounded-lg bg-amber-700 px-3 min-h-11 text-sm font-bold text-white disabled:opacity-50">{__('Save mine over it')}</button>
                     </div>
                 </div>
             )}
@@ -579,22 +592,22 @@ export default function DocsEditor({ scope = 'global', tourId = 0, title = 'Help
             <div className="grid gap-6 @5xl:grid-cols-2">
                 <section className="min-w-0">
                     <div className="mb-3 flex items-center justify-between">
-                        <h3 className="text-base font-bold text-slate-900">Text</h3>
+                        <h3 className="text-base font-bold text-slate-900">{__('Text')}</h3>
                                             </div>
                     <textarea
                         ref={textareaRef}
-                        aria-label="Text of the help page"
+                        aria-label={__('Text of the help page')}
                         value={markdown}
                         onChange={e => setMarkdown(e.target.value)}
                         spellCheck={false}
                         className="h-[560px] w-full resize-y rounded-xl border border-slate-200 bg-slate-950 px-4 py-4 font-mono text-sm leading-6 text-slate-50 outline-none focus:ring-2 focus:ring-indigo-500"
-                        placeholder={`# For travellers\n\nWrite clear steps here with [a helpful link](${helpPageUrl}).\n\n> [!TIP]\n> Keep each step short and concrete.\n\n{{media:intro-map | caption="Tap a stop to open details." | alt="Map with a stop card open"}}`}
+                        placeholder={sprintf(__('# For travellers\n\nWrite clear steps here with [a helpful link](%s).\n\n> [!TIP]\n> Keep each step short and concrete.\n\n{{media:intro-map | caption="Tap a stop to open details." | alt="Map with a stop card open"}}'), helpPageUrl)}
                     />
                 </section>
 
                 <section className="min-w-0">
                     <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                        <h3 className="text-base font-bold text-slate-900">How it will look</h3>
+                        <h3 className="text-base font-bold text-slate-900">{__('How it will look')}</h3>
                         <div className="flex rounded-xl bg-slate-100 p-1">
                             <button
                                 type="button"
@@ -602,7 +615,7 @@ export default function DocsEditor({ scope = 'global', tourId = 0, title = 'Help
                                 onClick={() => setActiveTrack('viewer')}
                                 className={`min-h-11 rounded-lg px-3 text-sm font-bold ${activeTrack === 'viewer' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-700'}`}
                             >
-                                For participants
+                                {__('For participants')}
                             </button>
                             <button
                                 type="button"
@@ -610,7 +623,7 @@ export default function DocsEditor({ scope = 'global', tourId = 0, title = 'Help
                                 onClick={() => setActiveTrack('creator')}
                                 className={`min-h-11 rounded-lg px-3 text-sm font-bold ${activeTrack === 'creator' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-700'}`}
                             >
-                                For organisers
+                                {__('For organisers')}
                             </button>
                         </div>
                     </div>
@@ -623,11 +636,11 @@ export default function DocsEditor({ scope = 'global', tourId = 0, title = 'Help
             <section className="border-t border-slate-200 pt-5">
                 <div className="mb-4">
                     <div>
-                        <h3 className="text-base font-bold text-slate-900">Photos and videos in the text</h3>
-                        <p className="mt-1 text-sm leading-6 text-slate-600">Every <span className="font-mono text-xs">{'{{media:name}}'}</span> in the text has a place here for its file.</p>
+                        <h3 className="text-base font-bold text-slate-900">{__('Photos and videos in the text')}</h3>
+                        <p className="mt-1 text-sm leading-6 text-slate-600">{withElements(sprintf(__('Every <code>%s</code> in the text has a place here for its file.'), '{{media:name}}'), { code: <span className="font-mono text-xs" /> })}</p>
                     </div>
                     <div className="mt-1 text-sm text-slate-700">
-                        {slots.filter(s => s.file_url).length} of {slots.length} have a file
+                        {sprintf(_n('%1$d of %2$d have a file', '%1$d of %2$d have a file', filledCount), filledCount, slots.length)}
                     </div>
                 </div>
 
@@ -646,14 +659,14 @@ export default function DocsEditor({ scope = 'global', tourId = 0, title = 'Help
                     </div>
                 ) : (
                     <div className="py-4 text-slate-600">
-                        <p className="text-sm">There are none yet.</p>
+                        <p className="text-sm">{__('There are none yet.')}</p>
                     </div>
                 )}
 
                 {unusedMedia.length > 0 && (
                     <div className="mt-6 border-t border-slate-200 pt-5">
-                        <h3 className="text-sm font-black text-slate-900">Files the text no longer uses</h3>
-                        <p className="mt-1 text-sm text-slate-600">They are kept until you delete them. Put the token back into the text to use one again.</p>
+                        <h3 className="text-sm font-black text-slate-900">{__('Files the text no longer uses')}</h3>
+                        <p className="mt-1 text-sm text-slate-600">{__('They are kept until you delete them. Put the token back into the text to use one again.')}</p>
                         <ul className="mt-3 space-y-2">
                             {unusedMedia.map(item => (
                                 <li key={item.placeholder_id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2">
@@ -662,10 +675,10 @@ export default function DocsEditor({ scope = 'global', tourId = 0, title = 'Help
                                         type="button"
                                         onClick={() => deleteUnused(item)}
                                         disabled={savedIds.includes(item.placeholder_id)}
-                                        title={savedIds.includes(item.placeholder_id) ? 'Save the text first' : undefined}
+                                        title={savedIds.includes(item.placeholder_id) ? __('Save the text first') : undefined}
                                         className="rounded-lg bg-rose-50 px-3 min-h-11 text-sm font-bold text-rose-700 disabled:opacity-50"
                                     >
-                                        Delete file
+                                        {__('Delete file')}
                                     </button>
                                 </li>
                             ))}

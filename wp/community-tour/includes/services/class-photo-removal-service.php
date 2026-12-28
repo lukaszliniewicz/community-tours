@@ -15,16 +15,6 @@ require_once __DIR__ . '/class-media-usage-service.php';
  * delete it in the library.
  */
 class Community_Tour_Photo_Removal_Service {
-    private const PLACES = array(
-        'ct_tours'              => 'the tour itself',
-        'ct_tour_days'          => 'a day',
-        'ct_tour_stops'         => 'a stop',
-        'ct_stories'            => 'a story',
-        'ct_docs'               => 'a help page',
-        'ct_docs_media'         => 'a help page',
-        'ct_story_batch_drafts' => 'a draft of a story',
-    );
-
     /** @return array<int, array> The uploads a story names, by their id. */
     public static function photos_of_story( $story ) {
         $lookup = new Community_Tour_Media_Lookup_Service();
@@ -71,23 +61,39 @@ class Community_Tour_Photo_Removal_Service {
         return count( $removed ) - self::delete_unused( self::sent_for( $removed, $before['user_id'] ) );
     }
 
+    /** @return array<string, string> What the places that can use a photo are called, by table. */
+    private static function place_names() {
+        return array(
+            'ct_tours'              => _x( 'the tour itself', 'in the list of places that use a photo', 'community-tour' ),
+            'ct_tour_days'          => _x( 'a day', 'in the list of places that use a photo', 'community-tour' ),
+            'ct_tour_stops'         => _x( 'a stop', 'in the list of places that use a photo', 'community-tour' ),
+            'ct_stories'            => _x( 'a story', 'in the list of places that use a photo', 'community-tour' ),
+            'ct_docs'               => _x( 'a help page', 'in the list of places that use a photo', 'community-tour' ),
+            'ct_docs_media'         => _x( 'a help page', 'in the list of places that use a photo', 'community-tour' ),
+            'ct_story_batch_drafts' => _x( 'a draft of a story', 'in the list of places that use a photo', 'community-tour' ),
+        );
+    }
+
     /** @return true|WP_Error Refuses to delete what is still used, and says where that is. */
     public static function delete_from_library( $row ) {
         global $wpdb;
         try {
             $places = Community_Tour_Media_Usage_Service::find_places( $row );
         } catch ( Community_Tour_Tour_Write_Exception $exception ) {
-            return new WP_Error( 'media_not_checked', 'It could not be checked whether something still uses this, so it was not deleted. Please try again in a few minutes.', array( 'status' => 503 ) );
+            return new WP_Error( 'media_not_checked', __( 'It could not be checked whether something still uses this, so it was not deleted. Please try again in a few minutes.', 'community-tour' ), array( 'status' => 503 ) );
         }
         if ( $places ) {
             $names = array();
             foreach ( $places as $place ) {
                 $is_elsewhere = $place['tour_id'] > 0 && (int) $row['tour_id'] > 0 && $place['tour_id'] !== (int) $row['tour_id'];
-                $names[] = self::PLACES[ $place['table'] ] . ( $is_elsewhere ? ' of another tour' : '' );
+                $name = self::place_names()[ $place['table'] ];
+                /* translators: %s: a place that uses a photo, for example "a day" */
+                $names[] = $is_elsewhere ? sprintf( __( '%s (in another tour)', 'community-tour' ), $name ) : $name;
             }
             return new WP_Error(
                 'media_in_use',
-                sprintf( 'This is still used by %s, so it was not deleted. Take it out there first.', wp_sprintf( '%l', array_values( array_unique( $names ) ) ) ),
+                /* translators: %s: where it is used, for example "a day and a story" */
+                sprintf( __( 'This is still used, so it was not deleted. Take it out there first: %s', 'community-tour' ), wp_sprintf( '%l', array_values( array_unique( $names ) ) ) ),
                 array( 'status' => 409 )
             );
         }
@@ -95,7 +101,7 @@ class Community_Tour_Photo_Removal_Service {
         $removed = Community_Tour_Media_Storage::delete_row_files( $row );
         if ( is_wp_error( $removed ) || ! $wpdb->delete( "{$wpdb->prefix}ct_media", array( 'id' => (int) $row['id'] ) ) ) {
             self::log( $row, $removed );
-            return new WP_Error( 'media_not_deleted', 'The file could not be deleted. Please try again.', array( 'status' => 500 ) );
+            return new WP_Error( 'media_not_deleted', __( 'The file could not be deleted. Please try again.', 'community-tour' ), array( 'status' => 500 ) );
         }
         return true;
     }

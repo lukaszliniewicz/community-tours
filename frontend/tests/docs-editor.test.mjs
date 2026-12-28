@@ -10,7 +10,14 @@ import { parseDocsMarkdown, extractMediaIds, extractMediaPlaceholders } from '..
 
 const src = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../src');
 
+const translations = `
+    export const __ = (text) => text, _x = __, _n = (one, many, count) => (count === 1 ? one : many);
+    export const sprintf = (text, ...values) => text.replace(/%s|%d/g, () => values.shift());
+    export const withElements = __;
+  `;
 const stubs = {
+  '../i18n': translations,
+  '../../i18n': translations,
   react: `
     const h = () => globalThis.hooks;
     const same = (a, b) => a && b && a.length === b.length && a.every((value, i) => Object.is(value, b[i]));

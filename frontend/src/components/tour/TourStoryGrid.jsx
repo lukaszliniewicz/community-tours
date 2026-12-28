@@ -12,6 +12,7 @@ import { formatDayDate } from '../../utils/dayDate';
 import { idsMatch } from '../../utils/idUtils';
 import { getMediaDisplayUrl, getStoryMedia } from '../../utils/mediaUtils';
 import Icon from '../Icon';
+import { __, _n, sprintf } from '../../i18n';
 
 const actionButton = 'flex min-h-12 min-w-[9rem] flex-1 items-center justify-center whitespace-nowrap rounded-lg px-4 text-sm font-bold transition-colors disabled:opacity-50 md:min-h-11 md:min-w-0 md:flex-none';
 const mainAction = `${actionButton} bg-indigo-600 text-white hover:bg-indigo-700`;
@@ -24,29 +25,29 @@ function StoryFilters({ authors, filters, onChange }) {
 
   return (
     <div className="mb-6 flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:flex-row sm:flex-wrap">
-      <select aria-label="Day" className={filterSelect} value={filters.day} onChange={(event) => onChange({ day: event.target.value, stop: 'all' })}>
-        <option value="all">All days</option>
-        <option value="custom">Not at a stop</option>
+      <select aria-label={__('Day')} className={filterSelect} value={filters.day} onChange={(event) => onChange({ day: event.target.value, stop: 'all' })}>
+        <option value="all">{__('All days')}</option>
+        <option value="custom">{__('Not at a stop')}</option>
         {itinerary.map((day) => (
-          <option key={day.id} value={day.id}>{formatDayDate(day) || day.title || `Day ${day.day_number}`}</option>
+          <option key={day.id} value={day.id}>{formatDayDate(day) || day.title || sprintf(__('Day %s'), day.day_number)}</option>
         ))}
       </select>
       {filters.day !== 'custom' && (
-        <select aria-label="Stop" className={filterSelect} value={filters.stop} onChange={(event) => onChange({ stop: event.target.value })}>
-          <option value="all">All stops</option>
+        <select aria-label={__('Stop')} className={filterSelect} value={filters.stop} onChange={(event) => onChange({ stop: event.target.value })}>
+          <option value="all">{__('All stops')}</option>
           {days.flatMap((day) => day.stops || []).map((stop) => (
             <option key={stop.id} value={stop.id}>{stop.title}</option>
           ))}
         </select>
       )}
-      <select aria-label="Written by" className={filterSelect} value={filters.author} onChange={(event) => onChange({ author: event.target.value })}>
-        <option value="all">Everybody</option>
+      <select aria-label={__('Written by')} className={filterSelect} value={filters.author} onChange={(event) => onChange({ author: event.target.value })}>
+        <option value="all">{__('Everybody')}</option>
         {authors.map((author) => <option key={author} value={author}>{author}</option>)}
       </select>
-      <select aria-label="Order" className={filterSelect} value={filters.sortBy} onChange={(event) => onChange({ sortBy: event.target.value })}>
-        <option value="date_desc">Newest first</option>
-        <option value="date_asc">Oldest first</option>
-        <option value="tour_order">In tour order</option>
+      <select aria-label={__('Order')} className={filterSelect} value={filters.sortBy} onChange={(event) => onChange({ sortBy: event.target.value })}>
+        <option value="date_desc">{__('Newest first')}</option>
+        <option value="date_asc">{__('Oldest first')}</option>
+        <option value="tour_order">{__('In tour order')}</option>
       </select>
     </div>
   );
@@ -58,10 +59,10 @@ function ReportedStories({ count, isFiltered, onToggle }) {
   return (
     <div className="mb-6 flex flex-wrap items-center justify-between gap-x-4 rounded-xl border border-red-200 bg-red-50 py-1 pl-4 pr-1 text-sm text-red-950">
       <span className="flex items-center py-2">
-        <Icon name="flag" className="mr-2 shrink-0" /> Something in {count === 1 ? 'one story' : `${count} stories`} was reported.
+        <Icon name="flag" className="mr-2 shrink-0" /> {sprintf(_n('Something in one story was reported.', 'Something in %d stories was reported.', count), count)}
       </span>
       <button type="button" onClick={onToggle} className="min-h-11 rounded-lg px-3 font-bold underline hover:bg-red-100">
-        {isFiltered ? 'Show all stories' : `Show ${count === 1 ? 'it' : 'them'}`}
+        {isFiltered ? __('Show all stories') : _n('Show it', 'Show them', count)}
       </button>
     </div>
   );
@@ -88,7 +89,7 @@ function StoryCard({ actions, onEdit, onOpen, onShowOnMap, place, replyCount, re
           type="button"
           onClick={(event) => { event.stopPropagation(); onShowOnMap(); }}
           className="mb-2 inline-flex min-h-11 max-w-full items-center self-start rounded-lg bg-slate-100 px-3 text-sm font-bold text-slate-700 transition-colors hover:bg-indigo-50 hover:text-indigo-700"
-          title="Show story on map"
+          title={__('Show story on map')}
         >
           <Icon name="map-location-dot" className="mr-1 shrink-0" /><span className="truncate">{place}</span>
         </button>
@@ -126,12 +127,12 @@ function StoryCard({ actions, onEdit, onOpen, onShowOnMap, place, replyCount, re
       <div className="mt-auto flex items-center justify-between border-t border-slate-100 pt-1 text-sm font-bold text-slate-600">
         <div className="flex gap-4">
           <span className={story.user_has_liked ? 'text-rose-700' : ''}>
-            <Icon name="heart" className={`mr-1.5 ${story.user_has_liked ? 'fill-current' : ''}`} /><span className="sr-only">Likes: </span>{story.likes_count || 0}
+            <Icon name="heart" className={`mr-1.5 ${story.user_has_liked ? 'fill-current' : ''}`} /><span className="sr-only">{__('Likes:')} </span>{story.likes_count || 0}
           </span>
-          <span><Icon name="comment" className="mr-1.5" /><span className="sr-only">Replies: </span>{replyCount}</span>
+          <span><Icon name="comment" className="mr-1.5" /><span className="sr-only">{__('Replies:')} </span>{replyCount}</span>
         </div>
-        <button type="button" onClick={onOpen} className="-mr-3 min-h-11 px-3 text-indigo-700 hover:text-indigo-900" aria-label={`Open the story by ${story.author_name}`}>
-          Open
+        <button type="button" onClick={onOpen} className="-mr-3 min-h-11 px-3 text-indigo-700 hover:text-indigo-900" aria-label={sprintf(__('Open the story by %s'), story.author_name)}>
+          {__('Open')}
         </button>
       </div>
     </article>
@@ -188,15 +189,15 @@ export default function TourStoryGrid({ filters, onEditStory, onLeave, onShowOnM
   return (
     <div>
       <div className="mb-6 flex flex-col justify-between gap-4 md:flex-row md:items-center">
-        <h2 className="text-2xl font-bold text-slate-800">Stories</h2>
+        <h2 className="text-2xl font-bold text-slate-800">{__('Stories')}</h2>
         <div className="flex flex-wrap items-center gap-2">
           {canPostStory && (
             <>
               <button type="button" onClick={addStory} className={mainAction}>
-                <Icon name="plus" className="mr-2" /> Add story
+                <Icon name="plus" className="mr-2" /> {__('Add story')}
               </button>
               <button type="button" onClick={() => onLeave(() => setShowBatchWizard(true))} className={otherAction}>
-                <Icon name="images" className="mr-2" /> Add many photos
+                <Icon name="images" className="mr-2" /> {__('Add many photos')}
               </button>
             </>
           )}
@@ -210,7 +211,7 @@ export default function TourStoryGrid({ filters, onEditStory, onLeave, onShowOnM
             disabled={displayed.length === 0}
             className={otherAction}
           >
-            <Icon name="play" className="mr-2" /> Slideshow
+            <Icon name="play" className="mr-2" /> {__('Slideshow')}
           </button>
           <button
             type="button"
@@ -218,7 +219,7 @@ export default function TourStoryGrid({ filters, onEditStory, onLeave, onShowOnM
             onClick={() => setFilters({ isOpen: !isOpen })}
             className={`${otherAction} md:hidden`}
           >
-            <Icon name="filter" className="mr-2" /> Filter
+            <Icon name="filter" className="mr-2" /> {__('Filter')}
           </button>
         </div>
       </div>
@@ -262,21 +263,21 @@ export default function TourStoryGrid({ filters, onEditStory, onLeave, onShowOnM
 
         {displayed.length === 0 && feed.stories.length > 0 && (
           <div className="rounded-2xl border border-dashed border-slate-200 bg-white py-10 text-center">
-            <p className="font-bold text-slate-700">No stories match these filters</p>
+            <p className="font-bold text-slate-700">{__('No stories match these filters')}</p>
             <button
               type="button"
               onClick={() => setFilters({ author: 'all', day: 'all', stop: 'all' })}
               className="mt-3 min-h-11 text-sm font-bold text-indigo-600 hover:text-indigo-800"
             >
-              Show all stories
+              {__('Show all stories')}
             </button>
           </div>
         )}
         <FeedStatus {...feed} isEmpty={feed.stories.length === 0}>
           <div className="rounded-2xl border border-dashed border-slate-200 bg-white py-10 text-center">
             <Icon name="images" className="mb-3 text-3xl text-indigo-500" />
-            <h3 className="mb-1 font-bold text-slate-700">No stories yet</h3>
-            <p className="text-sm text-slate-600">Be the first to share your experience.</p>
+            <h3 className="mb-1 font-bold text-slate-700">{__('No stories yet')}</h3>
+            <p className="text-sm text-slate-600">{__('Be the first to share your experience.')}</p>
           </div>
         </FeedStatus>
       </div>

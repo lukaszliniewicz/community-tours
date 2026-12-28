@@ -1,14 +1,15 @@
 import { STOP_ARCHETYPES } from '../../utils/tourUtils.js';
+import { __, sprintf } from '../../i18n';
 
 const DEFAULT_ENABLED_VIEWS = Object.freeze(['timeline', 'stories', 'map-only']);
 
 export const MAP_LAYER_LABELS = Object.freeze({
   osm: 'OpenStreetMap',
-  esri_satellite: 'Esri Satellite',
-  google_roadmap: 'Google Roadmap',
-  google_satellite: 'Google Satellite',
-  google_hybrid: 'Google Hybrid',
-  google_terrain: 'Google Terrain',
+  esri_satellite: __('Esri Satellite'),
+  google_roadmap: __('Google Roadmap'),
+  google_satellite: __('Google Satellite'),
+  google_hybrid: __('Google Hybrid'),
+  google_terrain: __('Google Terrain'),
 });
 
 export const normalizeViewName = (view = '') => (
@@ -86,8 +87,8 @@ export const getMapLayerOptions = (tourDetails) => {
         {
           id: 'default',
           label: providers.find((provider) => provider.id === defaultProviderId)?.label
-            ? `Default · ${providers.find((provider) => provider.id === defaultProviderId).label}`
-            : 'Default Map',
+            ? sprintf(__('Default · %s'), providers.find((provider) => provider.id === defaultProviderId).label)
+            : __('Default Map'),
         },
         ...availableProviders.map((provider) => ({
           id: provider.id,
@@ -109,7 +110,7 @@ export const getMapLayerOptions = (tourDetails) => {
   return {
     availableLayers,
     options: [
-      { id: 'default', label: 'Default Map' },
+      { id: 'default', label: __('Default Map') },
       ...availableLayers.map((layer) => ({
         id: layer,
         label: MAP_LAYER_LABELS[layer] || layer,
@@ -121,13 +122,13 @@ export const getMapLayerOptions = (tourDetails) => {
 export const getMapLayerLabel = (activeMapLayer, options) => (
   options.find((layer) => layer.id === activeMapLayer)?.label
   || MAP_LAYER_LABELS[activeMapLayer]
-  || 'Default Map'
+  || __('Default Map')
 );
 
 /** The kinds of stop a reader can narrow the tour to, in the organiser's own words where there are any. */
 export const getStopFilterOptions = (tourDetails) => [
-  { id: 'all', label: 'All stops', icon: 'route' },
-  { id: 'highlights', label: 'Highlights', icon: 'star' },
+  { id: 'all', label: __('All stops'), icon: 'route' },
+  { id: 'highlights', label: __('Highlights'), icon: 'star' },
   ...Object.entries(STOP_ARCHETYPES).map(([id, { defaultLabel, icon }]) => ({
     id,
     icon,

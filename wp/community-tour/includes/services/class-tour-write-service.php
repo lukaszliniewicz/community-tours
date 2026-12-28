@@ -33,21 +33,21 @@ final class Community_Tour_Tour_Write_Service {
                 global $wpdb;
                 $tours = self::select( $wpdb->prepare( "SELECT id, revision FROM {$wpdb->prefix}ct_tours WHERE id = %d FOR UPDATE", $tour_id ) );
                 if ( empty( $tours ) ) {
-                    self::fail( 'not_found', 'This tour no longer exists, so nothing was saved.', 404 );
+                    self::fail( 'not_found', __( 'This tour no longer exists, so nothing was saved.', 'community-tour' ), 404 );
                 }
                 $revision = (int) $tours[0]['revision'];
                 if ( null !== $expected_revision && (int) $expected_revision !== $revision ) {
                     throw new Community_Tour_Tour_Write_Exception(
                         new WP_Error(
                             'tour_changed',
-                            'Somebody else has saved changes to this tour since you opened it, so your version was not saved. What you typed is still here.',
+                            __( 'Somebody else has saved changes to this tour since you opened it, so your version was not saved. What you typed is still here.', 'community-tour' ),
                             array( 'status' => 409, 'current_revision' => $revision )
                         )
                     );
                 }
 
                 $result = $change( $revision + 1 );
-                self::query( $wpdb->prepare( "UPDATE {$wpdb->prefix}ct_tours SET revision = %d WHERE id = %d", $revision + 1, $tour_id ), 'The tour' );
+                self::query( $wpdb->prepare( "UPDATE {$wpdb->prefix}ct_tours SET revision = %d WHERE id = %d", $revision + 1, $tour_id ), __( 'Tour', 'community-tour' ) );
 
                 return $result;
             }
@@ -61,12 +61,12 @@ final class Community_Tour_Tour_Write_Service {
     public static function transaction( callable $change ) {
         global $wpdb;
         if ( false === $wpdb->query( 'START TRANSACTION' ) ) {
-            return self::database_error( 'The tour' );
+            return self::database_error( __( 'Tour', 'community-tour' ) );
         }
 
         try {
             $result = $change();
-            self::query( 'COMMIT', 'The tour' );
+            self::query( 'COMMIT', __( 'Tour', 'community-tour' ) );
 
             return $result;
         } catch ( Community_Tour_Tour_Write_Exception $exception ) {
@@ -86,7 +86,7 @@ final class Community_Tour_Tour_Write_Service {
     }
 
     /**
-     * @param string $subject Names what is being saved in messages, for example 'Day 2'.
+     * @param string $subject Translated name of what is being saved.
      */
     public static function database_error( $subject ) {
         global $wpdb;
@@ -94,7 +94,11 @@ final class Community_Tour_Tour_Write_Service {
 
         return new WP_Error(
             'database_error',
-            $subject . ' could not be saved because the database refused it, so nothing was changed. Please try again in a few minutes. If it keeps happening, tell the site administrator.',
+            sprintf(
+                /* translators: %s: name of what was being saved, for example "Day 2" */
+                __( '%s: this could not be saved because the database refused it, so nothing was changed.', 'community-tour' ),
+                $subject
+            ) . ' ' . __( 'Please try again in a few minutes. If it keeps happening, tell the site administrator.', 'community-tour' ),
             array( 'status' => 503 )
         );
     }
@@ -109,7 +113,7 @@ final class Community_Tour_Tour_Write_Service {
         // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- a wrapper; the callers prepare what they pass
         $rows = $wpdb->get_results( $sql, ARRAY_A );
         if ( '' !== $wpdb->last_error ) {
-            throw new Community_Tour_Tour_Write_Exception( self::database_error( 'The tour' ) );
+            throw new Community_Tour_Tour_Write_Exception( self::database_error( __( 'Tour', 'community-tour' ) ) );
         }
 
         return $rows;
@@ -164,7 +168,7 @@ final class Community_Tour_Tour_Write_Service {
         }
         $ids = self::id_list( $day_ids );
         self::delete_stops( array_column( self::select( "SELECT id FROM {$wpdb->prefix}ct_tour_stops WHERE day_id IN ({$ids})" ), 'id' ) );
-        self::query( "DELETE FROM {$wpdb->prefix}ct_tour_days WHERE id IN ({$ids})", 'The itinerary' );
+        self::query( "DELETE FROM {$wpdb->prefix}ct_tour_days WHERE id IN ({$ids})", __( 'Itinerary', 'community-tour' ) );
     }
 
     /**
@@ -184,13 +188,13 @@ final class Community_Tour_Tour_Write_Service {
                 SET item.lat = stop.latitude, item.lng = stop.longitude
                 WHERE item.stop_id IN ({$ids}) AND item.lat IS NULL
                     AND NOT (stop.latitude = 0 AND stop.longitude = 0)",
-                'The itinerary'
+                __( 'Itinerary', 'community-tour' )
             );
         }
-        self::query( "UPDATE {$wpdb->prefix}ct_stories SET stop_id = 0 WHERE stop_id IN ({$ids})", 'The itinerary' );
-        self::query( "UPDATE {$wpdb->prefix}ct_tour_bookmarks SET stop_id = NULL WHERE stop_id IN ({$ids})", 'The itinerary' );
-        self::query( "DELETE FROM {$wpdb->prefix}ct_route_legs WHERE origin_stop_id IN ({$ids}) OR destination_stop_id IN ({$ids})", 'The itinerary' );
-        self::query( "DELETE FROM {$wpdb->prefix}ct_tour_stops WHERE id IN ({$ids})", 'The itinerary' );
+        self::query( "UPDATE {$wpdb->prefix}ct_stories SET stop_id = 0 WHERE stop_id IN ({$ids})", __( 'Itinerary', 'community-tour' ) );
+        self::query( "UPDATE {$wpdb->prefix}ct_tour_bookmarks SET stop_id = NULL WHERE stop_id IN ({$ids})", __( 'Itinerary', 'community-tour' ) );
+        self::query( "DELETE FROM {$wpdb->prefix}ct_route_legs WHERE origin_stop_id IN ({$ids}) OR destination_stop_id IN ({$ids})", __( 'Itinerary', 'community-tour' ) );
+        self::query( "DELETE FROM {$wpdb->prefix}ct_tour_stops WHERE id IN ({$ids})", __( 'Itinerary', 'community-tour' ) );
     }
 
     /**
@@ -216,7 +220,7 @@ final class Community_Tour_Tour_Write_Service {
         }
         foreach ( $ids as $index => $id ) {
             if ( (int) $current[ $id ] !== $index + 1 ) {
-                self::update( $table, $id, array( $order => $index + 1 ), 'The itinerary' );
+                self::update( $table, $id, array( $order => $index + 1 ), __( 'Itinerary', 'community-tour' ) );
             }
         }
     }
@@ -248,7 +252,7 @@ final class Community_Tour_Tour_Write_Service {
                     $leg['distance'],
                     $leg['geometry']
                 ),
-                'A route line'
+                __( 'Route line', 'community-tour' )
             );
         }
     }

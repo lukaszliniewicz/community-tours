@@ -208,12 +208,12 @@ class Community_Tour_Tour_Service {
                 Community_Tour_Tour_Limits::STOPS + 1
             ) );
         } catch ( Community_Tour_Tour_Write_Exception $exception ) {
-            return new WP_Error( 'itinerary_unavailable', 'The itinerary could not be loaded. Please try again in a few minutes.', array( 'status' => 503 ) );
+            return new WP_Error( 'itinerary_unavailable', __( 'The itinerary could not be loaded. Please try again in a few minutes.', 'community-tour' ), array( 'status' => 503 ) );
         }
         if ( count( $days_results ) > Community_Tour_Tour_Limits::DAYS || count( $stops_results ) > Community_Tour_Tour_Limits::STOPS ) {
             return new WP_Error(
                 'legacy_itinerary_too_large',
-                'This itinerary exceeds the supported read limit and must be reduced by an administrator.',
+                __( 'This itinerary exceeds the supported read limit and must be reduced by an administrator.', 'community-tour' ),
                 array( 'status' => 413 )
             );
         }
@@ -397,7 +397,7 @@ class Community_Tour_Tour_Service {
         $data['share_token'] = wp_generate_password( 24, false );
         try {
             $this->check_access_values( $data, array() );
-            $tour_id = Community_Tour_Tour_Write_Service::insert( 'ct_tours', $data, 'The tour' );
+            $tour_id = Community_Tour_Tour_Write_Service::insert( 'ct_tours', $data, __( 'Tour', 'community-tour' ) );
         } catch ( Community_Tour_Tour_Write_Exception $exception ) {
             return $exception->error;
         }
@@ -425,7 +425,7 @@ class Community_Tour_Tour_Service {
                 $old_tour = Community_Tour_Tour_Write_Service::select( $wpdb->prepare( "SELECT * FROM {$wpdb->prefix}ct_tours WHERE id = %d", $tour_id ) )[0];
                 $this->check_access_values( $data, $old_tour );
                 if ( '' === ( $data['name'] ?? $old_tour['name'] ) ) {
-                    Community_Tour_Tour_Write_Service::fail( 'missing_name', 'The tour needs a name, so nothing was saved.', 400 );
+                    Community_Tour_Tour_Write_Service::fail( 'missing_name', __( 'The tour needs a name, so nothing was saved.', 'community-tour' ), 400 );
                 }
                 if ( isset( $data['slug'] ) ) {
                     $data['slug'] = $this->get_unique_tour_slug( $data['slug'] ?: ( $data['name'] ?? $old_tour['name'] ), $tour_id );
@@ -436,7 +436,7 @@ class Community_Tour_Tour_Service {
                 Community_Tour_Tour_Write_Service::save_route_legs( $tour_id, json_decode( $data['route_legs'] ?? '{}', true ) );
                 unset( $data['regenerate_token'], $data['route_legs'] );
                 if ( $data ) {
-                    Community_Tour_Tour_Write_Service::update( 'ct_tours', $tour_id, $data, 'The tour' );
+                    Community_Tour_Tour_Write_Service::update( 'ct_tours', $tour_id, $data, __( 'Tour', 'community-tour' ) );
                 }
 
                 $mentions->add_tour_text( $tour_id, $old_tour, array_merge( $old_tour, $data ), __( 'tour details', 'community-tour' ) );
@@ -468,7 +468,8 @@ class Community_Tour_Tour_Service {
             if ( isset( $data[ $field ] ) && ! in_array( $data[ $field ], $allowed, true ) && $data[ $field ] !== ( $old_tour[ $field ] ?? null ) ) {
                 Community_Tour_Tour_Write_Service::fail(
                     'invalid_' . $field,
-                    sprintf( '"%1$s" is not a valid value for %2$s, so nothing was saved. Allowed values: %3$s.', $data[ $field ], $field, implode( ', ', $allowed ) ),
+                    /* translators: 1: the value sent, 2: name of the setting, 3: list of values */
+                    sprintf( __( '"%1$s" is not a valid value for %2$s, so nothing was saved. Allowed values: %3$s.', 'community-tour' ), $data[ $field ], $field, implode( ', ', $allowed ) ),
                     400
                 );
             }
@@ -493,18 +494,18 @@ class Community_Tour_Tour_Service {
                 $announcement_ids = array_map( 'intval', array_column( Community_Tour_Tour_Write_Service::select( $wpdb->prepare( "SELECT id FROM {$prefix}ct_announcements WHERE tour_id = %d", $tour_id ) ), 'id' ) );
                 $media_rows = Community_Tour_Tour_Write_Service::select( $wpdb->prepare( "SELECT * FROM {$prefix}ct_media WHERE tour_id = %d", $tour_id ) );
                 foreach ( Community_Tour_Media_Usage_Service::find_in_use( $media_rows, $tour_id ) as $media_id => $other_tour_id ) {
-                    Community_Tour_Tour_Write_Service::query( $wpdb->prepare( "UPDATE {$prefix}ct_media SET tour_id = %d WHERE id = %d", $other_tour_id, $media_id ), 'The tour' );
+                    Community_Tour_Tour_Write_Service::query( $wpdb->prepare( "UPDATE {$prefix}ct_media SET tour_id = %d WHERE id = %d", $other_tour_id, $media_id ), __( 'Tour', 'community-tour' ) );
                     $media_rows = array_filter( $media_rows, static fn( $row ) => (int) $row['id'] !== $media_id );
                 }
 
                 foreach ( array( 'ct_story_likes', 'ct_story_notification_jobs' ) as $table ) {
-                    Community_Tour_Tour_Write_Service::query( $wpdb->prepare( "DELETE item FROM {$prefix}{$table} item INNER JOIN {$prefix}ct_stories story ON story.id = item.story_id WHERE story.tour_id = %d", $tour_id ), 'The tour' );
+                    Community_Tour_Tour_Write_Service::query( $wpdb->prepare( "DELETE item FROM {$prefix}{$table} item INNER JOIN {$prefix}ct_stories story ON story.id = item.story_id WHERE story.tour_id = %d", $tour_id ), __( 'Tour', 'community-tour' ) );
                 }
-                Community_Tour_Tour_Write_Service::query( $wpdb->prepare( "DELETE FROM {$prefix}ct_docs WHERE scope = 'tour' AND tour_id = %d", $tour_id ), 'The tour' );
+                Community_Tour_Tour_Write_Service::query( $wpdb->prepare( "DELETE FROM {$prefix}ct_docs WHERE scope = 'tour' AND tour_id = %d", $tour_id ), __( 'Tour', 'community-tour' ) );
                 foreach ( array( 'ct_announcements', 'ct_story_reports', 'ct_new_story_email_batches', 'ct_tour_bookmarks', 'ct_upload_reservations', 'ct_route_legs', 'ct_story_batch_drafts', 'ct_media', 'ct_stories', 'ct_tour_stops', 'ct_tour_days' ) as $table ) {
-                    Community_Tour_Tour_Write_Service::query( $wpdb->prepare( "DELETE FROM {$prefix}{$table} WHERE tour_id = %d", $tour_id ), 'The tour' );
+                    Community_Tour_Tour_Write_Service::query( $wpdb->prepare( "DELETE FROM {$prefix}{$table} WHERE tour_id = %d", $tour_id ), __( 'Tour', 'community-tour' ) );
                 }
-                Community_Tour_Tour_Write_Service::query( $wpdb->prepare( "DELETE FROM {$prefix}ct_tours WHERE id = %d", $tour_id ), 'The tour' );
+                Community_Tour_Tour_Write_Service::query( $wpdb->prepare( "DELETE FROM {$prefix}ct_tours WHERE id = %d", $tour_id ), __( 'Tour', 'community-tour' ) );
             }
         );
         if ( is_wp_error( $deleted ) ) {

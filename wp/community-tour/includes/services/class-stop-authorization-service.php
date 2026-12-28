@@ -24,15 +24,15 @@ class Community_Tour_Stop_Authorization_Service {
         }
 
         if ( $stop_id <= 0 ) {
-            return new WP_Error( 'invalid_stop', 'A valid stop is required.', array( 'status' => 400 ) );
+            return new WP_Error( 'invalid_stop', __( 'A valid stop is required.', 'community-tour' ), array( 'status' => 400 ) );
         }
 
         if ( $resolved_stop_tour_id <= 0 ) {
-            return new WP_Error( 'invalid_stop', 'Stop not found.', array( 'status' => 404 ) );
+            return new WP_Error( 'invalid_stop', __( 'Stop not found.', 'community-tour' ), array( 'status' => 404 ) );
         }
 
         if ( $expected_tour_id > 0 && $resolved_stop_tour_id !== $expected_tour_id ) {
-            return new WP_Error( 'forbidden', 'Selected stop does not belong to this tour.', array( 'status' => 403 ) );
+            return new WP_Error( 'forbidden', __( 'Selected stop does not belong to this tour.', 'community-tour' ), array( 'status' => 403 ) );
         }
 
         return true;

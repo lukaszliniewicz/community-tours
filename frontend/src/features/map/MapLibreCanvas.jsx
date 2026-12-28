@@ -12,8 +12,10 @@ import {
   maplibreCssUrl,
   prewarmMapLibre,
 } from './mapLibreRuntime';
+import { MAP_TEXTS } from './mapLibreTexts';
 import { toMapRequest } from './providerRegistry';
 import { startVisibleTimeout } from './visibleTimeout';
+import { __ } from '../../i18n';
 
 // The whole world, for maps that have no place to show yet.
 export const DEFAULT_MAP_CENTER = [20, 0];
@@ -91,7 +93,7 @@ export default function MapLibreCanvas({
     const start = async () => {
       try {
         if (!hasWebGl2()) {
-          throw new Error('This device does not provide a usable WebGL2 context.');
+          throw new Error(__('This device does not provide a usable WebGL2 context.'));
         }
         const maplibregl = await loadMapLibre();
         if (cancelled || !containerRef.current) return;
@@ -110,6 +112,7 @@ export default function MapLibreCanvas({
           cancelPendingTileRequestsWhileZooming: true,
           maxTileCacheZoomLevels: 5,
           localIdeographFontFamily: 'system-ui, sans-serif',
+          locale: MAP_TEXTS,
           transformRequest: toMapRequest,
           ...initial.mapOptions,
         });
@@ -146,7 +149,7 @@ export default function MapLibreCanvas({
         stopReadyTimeout = startVisibleTimeout(() => {
           if (cancelled || map?.loaded()) return;
           setLoading(false);
-          setError(new Error('The map did not become ready within 20 seconds.'));
+          setError(new Error(__('The map did not become ready within 20 seconds.')));
         }, 20_000);
       } catch (caught) {
         if (cancelled) return;

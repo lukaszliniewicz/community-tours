@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Builds the installable plugin: dist/community-tour-<version>.zip, and dist/update.json, from
 # which websites learn about a new version.
-# --skip-build uses the front end that was built last.
+# --skip-build uses the front end that was built last. Needs npm, Composer and WP-CLI.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -30,6 +30,16 @@ for folder in "$stage" "$stage/mcp"; do
 	composer --working-dir="$folder" install --no-dev --no-interaction --no-progress --prefer-dist --optimize-autoloader
 	rm -rf "$folder/vendor/bin"
 done
+
+# The template for translators, with the texts of PHP and of the app, and the translations there are.
+mkdir "$stage/languages"
+wp i18n make-pot . "$stage/languages/community-tour.pot" --slug=community-tour --ignore-domain --skip-audit \
+	--package-name="Community Tours $version" --include="frontend/src,$plugin/*.php,$plugin/includes,$plugin/templates"
+if compgen -G "$plugin/languages/*.po" > /dev/null; then
+	cp "$plugin"/languages/*.po "$stage/languages"
+	wp i18n make-mo "$stage/languages"
+	wp i18n make-php "$stage/languages"
+fi
 
 zip=$PWD/dist/community-tour-$version.zip
 rm -f "$zip"

@@ -6,6 +6,7 @@ import { formatDate } from '../../utils/dayDate';
 import { getOriginalUrl } from '../../utils/mediaUtils';
 import { formatMentionsInHtml, formatPlainTextMentions } from '../../utils/mentions';
 import { describePeriod, groupByDate } from './journey';
+import { __, sprintf } from '../../i18n';
 
 function Photo({ item, mentions }) {
   return (
@@ -15,7 +16,7 @@ function Photo({ item, mentions }) {
           <video src={item.url} poster={item.thumb_url && item.thumb_url !== item.url ? item.thumb_url : undefined} controls playsInline preload="metadata" className="block w-full" />
         ) : (
           <a href={getOriginalUrl(item)} target="_blank" rel="noopener noreferrer">
-            <img src={item.large_url || item.url} alt={item.caption || 'Photo'} loading="lazy" decoding="async" className="block h-auto w-full" />
+            <img src={item.large_url || item.url} alt={item.caption || __('Photo')} loading="lazy" decoding="async" className="block h-auto w-full" />
             <AnnotationOverlay annotations={item.annotations} markerPrefix={`journey-${item.url}`} />
           </a>
         )}
@@ -55,11 +56,11 @@ export default function JourneyPage({ journey }) {
         <div>
           <h1 className="text-2xl font-bold leading-tight text-slate-900 sm:text-3xl">{name}</h1>
           <p className="mt-1 text-base text-slate-700">{[tourName, describePeriod(stories)].filter(Boolean).join(', ')}</p>
-          {tourUrl && <p className="mt-1"><a href={tourUrl} className={`inline-flex min-h-11 items-center ${link}`}>Open the tour</a></p>}
+          {tourUrl && <p className="mt-1"><a href={tourUrl} className={`inline-flex min-h-11 items-center ${link}`}>{__('Open the tour')}</a></p>}
         </div>
       </header>
 
-      {stories.length === 0 && <p className="mt-10 text-base text-slate-700">{name} has no stories here yet.</p>}
+      {stories.length === 0 && <p className="mt-10 text-base text-slate-700">{sprintf(__('%s has no stories here yet.'), name)}</p>}
       {groupByDate(stories).map(({ date, items }) => (
         <section key={date} className="mt-10">
           <h2 className="text-base font-bold text-indigo-800">{formatDate(date)}</h2>
@@ -69,12 +70,12 @@ export default function JourneyPage({ journey }) {
 
       {places.length > 0 && (
         <section className="mt-12 border-t border-slate-300 pt-6">
-          <h2 className="text-lg font-bold text-slate-900">Saved places</h2>
+          <h2 className="text-lg font-bold text-slate-900">{__('Saved places')}</h2>
           <ul className="mt-2">
             {places.map((place) => (
               <li key={place.id}>
                 <a href={`https://www.openstreetmap.org/?mlat=${place.lat}&mlon=${place.lng}#map=16/${place.lat}/${place.lng}`} target="_blank" rel="noopener noreferrer" className={`inline-flex min-h-11 items-center ${link}`}>
-                  {place.title || 'A place without a name'}
+                  {place.title || __('A place without a name')}
                 </a>
               </li>
             ))}

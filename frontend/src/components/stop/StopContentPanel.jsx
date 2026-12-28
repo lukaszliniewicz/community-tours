@@ -15,6 +15,7 @@ import Attribution from '../Attribution';
 import RichTextEditor from '../DeferredRichTextEditor';
 import Icon from '../Icon';
 import InlineEditActions from '../InlineEditActions';
+import { __, sprintf, withElements } from '../../i18n';
 
 // A missing small version falls back to a larger one.
 const showLargerImage = (event, media) => {
@@ -26,18 +27,24 @@ const showLargerImage = (event, media) => {
     if (nextUrl) image.src = nextUrl;
 };
 
+const onTo = (title) => withElements(
+    /* translators: %s: name of the next stop */
+    sprintf(__('On to <strong>%s</strong>'), title),
+    { strong: <strong className="text-slate-800" /> },
+);
+
 function TransitToNextStop({ nextStop, stop }) {
     const transit = stop.transit_to_next;
     if (transit?.enabled) {
         return (
             <div className="border-t border-slate-100 bg-slate-50/80 p-4">
-                <div className="mb-3 text-sm text-slate-600">On to <strong className="text-slate-800">{nextStop.title}</strong></div>
+                <div className="mb-3 text-sm text-slate-600">{onTo(nextStop.title)}</div>
                 <div className="flex items-center gap-3">
                     <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 shadow-sm">
                         <Icon name={TRANSIT_MODES[transit.mode]?.icon || 'arrow-right'} className="text-lg" />
                     </div>
                     <div className="flex-1">
-                        <div className="font-bold leading-tight text-slate-700">{TRANSIT_MODES[transit.mode]?.label || 'Transit'}</div>
+                        <div className="font-bold leading-tight text-slate-700">{TRANSIT_MODES[transit.mode]?.label || __('Transit')}</div>
                         <div className="mt-0.5 text-sm text-slate-600">
                             {[transit.duration, [transit.provider, transit.identifier].filter(Boolean).join(' ')].filter(Boolean).join(', ')}
                         </div>
@@ -50,7 +57,7 @@ function TransitToNextStop({ nextStop, stop }) {
     if (!(stop.distanceToNext > 0.05)) return null;
     return (
         <div className="flex items-center justify-between gap-3 border-t border-slate-100 bg-slate-50 p-3 px-4">
-            <span className="text-sm text-slate-600">On to <strong className="text-slate-800">{nextStop.title}</strong></span>
+            <span className="text-sm text-slate-600">{onTo(nextStop.title)}</span>
             <span className="flex shrink-0 items-center text-sm font-bold text-slate-700">
                 <Icon name="route" className="mr-1.5 opacity-50" /> {formatDistance(stop.distanceToNext, stop.isDistanceEstimate)}
             </span>
@@ -79,7 +86,7 @@ function StopStory({ actions, onEdit, onOpenPhoto, onOpenReplies, replyCount, st
                             key={photo.media_id || photo.url}
                             type="button"
                             onClick={() => onOpenPhoto(toLightboxData(story, index))}
-                            aria-label={photo.caption || `Open photo ${index + 1} of ${media.length}`}
+                            aria-label={photo.caption || sprintf(__('Open photo %1$d of %2$d'), index + 1, media.length)}
                             className="relative h-24 w-24 shrink-0 snap-start overflow-hidden rounded-lg border border-slate-200 bg-slate-100"
                         >
                             {photo.type === 'video' ? (
@@ -93,7 +100,7 @@ function StopStory({ actions, onEdit, onOpenPhoto, onOpenReplies, replyCount, st
             )}
             {(replyCount > 0 || canComment) && (
                 <button type="button" onClick={onOpenReplies} className="mt-3 flex min-h-11 items-center text-sm font-bold text-indigo-700 hover:text-indigo-900">
-                    <Icon name="comment" className="mr-1.5" /> {replyCount > 0 ? `Replies (${replyCount})` : 'Reply'}
+                    <Icon name="comment" className="mr-1.5" /> {replyCount > 0 ? sprintf(__('Replies (%d)'), replyCount) : __('Reply')}
                 </button>
             )}
         </article>
@@ -153,7 +160,7 @@ export default function StopContentPanel({
                                             <Icon name="clock" className="text-lg" />
                                         </div>
                                         <div className="flex flex-col justify-center">
-                                            <div className="text-sm text-slate-600">Time</div>
+                                            <div className="text-sm text-slate-600">{__('Time')}</div>
                                             <div className="font-bold text-slate-800">{formatStopTime(item.start_time, item.end_time, item.time_string)}</div>
                                         </div>
                                     </div>
@@ -165,7 +172,7 @@ export default function StopContentPanel({
                                             <Icon name="location-dot" className="text-lg" />
                                         </div>
                                         <div className="flex flex-col justify-center">
-                                            <div className="text-sm text-slate-600">Where exactly</div>
+                                            <div className="text-sm text-slate-600">{__('Where exactly')}</div>
                                             <div className="font-bold text-slate-800">{stopLocationDetail}</div>
                                         </div>
                                     </div>
@@ -178,9 +185,9 @@ export default function StopContentPanel({
                                             <Icon name="map-location-dot" className="text-lg" />
                                         </div>
                                         <div className="flex flex-col justify-center">
-                                            <div className="text-sm text-slate-600">Address</div>
+                                            <div className="text-sm text-slate-600">{__('Address')}</div>
                                             <div className="font-bold text-slate-800 group-hover:text-emerald-700 transition-colors">
-                                                {stopAddress || 'Open in Google Maps'}
+                                                {stopAddress || __('Open in Google Maps')}
                                             </div>
                                         </div>
                                     </a>
@@ -191,7 +198,7 @@ export default function StopContentPanel({
                                                 <Icon name="location-dot" className="text-lg" />
                                             </div>
                                             <div className="flex flex-col justify-center">
-                                                <div className="text-sm text-slate-600">Address</div>
+                                                <div className="text-sm text-slate-600">{__('Address')}</div>
                                                 <div className="font-bold text-slate-800">{stopAddress}</div>
                                             </div>
                                         </div>
@@ -206,17 +213,17 @@ export default function StopContentPanel({
                         <div className="flex flex-wrap gap-3">
                             {hasMap && (
                                 <button type="button" onClick={onShowOnMap} className="bg-indigo-50 hover:bg-indigo-100 text-indigo-700 px-4 py-3 rounded-xl font-bold transition-all flex items-center text-sm shadow-sm flex-1 justify-center min-h-12 min-w-[120px]">
-                                    <Icon name="map" className="mr-2" /> Show on map
+                                    <Icon name="map" className="mr-2" /> {__('Show on map')}
                                 </button>
                             )}
                             {item.wiki && (
                                 <a href={item.wiki} target="_blank" rel="noreferrer" className="no-swipe bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 px-4 py-3 rounded-xl font-bold transition-all flex items-center text-sm shadow-sm flex-1 justify-center min-h-12 min-w-[120px]">
-                                    <Icon name="wikipedia-w" className="mr-2 text-slate-600" /> Wikipedia
+                                    <Icon name="wikipedia-w" className="mr-2 text-slate-600" /> {__('Wikipedia')}
                                 </a>
                             )}
                             {item.website && (
                                 <a href={item.website} target="_blank" rel="noreferrer" className="no-swipe bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 px-4 py-3 rounded-xl font-bold transition-all flex items-center text-sm shadow-sm flex-1 justify-center min-h-12 min-w-[120px]">
-                                    <Icon name="globe" className="mr-2 text-slate-600" /> Website
+                                    <Icon name="globe" className="mr-2 text-slate-600" /> {__('Website')}
                                 </a>
                             )}
                         </div>
@@ -224,7 +231,7 @@ export default function StopContentPanel({
 
                     {/* Description Section */}
                     <section>
-                        <h2 className="mb-3 text-xl font-bold text-slate-800">About this stop</h2>
+                        <h2 className="mb-3 text-xl font-bold text-slate-800">{__('About this stop')}</h2>
                         
                         {/* IN-PLACE EDIT: Description */}
                         {inlineEdit.field === 'desc' ? (
@@ -241,7 +248,7 @@ export default function StopContentPanel({
                                         onClick={() => inlineEdit.start('desc', item.desc)}
                                         className="flex min-h-11 items-center rounded-lg border border-slate-300 bg-white px-4 text-sm font-bold text-slate-700 shadow-sm transition-colors hover:text-indigo-600"
                                     >
-                                        <Icon name="pen" className="mr-1.5" /> Edit
+                                        <Icon name="pen" className="mr-1.5" /> {__('Edit')}
                                     </button>
                                 )}
                             </div>
@@ -273,7 +280,7 @@ export default function StopContentPanel({
                     {/* Media Gallery Section */}
                     {galleryMedia.length > 0 && (
                         <section>
-                            <h2 className="mb-3 text-xl font-bold text-slate-800">Photos</h2>
+                            <h2 className="mb-3 text-xl font-bold text-slate-800">{__('Photos')}</h2>
                             <div className="flex gap-4 overflow-x-auto pb-4 custom-scrollbar no-swipe snap-x">
                                 {galleryMedia.map((mediaItem, idx) => (
                                     <div
@@ -285,14 +292,14 @@ export default function StopContentPanel({
                                                 type="button"
                                                 onClick={() => onRemoveGalleryMedia(mediaItem)}
                                                 className="absolute right-1 top-1 z-20 flex h-11 w-11 items-center justify-center rounded-full bg-black/55 text-white shadow-lg transition-colors hover:bg-red-600"
-                                                title="Remove from this stop"
-                                                aria-label={`Remove photo ${idx + 1} from this stop`}
+                                                title={__('Remove from this stop')}
+                                                aria-label={sprintf(__('Remove photo %s from this stop'), idx + 1)}
                                             >
                                                 <Icon name="trash" />
                                             </button>
                                         )}
                                         <div
-                                            {...pressable(() => onOpenGalleryPhoto(idx), `Open photo ${idx + 1} of ${galleryMedia.length}`)}
+                                            {...pressable(() => onOpenGalleryPhoto(idx), sprintf(__('Open photo %1$d of %2$d'), idx + 1, galleryMedia.length))}
                                             className="aspect-square rounded-2xl overflow-hidden bg-slate-200 cursor-pointer group relative shadow-sm border border-slate-200"
                                         >
                                             {mediaItem.type === 'video' ? (
@@ -304,7 +311,7 @@ export default function StopContentPanel({
                                                 </div>
                                             ) : (
                                                 <>
-                                                    <img src={getThumbUrl(mediaItem)} alt={mediaItem.caption || "Gallery image"} loading="lazy" decoding="async" onError={(e) => showLargerImage(e, mediaItem)} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
+                                                    <img src={getThumbUrl(mediaItem)} alt={mediaItem.caption || __('Gallery image')} loading="lazy" decoding="async" onError={(e) => showLargerImage(e, mediaItem)} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
                                                     <Attribution url={getOriginalUrl(mediaItem)} attribution={findAttribution(attributions, mediaItem)} />
                                                 </>
                                             )}
@@ -321,7 +328,7 @@ export default function StopContentPanel({
                     {/* Documents Section */}
                     {visibleDocs.length > 0 && (
                         <section>
-                            <h2 className="mb-3 text-xl font-bold text-slate-800">Documents</h2>
+                            <h2 className="mb-3 text-xl font-bold text-slate-800">{__('Documents')}</h2>
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 {visibleDocs.map((doc, idx) => (
                                     <a key={idx} href={doc.url} target="_blank" rel="noreferrer" className="bg-white border border-slate-200 p-4 rounded-xl flex items-center transition-all hover:border-indigo-300 hover:shadow-md group">
@@ -330,7 +337,7 @@ export default function StopContentPanel({
                                         </div>
                                         <div className="flex-1 overflow-hidden">
                                             <div className="text-slate-800 font-bold text-base leading-snug group-hover:text-indigo-700 transition-colors">{doc.title}</div>
-                                            <div className="text-slate-600 text-sm">Open document</div>
+                                            <div className="text-slate-600 text-sm">{__('Open document')}</div>
                                         </div>
                                     </a>
                                 ))}
@@ -343,7 +350,7 @@ export default function StopContentPanel({
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
                             <div>
                                 <h2 className="text-xl font-bold text-slate-800">
-                                    Stories
+                                    {__('Stories')}
                                 </h2>
                             </div>
                             {canPostStory && (
@@ -352,7 +359,7 @@ export default function StopContentPanel({
                                     onClick={() => setStoryModalItem({ ...item, openAddStory: true })}
                                     className="bg-indigo-50 hover:bg-indigo-100 text-indigo-700 min-h-12 px-4 rounded-lg font-bold text-sm transition-colors flex items-center justify-center w-full sm:w-auto"
                                 >
-                                    <Icon name="plus" className="mr-2" /> Add story
+                                    <Icon name="plus" className="mr-2" /> {__('Add story')}
                                 </button>
                             )}
                         </div>
@@ -372,16 +379,16 @@ export default function StopContentPanel({
                             <FeedStatus {...feed} isEmpty={feed.stories.length === 0}>
                                 <div className="rounded-2xl border border-dashed border-slate-200 bg-white py-10 text-center">
                                     <Icon name="images" className="mb-3 text-3xl text-indigo-500" />
-                                    <h3 className="mb-1 font-bold text-slate-700">No stories yet</h3>
-                                    <p className="text-sm text-slate-600">Be the first to add one from this stop.</p>
+                                    <h3 className="mb-1 font-bold text-slate-700">{__('No stories yet')}</h3>
+                                    <p className="text-sm text-slate-600">{__('Be the first to add one from this stop.')}</p>
                                 </div>
                             </FeedStatus>
                         </div>
                     </section>
 
                     {(previousStop || nextInList) && (
-                        <nav aria-label="Other stops" className="grid grid-cols-2 gap-3 lg:hidden">
-                            {[[previousStop, 'Previous stop', 'text-left'], [nextInList, 'Next stop', 'col-start-2 text-right']].map(([stop, label, side]) => stop && (
+                        <nav aria-label={__('Other stops')} className="grid grid-cols-2 gap-3 lg:hidden">
+                            {[[previousStop, __('Previous stop'), 'text-left'], [nextInList, __('Next stop'), 'col-start-2 text-right']].map(([stop, label, side]) => stop && (
                                 <button key={label} type="button" onClick={() => onGoToStop(stop)} className={`${side} min-h-16 rounded-xl border border-slate-300 bg-white px-4 py-2 hover:bg-slate-100`}>
                                     <span className="block text-sm text-slate-600">{label}</span>
                                     <span className="line-clamp-2 text-sm font-bold leading-snug text-slate-800">{stop.title}</span>

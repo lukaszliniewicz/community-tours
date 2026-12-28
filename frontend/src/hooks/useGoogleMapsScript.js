@@ -1,3 +1,5 @@
+import { __ } from '../i18n'
+
 const SCRIPT_ID = 'google-maps-script';
 const CALLBACK_NAME = '__communityTourGoogleMapsInit';
 const LOAD_TIMEOUT_MS = 15000;
@@ -22,13 +24,13 @@ const waitForExistingScript = (script) => new Promise((resolve, reject) => {
             resolve(true);
         } else if (Date.now() - startedAt >= LOAD_TIMEOUT_MS) {
             cleanup();
-            reject(new Error('Google Maps did not become ready before the timeout.'));
+            reject(new Error(__('Google Maps did not become ready before the timeout.')));
         }
     };
     const interval = window.setInterval(checkReady, 100);
     const handleError = () => {
         cleanup();
-        reject(new Error('Google Maps failed to load.'));
+        reject(new Error(__('Google Maps failed to load.')));
     };
     const cleanup = () => {
         window.clearInterval(interval);
@@ -91,10 +93,10 @@ const loadGoogleMaps = (apiKey) => {
         script.onerror = () => {
             // A failed script never runs again, so the next attempt needs a new one.
             script.remove();
-            fail('Google Maps failed to load.');
+            fail(__('Google Maps failed to load.'));
         };
         timeoutId = window.setTimeout(
-            () => fail('Google Maps did not become ready before the timeout.'),
+            () => fail(__('Google Maps did not become ready before the timeout.')),
             LOAD_TIMEOUT_MS,
         );
         document.head.appendChild(script);
@@ -104,7 +106,7 @@ const loadGoogleMaps = (apiKey) => {
 };
 
 export async function loadGoogleMapsLibrary(apiKey, library = 'maps') {
-    if (!apiKey) throw new Error('A Google Maps browser API key is required.');
+    if (!apiKey) throw new Error(__('A Google Maps browser API key is required.'));
     await loadGoogleMaps(apiKey);
     return window.google.maps.importLibrary(library);
 }

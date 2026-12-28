@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+require __DIR__ . '/support/translation-stubs.php';
+
 $test_root = sys_get_temp_dir() . '/community-tour-upload-security-' . bin2hex( random_bytes( 5 ) );
 $public_root = $test_root . '/public';
 $uploads_root = $public_root . '/wp-content/uploads';

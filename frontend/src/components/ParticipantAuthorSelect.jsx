@@ -2,6 +2,7 @@ import React, { useEffect, useId, useState } from 'react';
 import { apiGet } from '../api/client';
 import Icon from './Icon';
 import { isNumberedHandle } from '../utils/mentions';
+import { __, sprintf } from '../i18n';
 
 export default function ParticipantAuthorSelect({ tourId, selectedUser, onChange, className = '' }) {
     const [query, setQuery] = useState('');
@@ -69,12 +70,12 @@ export default function ParticipantAuthorSelect({ tourId, selectedUser, onChange
         <div className={className}>
             <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                 <div>
-                    <div className="text-sm font-bold text-slate-700">Post as {selectedUser ? selectedUser.name : 'yourself'}</div>
-                    <p className="text-sm text-slate-600">As an organiser you can also post for a participant.</p>
+                    <div className="text-sm font-bold text-slate-700">{selectedUser ? sprintf(__('Post as %s'), selectedUser.name) : __('Post as yourself')}</div>
+                    <p className="text-sm text-slate-600">{__('As an organiser you can also post for a participant.')}</p>
                 </div>
                 {selectedUser && (
                     <button type="button" onClick={() => onChange(null)} className="min-h-11 rounded-lg border border-slate-300 bg-white px-4 text-sm font-bold text-slate-700 transition-colors hover:bg-slate-100">
-                        Post as myself
+                        {__('Post as myself')}
                     </button>
                 )}
             </div>
@@ -92,15 +93,15 @@ export default function ParticipantAuthorSelect({ tourId, selectedUser, onChange
                     onFocus={() => setIsOpen(true)}
                     onKeyDown={handleKeyDown}
                     role="combobox"
-                    aria-label="Find a participant to post for"
+                    aria-label={__('Find a participant to post for')}
                     aria-autocomplete="list"
                     aria-expanded={showList}
                     aria-controls={showList ? listboxId : undefined}
                     aria-activedescendant={showList ? `${listboxId}-${activeIndex}` : undefined}
-                    placeholder={selectedUser ? 'Find another participant' : 'Find a participant'}
+                    placeholder={selectedUser ? __('Find another participant') : __('Find a participant')}
                     className="min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 pr-9 text-base text-slate-800 outline-none transition-colors focus:border-indigo-400"
                 />
-                {busy && <p role="status" className="mt-1 text-xs font-semibold text-amber-700">Too many searches. Try again in a minute.</p>}
+                {busy && <p role="status" className="mt-1 text-xs font-semibold text-amber-700">{__('Too many searches. Try again in a minute.')}</p>}
                 {loading && <Icon name="circle-notch" className="animate-spin absolute right-3 top-2.5 text-indigo-500" />}
                 {showList && (
                     <div id={listboxId} role="listbox" className="absolute z-[1000006] mt-1 max-h-56 w-full overflow-y-auto rounded-xl border border-slate-200 bg-white py-1 shadow-2xl">

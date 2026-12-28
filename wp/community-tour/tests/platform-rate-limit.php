@@ -1,5 +1,6 @@
 <?php
 /** The request limiter: missing table, a group behind one address, and a site behind a proxy. */
+require __DIR__ . '/support/translation-stubs.php';
 define( 'ABSPATH', str_replace( '\\', '/', sys_get_temp_dir() ) . '/ct-rate-' . bin2hex( random_bytes( 6 ) ) . '/' );
 define( 'DAY_IN_SECONDS', 86400 );
 mkdir( ABSPATH . 'wp-admin/includes', 0700, true );

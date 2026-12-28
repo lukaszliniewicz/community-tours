@@ -21,6 +21,7 @@ import { useTimelineHeight } from '../features/map/useTimelineHeight';
 import { useTourStore } from '../store/tourStore';
 import { idsMatch } from '../utils/idUtils';
 import { groupProximateStops, hasValidCoordinates } from './map/mapModel';
+import { __ } from '../i18n';
 
 const MapLibreTourMap = React.lazy(
   () => import('../features/map/MapLibreTourMap'),
@@ -196,7 +197,7 @@ export default function TourMap({ layout }) {
       setStoryModalItem({
         isCustomLocation: true,
         latlng: { lat: Number(story.lat), lng: Number(story.lng) },
-        title: 'A place on the map',
+        title: __('A place on the map'),
       });
       return;
     }
@@ -206,7 +207,7 @@ export default function TourMap({ layout }) {
       setStoryModalItem({
         isCustomLocation: true,
         latlng: { lat: Number(bookmark.lat), lng: Number(bookmark.lng) },
-        title: bookmark.title || 'Bookmarked Location',
+        title: bookmark.title || __('Bookmarked Location'),
         openAddStory: true,
       });
     }
@@ -272,7 +273,7 @@ export default function TourMap({ layout }) {
       >
         <React.Suspense
           fallback={(
-            <div className="absolute inset-0 bg-slate-200" role="status" aria-label="Loading map" />
+            <div className="absolute inset-0 bg-slate-200" role="status" aria-label={__('Loading map')} />
           )}
         >
           {engineFailure ? (

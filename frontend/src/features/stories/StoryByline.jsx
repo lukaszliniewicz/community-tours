@@ -3,6 +3,7 @@ import React from 'react';
 import Icon from '../../components/Icon';
 import Avatar from '../../components/ui/Avatar';
 import { formatDate, formatDateTime } from '../../utils/dayDate';
+import { __, sprintf } from '../../i18n';
 
 
 export function StoryByline({ isSmall = false, story, withTime = false }) {
@@ -22,7 +23,7 @@ export function StoryBadges({ story }) {
   return (
     <>
       {rating > 0 && (
-        <div className="mb-2 text-sm text-amber-500" role="img" aria-label={`Rated ${rating} out of 5`}>
+        <div className="mb-2 text-sm text-amber-500" role="img" aria-label={sprintf(__('Rated %s out of 5'), rating)}>
           {[1, 2, 3, 4, 5].map((star) => (
             <Icon key={star} name="star" className={star <= rating ? 'fill-current' : ''} />
           ))}
@@ -30,7 +31,7 @@ export function StoryBadges({ story }) {
       )}
       {story.visibility === 'participants_only' && (
         <div className="mb-3 inline-flex w-fit items-center rounded-full bg-amber-50 px-2.5 py-1 text-xs font-bold text-amber-800 ring-1 ring-amber-200">
-          <Icon name="lock" className="mr-1.5" /> Only for participants
+          <Icon name="lock" className="mr-1.5" /> {__('Only for participants')}
         </div>
       )}
     </>
@@ -43,12 +44,14 @@ export function StoryManageButtons({ name = 'story', onDelete, onEdit }) {
     event.stopPropagation();
     action();
   };
+  const editLabel = name === 'reply' ? __('Edit reply') : __('Edit story');
+  const deleteLabel = name === 'reply' ? __('Delete reply') : __('Delete story');
   return (
     <div className="flex shrink-0 items-center gap-1">
-      <button type="button" onClick={press(onEdit)} className={`${button} hover:bg-indigo-50 hover:text-indigo-600`} title={`Edit ${name}`} aria-label={`Edit ${name}`}>
+      <button type="button" onClick={press(onEdit)} className={`${button} hover:bg-indigo-50 hover:text-indigo-600`} title={editLabel} aria-label={editLabel}>
         <Icon name="pen" />
       </button>
-      <button type="button" onClick={press(onDelete)} className={`${button} hover:bg-red-50 hover:text-red-600`} title={`Delete ${name}`} aria-label={`Delete ${name}`}>
+      <button type="button" onClick={press(onDelete)} className={`${button} hover:bg-red-50 hover:text-red-600`} title={deleteLabel} aria-label={deleteLabel}>
         <Icon name="trash" />
       </button>
     </div>

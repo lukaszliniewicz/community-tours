@@ -165,7 +165,7 @@ class Community_Tour_Upload_Controller {
     public function register_openverse( $request ) {
         $email = sanitize_email( $request->get_param('email') );
         if ( empty( $email ) ) {
-            return new WP_Error( 'missing_email', 'Email is required.', array( 'status' => 400 ) );
+            return new WP_Error( 'missing_email', __( 'Email is required.', 'community-tour' ), array( 'status' => 400 ) );
         }
 
         $name = 'Community Tour Plugin - ' . get_bloginfo('name');
@@ -188,7 +188,12 @@ class Community_Tour_Upload_Controller {
         ));
 
         if ( is_wp_error( $response ) ) {
-            return new WP_Error( 'openverse_register_error', 'Network error connecting to Openverse: ' . $response->get_error_message(), array( 'status' => 502 ) );
+            return new WP_Error(
+                'openverse_register_error',
+                /* translators: %s: what went wrong */
+                sprintf( __( 'Network error connecting to Openverse: %s', 'community-tour' ), $response->get_error_message() ),
+                array( 'status' => 502 )
+            );
         }
 
         $code = wp_remote_retrieve_response_code( $response );
@@ -200,12 +205,12 @@ class Community_Tour_Upload_Controller {
 
         $data = json_decode( $body, true, 16 );
         if ( empty( $data['client_id'] ) || empty( $data['client_secret'] ) ) {
-            return new WP_Error( 'openverse_invalid_response', 'Did not receive credentials from Openverse.', array( 'status' => 502 ) );
+            return new WP_Error( 'openverse_invalid_response', __( 'Did not receive credentials from Openverse.', 'community-tour' ), array( 'status' => 502 ) );
         }
         $client_id = substr( sanitize_text_field( (string) $data['client_id'] ), 0, 500 );
         $client_secret = substr( sanitize_text_field( (string) $data['client_secret'] ), 0, 1000 );
         if ( '' === $client_id || '' === $client_secret ) {
-            return new WP_Error( 'openverse_invalid_response', 'Openverse returned invalid credentials.', array( 'status' => 502 ) );
+            return new WP_Error( 'openverse_invalid_response', __( 'Openverse returned invalid credentials.', 'community-tour' ), array( 'status' => 502 ) );
         }
 
         update_option( 'ct_openverse_client_id', $client_id );
@@ -220,8 +225,9 @@ class Community_Tour_Upload_Controller {
 
     private static function openverse_error( $code ) {
         return 429 === (int) $code
-            ? new WP_Error( 'openverse_busy', 'Openverse has had too many requests from this site. Please try again in a minute.', array( 'status' => 503, 'retry_after' => 60 ) )
-            : new WP_Error( 'openverse_api_error', sprintf( 'Openverse did not answer this request (status %d). Please try again later, or upload a photo instead.', $code ), array( 'status' => 502 ) );
+            ? new WP_Error( 'openverse_busy', __( 'Openverse has had too many requests from this site. Please try again in a minute.', 'community-tour' ), array( 'status' => 503, 'retry_after' => 60 ) )
+            /* translators: %d: HTTP status code */
+            : new WP_Error( 'openverse_api_error', sprintf( __( 'Openverse did not answer this request (status %d). Please try again later, or upload a photo instead.', 'community-tour' ), $code ), array( 'status' => 502 ) );
     }
 
     private static function user_agent() {
@@ -284,12 +290,12 @@ class Community_Tour_Upload_Controller {
         $media = $wpdb->get_row( $wpdb->prepare( "SELECT user_id, is_protected FROM {$wpdb->prefix}ct_media WHERE id = %d", $id ) );
 
         if ( ! $media ) {
-            return new WP_Error( 'not_found', 'Media not found.', array( 'status' => 404 ) );
+            return new WP_Error( 'not_found', __( 'Media not found.', 'community-tour' ), array( 'status' => 404 ) );
         }
 
         // Only the uploader or an admin can protect/unprotect the file
         if ( $media->user_id != $user_id && ! $is_admin ) {
-            return new WP_Error( 'forbidden', 'Not authorized.', array( 'status' => 403 ) );
+            return new WP_Error( 'forbidden', __( 'Not authorized.', 'community-tour' ), array( 'status' => 403 ) );
         }
 
         $new_status = $media->is_protected ? 0 : 1;
@@ -299,7 +305,7 @@ class Community_Tour_Upload_Controller {
             array( 'id' => $id )
         );
         if ( false === $updated ) {
-            return new WP_Error( 'media_not_saved', 'The change could not be saved. Please try again.', array( 'status' => 500 ) );
+            return new WP_Error( 'media_not_saved', __( 'The change could not be saved. Please try again.', 'community-tour' ), array( 'status' => 500 ) );
         }
 
         return rest_ensure_response( array( 'success' => true, 'is_protected' => $new_status ) );
@@ -314,7 +320,7 @@ class Community_Tour_Upload_Controller {
         global $wpdb;
         $media = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$wpdb->prefix}ct_media WHERE id = %d", (int) $request['id'] ), ARRAY_A );
         if ( ! $media ) {
-            return new WP_Error( 'not_found', 'This file has already been deleted.', array( 'status' => 404 ) );
+            return new WP_Error( 'not_found', __( 'This file has already been deleted.', 'community-tour' ), array( 'status' => 404 ) );
         }
 
         require_once __DIR__ . '/../services/class-photo-removal-service.php';
@@ -340,29 +346,30 @@ class Community_Tour_Upload_Controller {
         $metadata = $request->get_param('metadata');
 
         if ( ! is_array( $file ) || empty( $file_name ) || empty( $upload_id ) || strlen( $upload_id ) > 64 ) {
-            return new WP_Error( 'invalid_upload', 'Invalid upload parameters.', array( 'status' => 400 ) );
+            return new WP_Error( 'invalid_upload', __( 'Invalid upload parameters.', 'community-tour' ), array( 'status' => 400 ) );
         }
         $upload_error = (int) ( $file['error'] ?? UPLOAD_ERR_OK );
         if ( in_array( $upload_error, array( UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE ), true ) ) {
-            return new WP_Error( 'invalid_chunk_size', 'This server does not accept uploads of this size. Please tell the organiser of the tour.', array( 'status' => 413 ) );
+            return new WP_Error( 'invalid_chunk_size', __( 'This server does not accept uploads of this size. Please tell the organiser of the tour.', 'community-tour' ), array( 'status' => 413 ) );
         }
         if ( UPLOAD_ERR_OK !== $upload_error ) {
-            return new WP_Error( 'upload_interrupted', 'The upload was interrupted. Please try again.', array( 'status' => 503 ) );
+            return new WP_Error( 'upload_interrupted', __( 'The upload was interrupted. Please try again.', 'community-tour' ), array( 'status' => 503 ) );
         }
         if ( $total_chunks < 1 || $total_chunks > self::MAX_UPLOAD_CHUNKS ) {
             return new WP_Error(
                 'invalid_chunk_count',
-                sprintf( 'Uploads must contain between 1 and %d chunks.', self::MAX_UPLOAD_CHUNKS ),
+                /* translators: %d: the largest number allowed */
+                sprintf( __( 'Uploads must contain between 1 and %d chunks.', 'community-tour' ), self::MAX_UPLOAD_CHUNKS ),
                 array( 'status' => 400 )
             );
         }
         if ( $chunk_index < 0 || $chunk_index >= $total_chunks ) {
-            return new WP_Error( 'invalid_chunk_index', 'The upload chunk index is outside the declared range.', array( 'status' => 400 ) );
+            return new WP_Error( 'invalid_chunk_index', __( 'The upload chunk index is outside the declared range.', 'community-tour' ), array( 'status' => 400 ) );
         }
         if ( $expected_bytes < 1 || $expected_bytes > self::MAX_UPLOAD_BYTES ) {
             return new WP_Error(
                 'invalid_upload_size',
-                'The declared upload size must be between 1 byte and 64 MiB.',
+                __( 'The declared upload size must be between 1 byte and 64 MiB.', 'community-tour' ),
                 array( 'status' => 413 )
             );
         }
@@ -374,7 +381,8 @@ class Community_Tour_Upload_Controller {
         if ( $chunk_size <= 0 || $chunk_size > self::MAX_UPLOAD_CHUNK_BYTES ) {
             return new WP_Error(
                 'invalid_chunk_size',
-                sprintf( 'Each upload chunk must be between 1 byte and %d bytes.', self::MAX_UPLOAD_CHUNK_BYTES ),
+                /* translators: %d: the largest size allowed */
+                sprintf( __( 'Each upload chunk must be between 1 byte and %d bytes.', 'community-tour' ), self::MAX_UPLOAD_CHUNK_BYTES ),
                 array( 'status' => 413 )
             );
         }
@@ -387,13 +395,13 @@ class Community_Tour_Upload_Controller {
         // Security: Validate file type to prevent arbitrary code execution
         $extension = strtolower( pathinfo( $file_name, PATHINFO_EXTENSION ) );
         if ( in_array( $extension, array( 'heic', 'heif' ), true ) ) {
-            return new WP_Error( 'unsupported_heic', 'HEIC/HEIF photos must be converted to JPEG before upload. Please retry from the app or export the photo as JPEG.', array( 'status' => 415 ) );
+            return new WP_Error( 'unsupported_heic', __( 'HEIC/HEIF photos must be converted to JPEG before upload. Please retry from the app or export the photo as JPEG.', 'community-tour' ), array( 'status' => 415 ) );
         }
 
         $wp_filetype = wp_check_filetype( $file_name, null );
         $allowed_exts = array( 'jpg', 'jpeg', 'png', 'gif', 'webp', 'mp4', 'mov', 'avi', 'webm' );
         if ( empty( $wp_filetype['ext'] ) || ! in_array( strtolower( $wp_filetype['ext'] ), $allowed_exts, true ) ) {
-            return new WP_Error( 'invalid_file_type', 'This kind of file cannot be added. Please use a JPEG, PNG, GIF or WebP photo, or an MP4, MOV, AVI or WebM video.', array( 'status' => 400 ) );
+            return new WP_Error( 'invalid_file_type', __( 'This kind of file cannot be added. Please use a JPEG, PNG, GIF or WebP photo, or an MP4, MOV, AVI or WebM video.', 'community-tour' ), array( 'status' => 400 ) );
         }
 
         $tour_id = (int) $request->get_param('tour_id');
@@ -526,7 +534,7 @@ class Community_Tour_Upload_Controller {
      */
     private function check_media_delivery_rate( $request ) {
         if ( strlen( (string) $request->get_param( 'token' ) ) > 128 ) {
-            return new WP_Error( 'invalid_media_token', 'The media access token is invalid.', array( 'status' => 400 ) );
+            return new WP_Error( 'invalid_media_token', __( 'The media access token is invalid.', 'community-tour' ), array( 'status' => 400 ) );
         }
         return Community_Tour_Signed_Media_URL::verify_request( $request, 'media:' . (int) $request['id'], (int) $request->get_param( 'tour_id' ) )
             ? true
@@ -541,7 +549,7 @@ class Community_Tour_Upload_Controller {
 
         $q = sanitize_text_field( $request->get_param('q') );
         if ( empty( $q ) || strlen( $q ) > 200 ) {
-            return new WP_Error( 'invalid_query', 'Search queries must contain between 1 and 200 bytes.', array( 'status' => 400 ) );
+            return new WP_Error( 'invalid_query', __( 'Search queries must contain between 1 and 200 bytes.', 'community-tour' ), array( 'status' => 400 ) );
         }
         
         $url = 'https://api.openverse.org/v1/images/?q=' . urlencode( $q ) . '&format=json&page_size=20';
@@ -564,7 +572,12 @@ class Community_Tour_Upload_Controller {
         ) );
 
         if ( is_wp_error( $response ) ) {
-            return new WP_Error( 'openverse_network_error', 'Network error connecting to Openverse: ' . $response->get_error_message(), array( 'status' => 502 ) );
+            return new WP_Error(
+                'openverse_network_error',
+                /* translators: %s: what went wrong */
+                sprintf( __( 'Network error connecting to Openverse: %s', 'community-tour' ), $response->get_error_message() ),
+                array( 'status' => 502 )
+            );
         }
         
         $code = wp_remote_retrieve_response_code( $response );
@@ -582,7 +595,7 @@ class Community_Tour_Upload_Controller {
                     'headers'             => $headers,
                 ) );
                 if ( is_wp_error( $response ) ) {
-                    return new WP_Error( 'openverse_network_error', 'Network error connecting to Openverse.', array( 'status' => 502 ) );
+                    return new WP_Error( 'openverse_network_error', __( 'Network error connecting to Openverse.', 'community-tour' ), array( 'status' => 502 ) );
                 }
                 $code = wp_remote_retrieve_response_code( $response );
             }
@@ -595,12 +608,12 @@ class Community_Tour_Upload_Controller {
         }
         
         if ( empty($body) ) {
-            return new WP_Error( 'openverse_empty_response', 'Openverse API returned an empty response.', array( 'status' => 502 ) );
+            return new WP_Error( 'openverse_empty_response', __( 'Openverse API returned an empty response.', 'community-tour' ), array( 'status' => 502 ) );
         }
         
         $data = json_decode( $body, true, 16 );
         if ( json_last_error() !== JSON_ERROR_NONE || ! is_array( $data ) ) {
-            return new WP_Error( 'openverse_json_error', 'Invalid JSON from Openverse.', array( 'status' => 502 ) );
+            return new WP_Error( 'openverse_json_error', __( 'Invalid JSON from Openverse.', 'community-tour' ), array( 'status' => 502 ) );
         }
 
         $results = array();
@@ -637,7 +650,7 @@ class Community_Tour_Upload_Controller {
         $content_length = isset( $_SERVER['CONTENT_LENGTH'] ) ? (int) $_SERVER['CONTENT_LENGTH'] : 0;
         $request_body = method_exists( $request, 'get_body' ) ? $request->get_body() : '';
         if ( $content_length > 64 * 1024 || ( is_string( $request_body ) && strlen( $request_body ) > 64 * 1024 ) ) {
-            return new WP_Error( 'sideload_request_too_large', 'Media import metadata may not exceed 64 KiB.', array( 'status' => 413 ) );
+            return new WP_Error( 'sideload_request_too_large', __( 'Media import metadata may not exceed 64 KiB.', 'community-tour' ), array( 'status' => 413 ) );
         }
         $allowed = Community_Tour_Upload_Rate_Limits::check( 'sideload' );
         if ( is_wp_error( $allowed ) ) {
@@ -655,10 +668,10 @@ class Community_Tour_Upload_Controller {
 
         if ( 'wp_gallery' === $source ) {
             if ( $attachment_id <= 0 || 'attachment' !== get_post_type( $attachment_id ) ) {
-                return new WP_Error( 'invalid_attachment', 'A valid WordPress media attachment is required.', array( 'status' => 400 ) );
+                return new WP_Error( 'invalid_attachment', __( 'A valid WordPress media attachment is required.', 'community-tour' ), array( 'status' => 400 ) );
             }
             if ( ! current_user_can( 'read_post', $attachment_id ) ) {
-                return new WP_Error( 'forbidden', 'You are not allowed to read this WordPress media attachment.', array( 'status' => 403 ) );
+                return new WP_Error( 'forbidden', __( 'You are not allowed to read this WordPress media attachment.', 'community-tour' ), array( 'status' => 403 ) );
             }
 
             $attachment_url = wp_get_attachment_url( $attachment_id );
@@ -674,11 +687,11 @@ class Community_Tour_Upload_Controller {
         }
 
         if ( empty( $url ) && empty( $attachment_path ) ) {
-            return new WP_Error( 'missing_url', 'No URL provided.', array( 'status' => 400 ) );
+            return new WP_Error( 'missing_url', __( 'No URL provided.', 'community-tour' ), array( 'status' => 400 ) );
         }
 
         if ( 'openverse' === $source && '' === trim( wp_strip_all_tags( $attribution ) ) ) {
-            return new WP_Error( 'missing_attribution', 'This picture can only be used with a credit, and none was given.', array( 'status' => 400 ) );
+            return new WP_Error( 'missing_attribution', __( 'This picture can only be used with a credit, and none was given.', 'community-tour' ), array( 'status' => 400 ) );
         }
         $credit = array(
             'creator'    => $request->get_param( 'creator' ),
@@ -692,7 +705,7 @@ class Community_Tour_Upload_Controller {
         if ( 'wp_gallery' === $source && '' !== $attachment_path ) {
             $attachment_bytes = (int) filesize( $attachment_path );
             if ( $attachment_bytes <= 0 || $attachment_bytes > self::MAX_SIDELOAD_BYTES ) {
-                return new WP_Error( 'attachment_too_large', 'The selected WordPress media file must be between 1 byte and 32 MiB.', array( 'status' => 413 ) );
+                return new WP_Error( 'attachment_too_large', __( 'The selected WordPress media file must be between 1 byte and 32 MiB.', 'community-tour' ), array( 'status' => 413 ) );
             }
             $tmp = wp_tempnam( basename( $attachment_path ) );
             if ( $tmp ) {
@@ -704,7 +717,7 @@ class Community_Tour_Upload_Controller {
                     $copied_bytes = (int) filesize( $tmp );
                     if ( $copied_bytes !== $attachment_bytes ) {
                         @unlink( $tmp );
-                        return new WP_Error( 'attachment_copy_failed', 'The WordPress media file could not be copied safely.', array( 'status' => 500 ) );
+                        return new WP_Error( 'attachment_copy_failed', __( 'The WordPress media file could not be copied safely.', 'community-tour' ), array( 'status' => 500 ) );
                     }
                 }
             }
@@ -713,10 +726,10 @@ class Community_Tour_Upload_Controller {
         // Fallback or external URL download
         if ( empty($tmp) || ! file_exists( $tmp ) ) {
             if ( 'wp_gallery' === $source && empty( $url ) ) {
-                return new WP_Error( 'missing_attachment_file', 'The selected WordPress media file could not be found.', array( 'status' => 404 ) );
+                return new WP_Error( 'missing_attachment_file', __( 'The selected WordPress media file could not be found.', 'community-tour' ), array( 'status' => 404 ) );
             }
             if ( ! function_exists( 'community_tour_fetch_safe_public_resource' ) ) {
-                return new WP_Error( 'download_unavailable', 'Safe media download is unavailable.', array( 'status' => 503 ) );
+                return new WP_Error( 'download_unavailable', __( 'Safe media download is unavailable.', 'community-tour' ), array( 'status' => 503 ) );
             }
             $resource = community_tour_fetch_safe_public_resource( $url, array(
                 'timeout_ms'     => 15000,
@@ -724,7 +737,7 @@ class Community_Tour_Upload_Controller {
                 'content_types'  => array( 'image/*', 'video/*' ),
             ) );
             if ( is_wp_error( $resource ) ) {
-                return new WP_Error( 'download_failed', 'The media could not be downloaded safely.', array( 'status' => 400 ) );
+                return new WP_Error( 'download_failed', __( 'The media could not be downloaded safely.', 'community-tour' ), array( 'status' => 400 ) );
             }
             $body = (string) ( $resource['body'] ?? '' );
             $url = (string) ( $resource['url'] ?? $url );
@@ -734,11 +747,11 @@ class Community_Tour_Upload_Controller {
             
             $tmp = wp_tempnam( $filename );
             if ( ! $tmp ) {
-                return new WP_Error( 'fs_error', 'Could not create temporary file.', array( 'status' => 500 ) );
+                return new WP_Error( 'fs_error', __( 'Could not create temporary file.', 'community-tour' ), array( 'status' => 500 ) );
             }
             if ( strlen( $body ) === 0 || file_put_contents( $tmp, $body, LOCK_EX ) !== strlen( $body ) ) {
                 @unlink( $tmp );
-                return new WP_Error( 'fs_error', 'Could not write the temporary media file.', array( 'status' => 500 ) );
+                return new WP_Error( 'fs_error', __( 'Could not write the temporary media file.', 'community-tour' ), array( 'status' => 500 ) );
             }
         }
 
@@ -746,7 +759,7 @@ class Community_Tour_Upload_Controller {
         $temporary_bytes = is_file( $tmp ) ? (int) filesize( $tmp ) : 0;
         if ( $temporary_bytes <= 0 || $temporary_bytes > self::MAX_SIDELOAD_BYTES ) {
             @unlink( $tmp );
-            return new WP_Error( 'sideload_too_large', 'Imported media must be between 1 byte and 32 MiB.', array( 'status' => 413 ) );
+            return new WP_Error( 'sideload_too_large', __( 'Imported media must be between 1 byte and 32 MiB.', 'community-tour' ), array( 'status' => 413 ) );
         }
 
         $path = '' !== $url ? (string) parse_url( $url, PHP_URL_PATH ) : $attachment_path;
@@ -768,11 +781,11 @@ class Community_Tour_Upload_Controller {
         );
         if ( 'image/svg+xml' === $mime ) {
             @unlink( $tmp );
-            return new WP_Error( 'unsafe_svg', 'SVG uploads are not accepted because active content cannot be served safely from media storage.', array( 'status' => 415 ) );
+            return new WP_Error( 'unsafe_svg', __( 'SVG uploads are not accepted because active content cannot be served safely from media storage.', 'community-tour' ), array( 'status' => 415 ) );
         }
         if ( ! isset( $ext_map[ $mime ] ) ) {
             @unlink( $tmp );
-            return new WP_Error( 'invalid_file_type', 'The downloaded file is not a supported image or video.', array( 'status' => 415 ) );
+            return new WP_Error( 'invalid_file_type', __( 'The downloaded file is not a supported image or video.', 'community-tour' ), array( 'status' => 415 ) );
         }
         $ext = $ext_map[ $mime ];
 
@@ -810,12 +823,13 @@ class Community_Tour_Upload_Controller {
         $tour_id = (int) $request->get_param('tour_id');
         
         if ( ! is_array( $urls ) || empty( $urls ) ) {
-            return new WP_Error( 'invalid_urls', 'URLs must be a non-empty array.', array( 'status' => 400 ) );
+            return new WP_Error( 'invalid_urls', __( 'URLs must be a non-empty array.', 'community-tour' ), array( 'status' => 400 ) );
         }
         if ( count( $urls ) > self::MAX_BULK_SIDELOAD_ITEMS ) {
             return new WP_Error(
                 'too_many_urls',
-                sprintf( 'A maximum of %d URLs can be imported at once.', self::MAX_BULK_SIDELOAD_ITEMS ),
+                /* translators: %d: the largest number allowed */
+                sprintf( __( 'A maximum of %d URLs can be imported at once.', 'community-tour' ), self::MAX_BULK_SIDELOAD_ITEMS ),
                 array( 'status' => 400 )
             );
         }
@@ -823,7 +837,7 @@ class Community_Tour_Upload_Controller {
         $validated_urls = array();
         foreach ( $urls as $url ) {
             if ( ! is_string( $url ) ) {
-                return new WP_Error( 'invalid_url_item', 'Each URL must be a string.', array( 'status' => 400 ) );
+                return new WP_Error( 'invalid_url_item', __( 'Each URL must be a string.', 'community-tour' ), array( 'status' => 400 ) );
             }
 
             $url = trim( $url );
@@ -835,7 +849,7 @@ class Community_Tour_Upload_Controller {
                 || empty( $parts['host'] )
                 || ! in_array( $scheme, array( 'http', 'https' ), true )
             ) {
-                return new WP_Error( 'invalid_url_item', 'Each item must be a valid HTTP or HTTPS URL.', array( 'status' => 400 ) );
+                return new WP_Error( 'invalid_url_item', __( 'Each item must be a valid HTTP or HTTPS URL.', 'community-tour' ), array( 'status' => 400 ) );
             }
 
             $validated_urls[] = $url;

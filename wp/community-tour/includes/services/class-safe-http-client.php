@@ -548,20 +548,20 @@ final class Community_Tour_Safe_HTTP_Client {
 
     private function error( $code, $status ) {
         $messages = array(
-            'invalid_url'                     => 'A valid public URL is required.',
-            'unsafe_url'                      => 'The requested URL is not publicly reachable.',
-            'safe_http_content_type_required' => 'A safe media type allowlist is required.',
-            'safe_http_transport_unavailable' => 'Safe outbound HTTP is unavailable.',
-            'safe_http_fetch_failed'          => 'The URL could not be fetched safely.',
-            'safe_http_redirect_rejected'     => 'The URL redirected too many times.',
-            'safe_http_bad_status'            => 'The URL did not return a usable resource.',
-            'safe_http_content_type_rejected' => 'The URL returned an unsupported media type.',
-            'safe_http_response_too_large'    => 'The URL returned too much data.',
-            'safe_http_empty_response'        => 'The URL returned an empty response.',
+            'invalid_url'                     => __( 'A valid public URL is required.', 'community-tour' ),
+            'unsafe_url'                      => __( 'The requested URL is not publicly reachable.', 'community-tour' ),
+            'safe_http_content_type_required' => __( 'A safe media type allowlist is required.', 'community-tour' ),
+            'safe_http_transport_unavailable' => __( 'Safe outbound HTTP is unavailable.', 'community-tour' ),
+            'safe_http_fetch_failed'          => __( 'The URL could not be fetched safely.', 'community-tour' ),
+            'safe_http_redirect_rejected'     => __( 'The URL redirected too many times.', 'community-tour' ),
+            'safe_http_bad_status'            => __( 'The URL did not return a usable resource.', 'community-tour' ),
+            'safe_http_content_type_rejected' => __( 'The URL returned an unsupported media type.', 'community-tour' ),
+            'safe_http_response_too_large'    => __( 'The URL returned too much data.', 'community-tour' ),
+            'safe_http_empty_response'        => __( 'The URL returned an empty response.', 'community-tour' ),
         );
         return new WP_Error(
             $code,
-            $messages[ $code ] ?? 'The URL could not be fetched safely.',
+            $messages[ $code ] ?? __( 'The URL could not be fetched safely.', 'community-tour' ),
             array( 'status' => (int) $status )
         );
     }

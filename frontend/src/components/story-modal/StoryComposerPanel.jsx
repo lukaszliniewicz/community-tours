@@ -20,6 +20,7 @@ import { useTourStore } from '../../store/tourStore';
 import { useIsOpen, useUnsavedChanges } from '../../utils/unsavedChanges';
 import RichTextEditor from '../DeferredRichTextEditor';
 import ParticipantAuthorSelect from '../ParticipantAuthorSelect';
+import { __ } from '../../i18n';
 
 /** Writes a new story for a stop, a point on the map, or the tour as a whole. */
 export default function StoryComposerPanel({ item, onCancel, onPosted }) {
@@ -71,7 +72,7 @@ export default function StoryComposerPanel({ item, onCancel, onPosted }) {
         ...(author?.id ? { author_user_id: author.id } : {}),
         ...coordinates,
       });
-      addToast('Your story was posted.', 'success');
+      addToast(__('Your story was posted.'), 'success');
       void refreshStories([id]);
       if (isOpen.current) onPosted();
     } catch (requestError) {
@@ -86,8 +87,8 @@ export default function StoryComposerPanel({ item, onCancel, onPosted }) {
     <form onSubmit={post} className="flex min-h-0 flex-1 flex-col">
       <div className="custom-scrollbar min-h-0 flex-1 space-y-4 overflow-y-auto bg-slate-50 p-4 sm:p-6">
         <div>
-          <p className="mb-1.5 text-sm font-bold text-slate-800">Your story</p>
-          <RichTextEditor label="Your story" value={content} onChange={setContent} minHeight="120px" tourId={tourId} />
+          <p className="mb-1.5 text-sm font-bold text-slate-800">{__('Your story')}</p>
+          <RichTextEditor label={__('Your story')} value={content} onChange={setContent} minHeight="120px" tourId={tourId} />
         </div>
         <StoryUploader onBusyChange={setIsUploading} onFailedChange={setFailedCount} setMedia={setMedia} />
         {media.length > 0 && <StoryPhotoList media={media} setMedia={setMedia} tourId={tourId} />}
@@ -109,14 +110,14 @@ export default function StoryComposerPanel({ item, onCancel, onPosted }) {
         <FormError>{error}</FormError>
         <div className="flex items-center justify-end gap-2">
           <button type="button" onClick={onCancel} className="min-h-12 rounded-lg px-5 text-sm font-bold text-slate-700 transition-colors hover:bg-slate-100">
-            Cancel
+            {__('Cancel')}
           </button>
           <button
             type="submit"
             disabled={isPosting || isUploading || isBlank}
             className="min-h-12 flex-1 rounded-lg bg-indigo-600 px-8 text-base font-bold text-white transition-colors hover:bg-indigo-700 disabled:bg-slate-200 disabled:text-slate-600 sm:flex-none"
           >
-            {isPosting ? 'Posting...' : isUploading ? 'Uploading...' : 'Post story'}
+            {isPosting ? __('Posting...') : isUploading ? __('Uploading...') : __('Post story')}
           </button>
         </div>
       </div>

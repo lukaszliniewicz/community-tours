@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react';
 import { apiGet, apiPost } from '../../api/client';
 import { useToast } from '../../context/ToastContext';
+import { __, sprintf } from '../../i18n';
 
 const asNumber = (value) => parseInt(value, 10) || 0;
 
@@ -33,7 +34,7 @@ export default function useSiteSettings() {
         setError('');
         try {
             const [data, wpPages] = await Promise.all([apiGet('settings'), apiGet('wp-pages')]);
-            if (!data) throw new Error('The server sent no settings.');
+            if (!data) throw new Error(__('The server sent no settings.'));
             const loaded = {
                 ...data,
                 directory_page_id: asNumber(data.directory_page_id),
@@ -47,7 +48,7 @@ export default function useSiteSettings() {
             setDraft(loaded);
         } catch (failure) {
             console.error(failure);
-            setError(failure.message || 'The server could not be reached.');
+            setError(failure.message || __('The server could not be reached.'));
         }
     }, []);
 
@@ -68,7 +69,7 @@ export default function useSiteSettings() {
     const save = async (values = null) => {
         const changes = values || Object.fromEntries(Object.entries(draft).filter(([key, value]) => value !== saved[key]));
         if (!Object.keys(changes).length) {
-            addToast('Nothing has changed.', 'info');
+            addToast(__('Nothing has changed.'), 'info');
             return;
         }
         setIsSaving(true);
@@ -77,10 +78,10 @@ export default function useSiteSettings() {
                 ? { ...changes, tour_creators: changes.tour_creators.map(person => person.id) }
                 : changes);
             accept({ ...changes, ...answer });
-            addToast('Saved.', 'success');
+            addToast(__('Saved.'), 'success');
         } catch (failure) {
             console.error(failure);
-            addToast(`Nothing was saved. ${failure.message}`, 'error');
+            addToast(sprintf(__('Nothing was saved. %s'), failure.message), 'error');
         }
         setIsSaving(false);
     };

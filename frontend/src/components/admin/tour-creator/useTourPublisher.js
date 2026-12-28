@@ -2,8 +2,7 @@ import { useState } from 'react';
 import { apiGet, apiPut } from '../../../api/client';
 import { uploadFileChunked } from '../../../utils/uploadUtil';
 import publishCreatorDraft from './publishCreatorDraft';
-
-const count = (number, singular) => `${number} ${singular}${number === 1 ? '' : 's'}`;
+import { __, _n, sprintf } from '../../../i18n';
 
 export default function useTourPublisher({ addToast, confirmAction, getDraft, tourId, updateDraft }) {
     const [saving, setSaving] = useState(false);
@@ -18,8 +17,13 @@ export default function useTourPublisher({ addToast, confirmAction, getDraft, to
         try {
             const result = await publishCreatorDraft({
                 confirmEmptying: ({ days, stops }) => confirmAction(
-                    `This deletes everything that is in the published itinerary: ${count(days, 'day')} and ${count(stops, 'stop')}. Their stories stay with the tour. This cannot be undone.`,
-                    'Delete the whole itinerary?', 'Delete everything'
+                    sprintf(
+                    /* translators: %1$s: number of days, such as "3 days". %2$s: number of stops */
+                    __('This deletes everything that is in the published itinerary: %1$s and %2$s. Their stories stay with the tour. This cannot be undone.'),
+                    sprintf(_n('%d day', '%d days', days), days),
+                    sprintf(_n('%d stop', '%d stops', stops), stops)
+                ),
+                    __('Delete the whole itinerary?'), __('Delete everything')
                 ),
                 getDraft,
                 put: apiPut,
@@ -32,11 +36,11 @@ export default function useTourPublisher({ addToast, confirmAction, getDraft, to
             if (!result) return;
             if (result.url) setPublishedUrl(result.url);
             if (result.shareToken) setShareToken(result.shareToken);
-            addToast('Your changes are published.', 'success');
+            addToast(__('Your changes are published.'), 'success');
         } catch (error) {
             console.error(error);
             setPublishError({
-                message: error?.message || 'The changes could not be published.',
+                message: error?.message || __('The changes could not be published.'),
                 isConflict: error?.status === 409
             });
         } finally {
@@ -46,8 +50,8 @@ export default function useTourPublisher({ addToast, confirmAction, getDraft, to
 
     const publishOverOthers = async () => {
         const confirmed = await confirmAction(
-            'The days, stops and route lines of this tour will be exactly as on your screen. What somebody else added or changed there since you opened the tour will be lost.',
-            'Replace the other version?', 'Replace it'
+            __('The days, stops and route lines of this tour will be exactly as on your screen. What somebody else added or changed there since you opened the tour will be lost.'),
+            __('Replace the other version?'), __('Replace it')
         );
         if (!confirmed) return;
         try {

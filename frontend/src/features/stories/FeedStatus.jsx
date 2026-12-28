@@ -1,6 +1,7 @@
 import React from 'react';
 
 import Icon from '../../components/Icon';
+import { __ } from '../../i18n';
 
 /** Below a list of stories: what is still loading, what failed, what there is more of. */
 export default function FeedStatus({ children, error, hasMore, isEmpty, isLoading, loadMore }) {
@@ -8,7 +9,7 @@ export default function FeedStatus({ children, error, hasMore, isEmpty, isLoadin
     return (
       <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-center text-sm">
         <p className="font-semibold text-red-700">
-          {isEmpty ? 'The stories could not be loaded.' : 'More stories could not be loaded.'} {error}
+          {isEmpty ? __('The stories could not be loaded.') : __('More stories could not be loaded.')} {error}
         </p>
         <button
           type="button"
@@ -16,14 +17,14 @@ export default function FeedStatus({ children, error, hasMore, isEmpty, isLoadin
           disabled={isLoading}
           className="mt-3 rounded-lg bg-indigo-600 px-4 py-2 font-bold text-white hover:bg-indigo-700 disabled:opacity-50"
         >
-          Try again
+          {__('Try again')}
         </button>
       </div>
     );
   }
   if (isLoading) {
     return (
-      <div role="status" aria-label="Loading stories" className="flex justify-center py-8">
+      <div role="status" aria-label={__('Loading stories')} className="flex justify-center py-8">
         <Icon name="circle-notch" className="animate-spin text-3xl text-indigo-500" />
       </div>
     );
@@ -36,7 +37,7 @@ export default function FeedStatus({ children, error, hasMore, isEmpty, isLoadin
           onClick={loadMore}
           className="rounded-full border border-indigo-200 bg-white px-5 py-2.5 text-sm font-bold text-indigo-700 shadow-sm transition-colors hover:bg-indigo-50"
         >
-          Load older stories
+          {__('Load older stories')}
         </button>
       </div>
     );

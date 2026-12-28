@@ -18,6 +18,7 @@ import {
     hydrateDraftFile,
     serializeDraftFiles
 } from './batchUploadModel';
+import { __, _n, sprintf } from '../../i18n';
 
 export default function useBatchDraft({
     addToast,
@@ -136,7 +137,7 @@ export default function useBatchDraft({
             setDayOpenOverrides({});
             setAnnotatingFileId(null);
                     } catch {
-            addToast('The draft could not be opened.', 'error');
+            addToast(__('The draft could not be opened.'), 'error');
         } finally {
             setOpeningDraft(false);
             setBatchDraftToResume(null);
@@ -170,7 +171,7 @@ export default function useBatchDraft({
     const writeDraft = useCallback(async () => {
         const latest = latestRef.current;
         const title = latest.draftTitle
-            || `Photos of ${formatDate(new Date())}`;
+            || sprintf(__('Photos of %s'), formatDate(new Date()));
         const author = latest.storyAuthorUser;
         const snapshot = {
             title,
@@ -211,14 +212,14 @@ export default function useBatchDraft({
         try {
             await writeDraft();
         } catch (error) {
-            addToast(`The saved draft could not be updated. ${error.message}`, 'error');
+            addToast(sprintf(__('The saved draft could not be updated. %s'), error.message), 'error');
         }
     }, [addToast, writeDraft]);
 
     const handleSaveDraft = useCallback(async () => {
         if (!hasDraftableWork) {
             addToast(
-                'Add photos or story text before saving a draft.',
+                __('Add photos or story text before saving a draft.'),
                 'info'
             );
             return null;
@@ -232,13 +233,17 @@ export default function useBatchDraft({
             const saved = await writeDraft();
             await refreshDrafts();
             if (failed) {
-                addToast(`Draft saved, but ${failed} ${failed === 1 ? 'file is' : 'files are'} not uploaded yet. Keep this page open and press "Try again".`, 'error');
+                addToast(sprintf(_n(
+                    'Draft saved, but %d file is not uploaded yet. Keep this page open and press "Try again".',
+                    'Draft saved, but %d files are not uploaded yet. Keep this page open and press "Try again".',
+                    failed
+                ), failed), 'error');
                 return null;
             }
-            addToast('Draft saved.', 'success');
+            addToast(__('Draft saved.'), 'success');
             return saved;
         } catch (error) {
-            addToast(`The draft was not saved. ${error.message}`, 'error');
+            addToast(sprintf(__('The draft was not saved. %s'), error.message), 'error');
             return null;
         } finally {
             setSavingDraft(false);
@@ -258,8 +263,8 @@ export default function useBatchDraft({
     const leaveBatch = useCallback(async () => {
         if (hasUnsavedDraftChanges) {
             const shouldSave = await confirmAction(
-                'Your photos and texts are not posted yet. Save them as a draft?',
-                'Save a draft?', 'Save draft', 'Don\'t save'
+                __('Your photos and texts are not posted yet. Save them as a draft?'),
+                __('Save a draft?'), __('Save draft'), __("Don't save")
             );
             if (shouldSave) {
                 const saved = await handleSaveDraft();
@@ -269,8 +274,8 @@ export default function useBatchDraft({
             }
 
             const shouldDiscard = await confirmAction(
-                'The photos and texts on this screen will be lost.',
-                'Leave without saving?', 'Leave', 'Go back'
+                __('The photos and texts on this screen will be lost.'),
+                __('Leave without saving?'), __('Leave'), __('Go back')
             );
             if (!shouldDiscard) return;
         }
@@ -295,8 +300,8 @@ export default function useBatchDraft({
 
     const handleDeleteDraft = useCallback(async draftId => {
         const confirmed = await confirmAction(
-            'The photos and texts in this draft will be lost.',
-            'Delete this draft?', 'Delete'
+            __('The photos and texts in this draft will be lost.'),
+            __('Delete this draft?'), __('Delete')
         );
         if (!confirmed) return;
         try {
@@ -306,9 +311,9 @@ export default function useBatchDraft({
                 setLastSavedDraftSignature('');
             }
             await refreshDrafts();
-            addToast('Draft deleted.', 'success');
+            addToast(__('Draft deleted.'), 'success');
         } catch {
-            addToast('The draft was not deleted.', 'error');
+            addToast(__('The draft was not deleted.'), 'error');
         }
     }, [
         activeDraftId,

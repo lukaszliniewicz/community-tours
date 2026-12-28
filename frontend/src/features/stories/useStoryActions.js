@@ -6,10 +6,28 @@ import { findById, idsMatch } from '../../utils/idUtils';
 import { getLargeUrl, getStoryMedia, isSameMedia } from '../../utils/mediaUtils';
 import { canManageStory, canRotateStoryMedia } from '../../utils/storyPermissions';
 import { explainKeptPhotos, getPhotoReference, getRemovedMediaIds, hasVisibleContent, withCaption, withNewCover } from './storyContent';
+import { __, _n, sprintf } from '../../i18n';
 
 const getState = () => useTourStore.getState();
 const findStory = (storyId) => findById(getState().allTourStories, storyId);
-const count = (number, one, many) => (number > 0 ? `${number} ${number === 1 ? one : many}` : '');
+
+/** The question before a story goes, with what goes along with it. One whole sentence for each case. */
+const askToDelete = (story) => {
+    const reply = isReply(story);
+    const photos = getStoryMedia(story).length;
+    const replies = getState().allTourStories.filter((other) => idsMatch(other.parent_id, story.id)).length;
+    const photoCount = sprintf(_n('%d photo', '%d photos', photos), photos);
+    const replyCount = sprintf(_n('%d reply', '%d replies', replies), replies);
+    if (photos > 0 && replies > 0) {
+        /* translators: %1$s: "2 photos", %2$s: "1 reply" */
+        return sprintf(reply ? __('Permanently delete this reply with %1$s and %2$s?') : __('Permanently delete this story with %1$s and %2$s?'), photoCount, replyCount);
+    }
+    if (photos > 0 || replies > 0) {
+        /* translators: %s: "2 photos" or "1 reply" */
+        return sprintf(reply ? __('Permanently delete this reply with %s?') : __('Permanently delete this story with %s?'), photos > 0 ? photoCount : replyCount);
+    }
+    return reply ? __('Permanently delete this reply?') : __('Permanently delete this story?');
+};
 
 /** What visitors can do with a posted story, shared by every view that shows one. */
 export function useStoryActions() {
@@ -22,48 +40,49 @@ export function useStoryActions() {
 
   /** @returns Whether the story was deleted. */
   const deleteStory = async (story) => {
-    const name = isReply(story) ? 'reply' : 'story';
-    const lost = [
-      count(getStoryMedia(story).length, 'photo', 'photos'),
-      count(getState().allTourStories.filter((other) => idsMatch(other.parent_id, story.id)).length, 'reply', 'replies'),
-    ].filter(Boolean).join(' and ');
-    if (!(await confirmAction(`Permanently delete this ${name}${lost && ` with ${lost}`}?`, `Delete ${name}`, 'Delete'))) return false;
+    const reply = isReply(story);
+    if (!(await confirmAction(askToDelete(story), reply ? __('Delete reply') : __('Delete story'), __('Delete')))) return false;
     let result;
     try {
       result = await apiDelete(`stories/${story.id}`);
     } catch (error) {
-      addToast(`The ${name} was not deleted. ${error.message}`, 'error');
+      addToast(sprintf(reply ? __('The reply was not deleted. %s') : __('The story was not deleted. %s'), error.message), 'error');
       return false;
     }
     getState().removeStory(story.id);
     if (idsMatch(getState().activeGlobalStoryId, story.id)) getState().setActiveGlobalStoryId(null);
-    addToast(`The ${name} was deleted.${explainKeptPhotos(result?.photos_kept)}`, 'success');
+    addToast(sprintf(reply ? __('The reply was deleted.%s') : __('The story was deleted.%s'), explainKeptPhotos(result?.photos_kept)), 'success');
     return true;
   };
 
   /** @returns The photos the story has left, or null when nothing was deleted. */
   const deletePhoto = async (storyId, photo) => {
-    const kind = photo.type === 'video' ? 'video' : 'photo';
+    const isVideo = photo.type === 'video';
     const story = findStory(storyId);
     if (!story) return null;
     const isAllThereIs = getStoryMedia(story).length === 1 && !hasVisibleContent(story.content);
     if (isAllThereIs) return (await deleteStory(story)) ? [] : null;
 
-    if (!(await confirmAction(`Permanently delete this ${kind}? The rest of the ${isReply(story) ? 'reply' : 'story'} stays.`, `Delete ${kind}`, 'Delete'))) return null;
+    let question;
+    if (isReply(story)) question = isVideo ? __('Permanently delete this video? The rest of the reply stays.') : __('Permanently delete this photo? The rest of the reply stays.');
+    else question = isVideo ? __('Permanently delete this video? The rest of the story stays.') : __('Permanently delete this photo? The rest of the story stays.');
+    if (!(await confirmAction(question, isVideo ? __('Delete video') : __('Delete photo'), __('Delete')))) return null;
     try {
       await getState().loadStory(storyId);
       const current = getStoryMedia(findStory(storyId));
       const media = current.filter((item) => !isSameMedia(item, photo));
-      if (media.length === current.length) throw new Error('It is not in this story any more.');
+      if (media.length === current.length) throw new Error(__('It is not in this story any more.'));
       const result = await apiPut(`stories/${storyId}`, { media, removed_media_ids: getRemovedMediaIds(current, media) });
       getState().patchStory(storyId, { media });
       addToast(
-        result?.photos_kept ? `The ${kind} is out of the story.${explainKeptPhotos(1)}` : `The ${kind} was deleted.`,
+        result?.photos_kept
+                    ? sprintf(isVideo ? __('The video is out of the story.%s') : __('The photo is out of the story.%s'), explainKeptPhotos(1))
+                    : (isVideo ? __('The video was deleted.') : __('The photo was deleted.')),
         'success',
       );
       return media;
     } catch (error) {
-      addToast(`The ${kind} was not deleted. ${error.message}`, 'error');
+      addToast(sprintf(isVideo ? __('The video was not deleted. %s') : __('The photo was not deleted. %s'), error.message), 'error');
       return null;
     }
   };
@@ -73,9 +92,9 @@ export function useStoryActions() {
     try {
       await apiDelete(`stories/${story.id}/report`);
       getState().patchStory(story.id, { reports: [], user_has_reported: false });
-      addToast(`The ${isReply(story) ? 'reply' : 'story'} stays.`, 'success');
+      addToast(isReply(story) ? __('The reply stays.') : __('The story stays.'), 'success');
     } catch (error) {
-      addToast(`This was not saved. ${error.message}`, 'error');
+      addToast(sprintf(__('This was not saved. %s'), error.message), 'error');
     }
   };
 
@@ -83,7 +102,7 @@ export function useStoryActions() {
 
   const toggleLike = async (story) => {
     if (!canComment && !savedAt) {
-      addToast('Log in to like stories.', 'info');
+      addToast(__('Log in to like stories.'), 'info');
       return;
     }
     try {
@@ -93,7 +112,7 @@ export function useStoryActions() {
         likes_count: result.likes_count,
       });
     } catch (error) {
-      addToast(`Your like was not saved. ${error.message}`, 'error');
+      addToast(sprintf(__('Your like was not saved. %s'), error.message), 'error');
     }
   };
 
@@ -101,35 +120,36 @@ export function useStoryActions() {
   const movePhoto = async (storyId, photo, targetStopId) => {
     if (!targetStopId) return null;
     const stop = findById(getState().allStops, targetStopId);
-    if (!(await confirmAction(`Move this photo to ${stop?.title || 'another stop'} now?`, 'Move photo', 'Move'))) return null;
+    const question = stop?.title ? sprintf(__('Move this photo to %s now?'), stop.title) : __('Move this photo to another stop now?');
+        if (!(await confirmAction(question, __('Move photo'), __('Move')))) return null;
     try {
       const result = await apiPost(`stories/${storyId}/move-media`, {
         ...getPhotoReference(photo),
         target_stop_id: Number(targetStopId),
       });
       await getState().refreshStories([storyId, result.story_id]);
-      addToast('Photo moved.', 'success');
+      addToast(__('Photo moved.'), 'success');
       return result.story_id;
     } catch (error) {
-      addToast(`The photo was not moved. ${error.message}`, 'error');
+      addToast(sprintf(__('The photo was not moved. %s'), error.message), 'error');
       return null;
     }
   };
 
   /** @returns The rotated photo, or null. */
   const rotatePhoto = async (storyId, photo, index, angle) => {
-    const warning = photo.annotations ? ' Drawings on it may no longer fit.' : '';
-    if (!(await confirmAction(`Rotate this photo permanently?${warning}`, 'Rotate photo', 'Rotate'))) return null;
+    const question = photo.annotations ? __('Rotate this photo permanently? Drawings on it may no longer fit.') : __('Rotate this photo permanently?');
+    if (!(await confirmAction(question, __('Rotate photo'), __('Rotate')))) return null;
     try {
       const result = await apiPost(`stories/${storyId}/media/${index}/rotate`, {
         ...getPhotoReference(photo),
         angle,
       });
       void getState().refreshStories([storyId]);
-      addToast('Photo rotated.', 'success');
+      addToast(__('Photo rotated.'), 'success');
       return result.media;
     } catch (error) {
-      addToast(`The photo was not rotated. ${error.message}`, 'error');
+      addToast(sprintf(__('The photo was not rotated. %s'), error.message), 'error');
       return null;
     }
   };
@@ -138,7 +158,7 @@ export function useStoryActions() {
   const saveCaption = async ({ storyId, media, index }) => {
     await getState().loadStory(storyId);
     const story = findStory(storyId);
-    if (!story) throw new Error('This story is no longer available.');
+    if (!story) throw new Error(__('This story is no longer available.'));
     const updated = withCaption(story, media[index]);
     await apiPut(`stories/${storyId}`, { media: updated });
     getState().patchStory(storyId, { media: updated });
@@ -148,21 +168,22 @@ export function useStoryActions() {
     const story = findStory(storyId);
     const stop = findById(getState().allStops, story?.stop_id);
     if (!stop) {
-      addToast('This story does not belong to a stop, so its photo cannot be a stop cover.', 'error');
+      addToast(__('This story does not belong to a stop, so its photo cannot be a stop cover.'), 'error');
       return;
     }
-    const audience = story.visibility === 'participants_only'
-      ? ' The story is for participants only, but everyone who can see the tour will see the cover.'
-      : '';
-    const others = stop.image ? ' Its other covers are kept.' : '';
-    if (!(await confirmAction(`Show this photo first on the cover of ${stop.title}?${others}${audience}`, 'Set stop cover', 'Set as cover'))) return;
+    const question = [
+        sprintf(__('Show this photo first on the cover of %s?'), stop.title),
+        stop.image && __('Its other covers are kept.'),
+        story.visibility === 'participants_only' && __('The story is for participants only, but everyone who can see the tour will see the cover.'),
+    ].filter(Boolean).join(' ');
+    if (!(await confirmAction(question, __('Set stop cover'), __('Set as cover')))) return;
     try {
       const covers = withNewCover(stop, getLargeUrl(photo));
       await apiPut(`stops/${stop.id}`, { image_url: covers });
       getState().updateStopLocally(stop.id, { image: covers });
-      addToast('Stop cover updated.', 'success');
+      addToast(__('Stop cover updated.'), 'success');
     } catch (error) {
-      addToast(`The cover was not changed. ${error.message}`, 'error');
+      addToast(sprintf(__('The cover was not changed. %s'), error.message), 'error');
     }
   };
 

@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
 import { CheckField, RichTextField, SelectField, TextField } from './fields';
 import PictureField from './PictureField';
+import { __ } from '../../../i18n';
 
 // The names the menu of the tour has for them.
-const VIEWS = { timeline: 'Map and day by day', 'map-only': 'Map', stories: 'Stories', slideshow: 'Slideshow' };
-const PHONE_VIEWS = { ...VIEWS, timeline: 'Day by day' };
+const VIEWS = { timeline: __('Map and day by day'), 'map-only': __('Map'), stories: __('Stories'), slideshow: __('Slideshow') };
+const PHONE_VIEWS = { ...VIEWS, timeline: __('Day by day') };
 
 /** Saved in milliseconds. "2." is not a number yet, so what is typed stays as it is until the field is left. */
 function SecondsField({ label, onChange, value }) {
@@ -30,61 +31,61 @@ export default function OpeningSettings({ draftSettings, setDraftSettings, toggl
     return (
         <div className="space-y-6">
             <fieldset>
-                <legend className="text-sm font-bold text-slate-700">Ways to look at the tour</legend>
+                <legend className="text-sm font-bold text-slate-700">{__('Ways to look at the tour')}</legend>
                 {Object.entries(VIEWS).map(([view, name]) => (
                     <CheckField key={view} label={name} checked={enabledViews.includes(view)} onChange={checked => toggleCsvSetting('enabled_views', view, checked)} />
                 ))}
             </fieldset>
             <div className="grid gap-5 sm:grid-cols-2">
-                <SelectField label="A computer opens it with" value={draftSettings.default_view} onChange={set('default_view')}>
+                <SelectField label={__('A computer opens it with')} value={draftSettings.default_view} onChange={set('default_view')}>
                     {renderViewOptions(VIEWS, draftSettings.default_view)}
                 </SelectField>
-                <SelectField label="A phone opens it with" value={draftSettings.mobile_default_view} onChange={set('mobile_default_view')}>
+                <SelectField label={__('A phone opens it with')} value={draftSettings.mobile_default_view} onChange={set('mobile_default_view')}>
                     {renderViewOptions(PHONE_VIEWS, draftSettings.mobile_default_view)}
                 </SelectField>
             </div>
-            <SelectField label="Stops shown at first" hint="Highlights are the landmarks and activities." value={draftSettings.default_items_view} onChange={set('default_items_view')}>
-                <option value="all">All stops</option>
-                <option value="highlights">Highlights</option>
+            <SelectField label={__('Stops shown at first')} hint={__('Highlights are the landmarks and activities.')} value={draftSettings.default_items_view} onChange={set('default_items_view')}>
+                <option value="all">{__('All stops')}</option>
+                <option value="highlights">{__('Highlights')}</option>
             </SelectField>
 
             <fieldset className="space-y-4 border-t border-slate-200 pt-5">
-                <legend className="sr-only">Opening screen</legend>
+                <legend className="sr-only">{__('Opening screen')}</legend>
                 <CheckField
-                    label="Show an opening screen"
-                    hint="The name of the tour over a picture, while the tour loads."
+                    label={__('Show an opening screen')}
+                    hint={__('The name of the tour over a picture, while the tour loads.')}
                     checked={!draftSettings.disable_loading_screen}
                     onChange={checked => set('disable_loading_screen')(!checked)}
                 />
                 {!draftSettings.disable_loading_screen && (
                     <>
-                        <SecondsField label="Shown for at least (seconds)" value={draftSettings.loading_min_time} onChange={set('loading_min_time')} />
-                        <PictureField label="Picture or video behind it" hint="Without one, it shows pictures of the stops." value={draftSettings.loading_bg_url} onChange={set('loading_bg_url')} />
+                        <SecondsField label={__('Shown for at least (seconds)')} value={draftSettings.loading_min_time} onChange={set('loading_min_time')} />
+                        <PictureField label={__('Picture or video behind it')} hint={__('Without one, it shows pictures of the stops.')} value={draftSettings.loading_bg_url} onChange={set('loading_bg_url')} />
                         <CheckField
-                            label="Show a sign above the name"
+                            label={__('Show a sign above the name')}
                             checked={draftSettings.loading_icon_url !== 'none'}
                             onChange={checked => set('loading_icon_url')(checked ? '' : 'none')}
                         />
                         {draftSettings.loading_icon_url !== 'none' && (
-                            <PictureField label="The sign" hint="Without a picture of your own, it is a map pin." value={draftSettings.loading_icon_url} onChange={set('loading_icon_url')} />
+                            <PictureField label={__('The sign')} hint={__('Without a picture of your own, it is a map pin.')} value={draftSettings.loading_icon_url} onChange={set('loading_icon_url')} />
                         )}
                     </>
                 )}
             </fieldset>
 
             <fieldset className="space-y-4 border-t border-slate-200 pt-5">
-                <legend className="sr-only">Notice before the tour opens</legend>
+                <legend className="sr-only">{__('Notice before the tour opens')}</legend>
                 <CheckField
-                    label="Show a notice before the tour opens"
-                    hint="People read it and press a button to go on."
+                    label={__('Show a notice before the tour opens')}
+                    hint={__('People read it and press a button to go on.')}
                     checked={draftSettings.ack_enable}
                     onChange={set('ack_enable')}
                 />
                 {draftSettings.ack_enable && (
                     <>
-                        <TextField label="Title of the notice" value={draftSettings.ack_title} onChange={set('ack_title')} />
-                        <RichTextField label="Text of the notice" value={draftSettings.ack_message} onChange={set('ack_message')} minHeight="120px" />
-                        <TextField label="Words on the button" value={draftSettings.ack_button_text} onChange={set('ack_button_text')} />
+                        <TextField label={__('Title of the notice')} value={draftSettings.ack_title} onChange={set('ack_title')} />
+                        <RichTextField label={__('Text of the notice')} value={draftSettings.ack_message} onChange={set('ack_message')} minHeight="120px" />
+                        <TextField label={__('Words on the button')} value={draftSettings.ack_button_text} onChange={set('ack_button_text')} />
                     </>
                 )}
             </fieldset>

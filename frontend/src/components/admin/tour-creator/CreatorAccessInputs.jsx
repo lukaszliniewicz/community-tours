@@ -3,6 +3,7 @@ import { apiGet } from '../../../api/client';
 import { isNumberedHandle } from '../../../utils/mentions';
 import Icon from '../../Icon';
 import { inputClass, secondaryButton } from './fields';
+import { __, _n, sprintf, withElements } from '../../../i18n';
 
 const MIN_LETTERS = 2;
 
@@ -29,7 +30,7 @@ function SearchField({ hint, inputRef, label, noneFound, onSelect, placeholder, 
             try {
                 next = { words, results: await searchRef.current(words) || [], error: '' };
             } catch (error) {
-                next = { words, results: [], error: error?.message || 'The search did not work. Please try again.' };
+                next = { words, results: [], error: error?.message || __('The search did not work. Please try again.') };
             }
             if (!isCurrent) return;
             setFound(next);
@@ -120,7 +121,7 @@ function SearchField({ hint, inputRef, label, noneFound, onSelect, placeholder, 
                 </div>
             )}
             <p role="status" className={message || (isOpen && isSearching) ? 'mt-1 text-sm text-slate-700' : 'sr-only'}>
-                {message || (isOpen && isSearching ? 'Searching…' : (isListShown ? `${results.length} found` : ''))}
+                {message || (isOpen && isSearching ? __('Searching…') : (isListShown ? sprintf(_n('%d found', '%d found', results.length), results.length) : ''))}
             </p>
             {hint && <p id={`${id}-hint`} className="mt-1 text-xs leading-5 text-slate-600">{hint}</p>}
         </div>
@@ -135,16 +136,19 @@ export function GroupField({ groupId, groupName, onChange }) {
         <div>
             {isLinked && (
                 <div className="mb-3 flex flex-wrap items-center gap-3">
-                    <p className="min-w-0 flex-1 text-sm text-slate-800">This tour belongs to <strong>{groupName || 'a group'}</strong>.</p>
-                    <button type="button" className={secondaryButton} onClick={() => { onChange('', ''); inputRef.current?.focus(); }}>Take it out of the group</button>
+                    <p className="min-w-0 flex-1 text-sm text-slate-800">{withElements(
+                        groupName ? sprintf(__('This tour belongs to <strong>%s</strong>.'), groupName) : __('This tour belongs to <strong>a group</strong>.'),
+                        { strong: <strong /> }
+                    )}</p>
+                    <button type="button" className={secondaryButton} onClick={() => { onChange('', ''); inputRef.current?.focus(); }}>{__('Take it out of the group')}</button>
                 </div>
             )}
             <SearchField
                 inputRef={inputRef}
-                label={isLinked ? 'Move it to another group' : 'Group'}
-                hint={isLinked ? '' : 'The tour then appears on the page of the group. You can leave this empty.'}
-                placeholder="Type part of its name"
-                noneFound="No group has this name."
+                label={isLinked ? __('Move it to another group') : __('Group')}
+                hint={isLinked ? '' : __('The tour then appears on the page of the group. You can leave this empty.')}
+                placeholder={__('Type part of its name')}
+                noneFound={__('No group has this name.')}
                 search={words => apiGet(`bp-groups?search=${encodeURIComponent(words)}`)}
                 renderResult={group => <span className="font-bold">{group.name}</span>}
                 onSelect={group => onChange(group.id, group.name)}
@@ -172,8 +176,8 @@ export function PeopleField({ hint, label, onChange, people }) {
                 inputRef={inputRef}
                 label={label}
                 hint={hint}
-                placeholder="Type part of a name"
-                noneFound="Nobody else with this name has an account here."
+                placeholder={__('Type part of a name')}
+                noneFound={__('Nobody else with this name has an account here.')}
                 search={async (words) => {
                     const found = await apiGet(`users/search?q=${encodeURIComponent(words)}`);
                     return (found || []).filter(user => !people.some(person => person.id === user.id));
@@ -195,7 +199,7 @@ export function PeopleField({ hint, label, onChange, people }) {
                         <li key={person.id} className="flex items-center gap-3 border-b border-slate-200 text-sm text-slate-900">
                             <Avatar person={person} />
                             <span className="min-w-0 flex-1 truncate">{person.name}</span>
-                            <button type="button" onClick={() => remove(person.id)} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-slate-700 transition-colors hover:bg-slate-100" aria-label={`Remove ${person.name}`} title="Remove">
+                            <button type="button" onClick={() => remove(person.id)} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-slate-700 transition-colors hover:bg-slate-100" aria-label={sprintf(__('Remove %s'), person.name)} title={__('Remove')}>
                                 <Icon name="xmark" />
                             </button>
                         </li>

@@ -28,7 +28,7 @@ class Community_Tour_Media_Transform_Service {
     private function storage_error( $error ) {
         return current_user_can( 'manage_options' )
             ? $error
-            : new WP_Error( $error->get_error_code(), 'Photos cannot be saved at the moment. Please tell the organiser of the tour.', array( 'status' => 507 ) );
+            : new WP_Error( $error->get_error_code(), __( 'Photos cannot be saved at the moment. Please tell the organiser of the tour.', 'community-tour' ), array( 'status' => 507 ) );
     }
 
     /**
@@ -43,7 +43,12 @@ class Community_Tour_Media_Transform_Service {
         $directory = $driver->get_root() . '/' . $name;
         return wp_mkdir_p( $directory )
             ? $directory
-            : $this->storage_error( new WP_Error( 'private_media_directory_failed', 'The folder ' . $directory . ' could not be created.', array( 'status' => 507 ) ) );
+            : $this->storage_error( new WP_Error(
+                'private_media_directory_failed',
+                /* translators: %s: folder path */
+                sprintf( __( 'The folder %s could not be created.', 'community-tour' ), $directory ),
+                array( 'status' => 507 )
+            ) );
     }
 
     public function rotate_image_by_url( $file_url, $clockwise_degrees, $media_id = 0, $expected_tour_id = 0 ) {
@@ -51,25 +56,25 @@ class Community_Tour_Media_Transform_Service {
             ? $this->lookup_service->find_media_row_by_id( (int) $media_id )
             : $this->lookup_service->find_media_row_for_url( $file_url );
         if ( ! is_array( $row ) ) {
-            return new WP_Error( 'media_not_registered', 'Only registered Community Tour media can be rotated.', array( 'status' => 400 ) );
+            return new WP_Error( 'media_not_registered', __( 'Only registered Community Tour media can be rotated.', 'community-tour' ), array( 'status' => 400 ) );
         }
 
         $current_user_id = (int) get_current_user_id();
         if ( ! current_user_can( 'manage_options' ) && (int) ( $row['user_id'] ?? 0 ) !== $current_user_id ) {
-            return new WP_Error( 'forbidden_media_mutation', 'Only the media uploader or an administrator can rotate this image.', array( 'status' => 403 ) );
+            return new WP_Error( 'forbidden_media_mutation', __( 'Only the media uploader or an administrator can rotate this image.', 'community-tour' ), array( 'status' => 403 ) );
         }
         if (
             ! current_user_can( 'manage_options' )
             && (int) $expected_tour_id > 0
             && (int) ( $row['tour_id'] ?? 0 ) !== (int) $expected_tour_id
         ) {
-            return new WP_Error( 'forbidden_media_scope', 'The media item does not belong to this tour.', array( 'status' => 403 ) );
+            return new WP_Error( 'forbidden_media_scope', __( 'The media item does not belong to this tour.', 'community-tour' ), array( 'status' => 403 ) );
         }
         if ( ! in_array( (int) $clockwise_degrees, array( 90, 180, 270 ), true ) ) {
-            return new WP_Error( 'invalid_rotation', 'Rotation must be 90, 180, or 270 degrees.', array( 'status' => 400 ) );
+            return new WP_Error( 'invalid_rotation', __( 'Rotation must be 90, 180, or 270 degrees.', 'community-tour' ), array( 'status' => 400 ) );
         }
         if ( ! Community_Tour_Media_Derivative_Service::supports_source_mime( $row['mime_type'] ?? '' ) ) {
-            return new WP_Error( 'unsupported_rotation_type', 'Only JPEG, PNG, and WebP images can be rotated.', array( 'status' => 400 ) );
+            return new WP_Error( 'unsupported_rotation_type', __( 'Only JPEG, PNG, and WebP images can be rotated.', 'community-tour' ), array( 'status' => 400 ) );
         }
 
         $rotated = Community_Tour_Media_Derivative_Service::rotate( (int) $row['id'], (int) $clockwise_degrees );
@@ -180,7 +185,7 @@ class Community_Tour_Media_Transform_Service {
         $metadata_json = (string) wp_json_encode( $media_metadata );
         $display_name = sanitize_file_name( pathinfo( sanitize_file_name( $file_name ), PATHINFO_FILENAME ) );
         $media_id = strlen( $metadata_json ) > self::MAX_MEDIA_METADATA_BYTES
-            ? new WP_Error( 'media_metadata_too_large', 'Media metadata exceeds the storage limit.', array( 'status' => 413 ) )
+            ? new WP_Error( 'media_metadata_too_large', __( 'Media metadata exceeds the storage limit.', 'community-tour' ), array( 'status' => 413 ) )
             : $this->insert_media_row(
                 array(
                     'tour_id'     => (int) $tour_id,
@@ -219,8 +224,8 @@ class Community_Tour_Media_Transform_Service {
             if ( ! $wpdb->insert( $table, $data ) ) {
                 error_log( 'Community Tour: a media item could not be registered: ' . $wpdb->last_error );
                 return (int) $data['tour_id'] > 0
-                    ? new WP_Error( 'media_not_saved', 'The file could not be saved. Please try again.', array( 'status' => 500 ) )
-                    : new WP_Error( 'media_not_saved', 'The file could not be saved, because it does not belong to a tour yet. Save the tour first, then add the file again.', array( 'status' => 409 ) );
+                    ? new WP_Error( 'media_not_saved', __( 'The file could not be saved. Please try again.', 'community-tour' ), array( 'status' => 500 ) )
+                    : new WP_Error( 'media_not_saved', __( 'The file could not be saved, because it does not belong to a tour yet. Save the tour first, then add the file again.', 'community-tour' ), array( 'status' => 409 ) );
             }
             $media_id = (int) $wpdb->insert_id;
             // Someone may have written down the address of this ID before it
@@ -238,6 +243,6 @@ class Community_Tour_Media_Transform_Service {
             );
             return $media_id;
         }
-        return new WP_Error( 'media_not_saved', 'The file could not be saved. Please try again.', array( 'status' => 500 ) );
+        return new WP_Error( 'media_not_saved', __( 'The file could not be saved. Please try again.', 'community-tour' ), array( 'status' => 500 ) );
     }
 }

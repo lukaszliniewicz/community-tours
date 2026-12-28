@@ -4,6 +4,7 @@ import { useTourStore } from '../../store/tourStore';
 import { getUniqueStopImageUrls, isVideoUrl, splitImageUrls } from '../../utils/mediaUtils';
 import Attribution from '../Attribution';
 import Icon from '../Icon';
+import { __ } from '../../i18n';
 
 export default function AppLoadingScreen({ showLoading, fadeLoading }) {
   const progress = useTourStore((state) => state.progress);
@@ -70,7 +71,7 @@ export default function AppLoadingScreen({ showLoading, fadeLoading }) {
           <Icon name="map-location-dot" className="mb-6 animate-pulse text-7xl text-white/50" />
         )}
         <h2 className="text-white text-lg font-bold mb-5 text-center leading-tight line-clamp-3">
-          {tourDetails?.name || 'Loading the tour…'}
+          {tourDetails?.name || __('Loading the tour…')}
         </h2>
         <div className="w-48 h-1.5 bg-slate-800/80 rounded-full overflow-hidden shadow-inner">
           <div
@@ -78,7 +79,7 @@ export default function AppLoadingScreen({ showLoading, fadeLoading }) {
             style={{ width: `${progress}%` }}
           />
         </div>
-        {tourDetails && <p className="mt-4 text-sm text-slate-300">Loading the tour…</p>}
+        {tourDetails && <p className="mt-4 text-sm text-slate-300">{__('Loading the tour…')}</p>}
       </div>
     </div>
   );

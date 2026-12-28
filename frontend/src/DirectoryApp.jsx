@@ -3,6 +3,7 @@ import { apiClient } from './api/client';
 import Icon from './components/Icon';
 import NewTourButton from './components/NewTourButton';
 import { getLoginUrl } from './utils/accountLinks';
+import { __, _n, sprintf } from './i18n';
 
 const normalizeDirectoryTours = (value) => (
     Array.isArray(value)
@@ -169,7 +170,7 @@ export default function DirectoryApp() {
         return (
             <div className="flex flex-col items-center justify-center py-20 text-slate-600">
                 <Icon name="circle-notch" className="animate-spin text-4xl text-indigo-500 mb-4" />
-                <p className="font-medium">Loading available tours...</p>
+                <p className="font-medium">{__('Loading available tours...')}</p>
             </div>
         );
     }
@@ -180,9 +181,9 @@ export default function DirectoryApp() {
                 <div className="w-16 h-16 bg-indigo-50 rounded-full flex items-center justify-center mx-auto mb-4">
                     <Icon name="lock" className="text-indigo-500 text-2xl" />
                 </div>
-                <h3 className="text-xl font-bold text-slate-700 mb-2">Please log in</h3>
-                <p className="text-slate-600 text-sm">You see your tours after logging in.</p>
-                <a href={getLoginUrl()} className="mt-6 inline-flex min-h-11 items-center bg-indigo-600 hover:bg-indigo-700 text-white px-6 rounded-lg font-bold transition-colors">Log in</a>
+                <h3 className="text-xl font-bold text-slate-700 mb-2">{__('Please log in')}</h3>
+                <p className="text-slate-600 text-sm">{__('You see your tours after logging in.')}</p>
+                <a href={getLoginUrl()} className="mt-6 inline-flex min-h-11 items-center bg-indigo-600 hover:bg-indigo-700 text-white px-6 rounded-lg font-bold transition-colors">{__('Log in')}</a>
             </div>
         );
     }
@@ -190,9 +191,9 @@ export default function DirectoryApp() {
     if (loadError && tours.length === 0) {
         return (
             <div role="alert" className="py-16 px-4 text-center max-w-lg mx-auto bg-white rounded-2xl shadow-sm border border-slate-200 mt-8">
-                <h3 className="text-xl font-bold text-slate-700 mb-2">The tours could not be loaded</h3>
-                <p className="text-slate-600 text-sm">Check your connection and try again.</p>
-                <button type="button" onClick={() => window.location.reload()} className="mt-6 min-h-11 bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-2.5 rounded-lg font-bold transition-colors">Try again</button>
+                <h3 className="text-xl font-bold text-slate-700 mb-2">{__('The tours could not be loaded')}</h3>
+                <p className="text-slate-600 text-sm">{__('Check your connection and try again.')}</p>
+                <button type="button" onClick={() => window.location.reload()} className="mt-6 min-h-11 bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-2.5 rounded-lg font-bold transition-colors">{__('Try again')}</button>
             </div>
         );
     }
@@ -203,8 +204,8 @@ export default function DirectoryApp() {
                 <div className="w-16 h-16 bg-slate-50 rounded-full flex items-center justify-center mx-auto mb-4">
                     <Icon name="map-location-dot" className="text-slate-300 text-2xl" />
                 </div>
-                <h3 className="text-xl font-bold text-slate-700 mb-2">No tours yet</h3>
-                <p className="text-slate-600 text-sm">There is no tour that you can open at the moment.</p>
+                <h3 className="text-xl font-bold text-slate-700 mb-2">{__('No tours yet')}</h3>
+                <p className="text-slate-600 text-sm">{__('There is no tour that you can open at the moment.')}</p>
                 <NewTourButton className="mx-auto mt-6" />
             </div>
         );
@@ -215,7 +216,7 @@ export default function DirectoryApp() {
             {/* Header & Controls */}
             <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-8 gap-4">
                 <div>
-                    <h2 className="text-3xl font-extrabold text-slate-900 tracking-tight">Tours</h2>
+                    <h2 className="text-3xl font-extrabold text-slate-900 tracking-tight">{__('Tours')}</h2>
                 </div>
                 <div className="flex flex-wrap gap-2">
                 <a
@@ -224,14 +225,14 @@ export default function DirectoryApp() {
                     rel="noreferrer"
                     className="min-h-11 px-4 rounded-lg font-bold text-sm transition-colors flex items-center bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 shadow-sm"
                 >
-                        <Icon name="circle-question" className="mr-2" /> Help
+                        <Icon name="circle-question" className="mr-2" /> {__('Help')}
                     </a>
                     <button 
                         onClick={() => setShowFilters(!showFilters)}
                         aria-expanded={showFilters}
                         className={`min-h-11 px-4 rounded-lg font-bold text-sm transition-colors flex items-center ${showFilters ? 'bg-indigo-100 text-indigo-700' : 'bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 shadow-sm'}`}
                     >
-                        <Icon name="magnifying-glass" className="mr-2" /> {showFilters ? 'Hide search' : 'Search'}
+                        <Icon name="magnifying-glass" className="mr-2" /> {showFilters ? __('Hide search') : __('Search')}
                     </button>
                     <NewTourButton />
                 </div>
@@ -244,8 +245,8 @@ export default function DirectoryApp() {
                         <Icon name="magnifying-glass" className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-600" />
                         <input 
                             type="search"
-                            aria-label="Search the tours"
-                            placeholder="Name or description"
+                            aria-label={__('Search the tours')}
+                            placeholder={__('Name or description')}
                             className="w-full pl-10 pr-4 min-h-11 bg-slate-50 border border-slate-300 rounded-lg text-base focus:ring-2 focus:ring-indigo-500 focus:bg-white outline-none transition-all"
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
@@ -253,12 +254,12 @@ export default function DirectoryApp() {
                     </div>
                     <div className="sm:w-48 shrink-0">
                         <select
-                            aria-label="Year"
+                            aria-label={__('Year')}
                             className="w-full px-4 min-h-11 bg-slate-50 border border-slate-300 rounded-lg text-base focus:ring-2 focus:ring-indigo-500 focus:bg-white outline-none transition-all cursor-pointer"
                             value={yearFilter}
                             onChange={(e) => setYearFilter(e.target.value)}
                         >
-                            <option value="all">All years</option>
+                            <option value="all">{__('All years')}</option>
                             {availableYears.map(year => (
                                 <option key={year} value={year}>{year}</option>
                             ))}
@@ -270,8 +271,8 @@ export default function DirectoryApp() {
             {/* Tour Grid Grouped by Year */}
             {Object.keys(groupedTours).length === 0 ? (
                 <div className="text-center py-12 text-slate-600 bg-white rounded-xl border border-slate-200 border-dashed">
-                    <p>No tour matches your search.</p>
-                    <button onClick={() => { setSearch(''); setYearFilter('all'); }} className="min-h-11 px-3 text-indigo-700 font-bold mt-2 hover:underline">Show all tours</button>
+                    <p>{__('No tour matches your search.')}</p>
+                    <button onClick={() => { setSearch(''); setYearFilter('all'); }} className="min-h-11 px-3 text-indigo-700 font-bold mt-2 hover:underline">{__('Show all tours')}</button>
                 </div>
             ) : (
                 Object.entries(groupedTours)
@@ -279,7 +280,7 @@ export default function DirectoryApp() {
                     .map(([year, yearTours]) => (
                     <div key={year} className="mb-12 last:mb-0">
                         <div className="flex items-center gap-4 mb-6">
-                            <h3 className="text-2xl font-bold text-slate-800">{year}</h3>
+                            <h3 className="text-2xl font-bold text-slate-800">{year === 'Ongoing / Other' ? __('Ongoing / Other') : year}</h3>
                             <div className="h-px bg-slate-200 flex-1"></div>
                         </div>
                         <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,18rem),1fr))] gap-6">
@@ -300,15 +301,15 @@ export default function DirectoryApp() {
                                     <div className="p-5 flex flex-col flex-1">
                                         <h4 className="text-lg font-bold text-slate-900 leading-tight mb-2 group-hover:text-indigo-600 transition-colors">{tour.name}</h4>
                                         <p className="text-sm text-slate-600 line-clamp-3 mb-4 flex-1">
-                                            {tour.description || 'No description provided.'}
+                                            {tour.description || __('No description provided.')}
                                         </p>
                                         <div className="flex flex-wrap items-center gap-3 pt-4 border-t border-slate-100 mt-auto">
                                             <div className="flex items-center text-xs font-bold text-slate-600 bg-slate-50 px-2.5 py-1.5 rounded-md border border-slate-100">
-                                                <Icon name="calendar" className="text-indigo-500 mr-1.5" /> {tour.days_count} {Number(tour.days_count) === 1 ? 'day' : 'days'}
+                                                <Icon name="calendar" className="text-indigo-500 mr-1.5" /> {sprintf(_n('%d day', '%d days', Number(tour.days_count)), tour.days_count)}
                                             </div>
                                             {tour.distance > 0 && (
                                                 <div className="flex items-center text-xs font-bold text-slate-600 bg-slate-50 px-2.5 py-1.5 rounded-md border border-slate-100">
-                                                    <Icon name="route" className="text-emerald-500 mr-1.5" /> {tour.distance.toFixed(0)} km
+                                                    <Icon name="route" className="text-emerald-500 mr-1.5" /> {sprintf(__('%s km'), tour.distance.toFixed(0))}
                                                 </div>
                                             )}
                                         </div>
@@ -317,7 +318,7 @@ export default function DirectoryApp() {
                                                 href={tour.url}
                                                 className="flex min-h-11 items-center justify-center rounded-lg bg-indigo-600 px-3 text-sm font-bold text-white transition-colors hover:bg-indigo-700"
                                             >
-                                                Open tour
+                                                {__('Open tour')}
                                             </a>
                                   <a
                                       href={tour.docs_url || `${docsPageUrl}?tour=${tour.id}`}
@@ -325,7 +326,7 @@ export default function DirectoryApp() {
                                       rel="noreferrer"
                                       className="flex min-h-11 items-center justify-center rounded-lg bg-slate-100 px-3 text-sm font-bold text-slate-700 transition-colors hover:bg-slate-200"
                                   >
-                                                Help
+                                                {__('Help')}
                                             </a>
                                         </div>
                                     </div>
@@ -337,14 +338,14 @@ export default function DirectoryApp() {
             )}
             {hasMore && (
                 <div className="mt-10 text-center">
-                    {loadError && <p role="alert" className="mb-3 text-sm font-bold text-rose-600">More tours could not be loaded. Please try again.</p>}
+                    {loadError && <p role="alert" className="mb-3 text-sm font-bold text-rose-600">{__('More tours could not be loaded. Please try again.')}</p>}
                     <button
                         type="button"
                         onClick={loadMoreTours}
                         disabled={loadingMore}
                         className="rounded-xl border border-indigo-200 bg-white px-6 py-3 text-sm font-bold text-indigo-700 shadow-sm transition hover:bg-indigo-50 disabled:cursor-wait disabled:opacity-60"
                     >
-                        {loadingMore ? 'Loading more tours…' : 'Load more tours'}
+                        {loadingMore ? __('Loading more tours…') : __('Load more tours')}
                     </button>
                 </div>
             )}

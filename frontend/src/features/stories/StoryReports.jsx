@@ -6,12 +6,15 @@ import { isReply } from '../../store/storyThreads';
 import { formatDate } from '../../utils/dayDate';
 import ReportStoryDialog from './ReportStoryDialog';
 import { StoryManageButtons } from './StoryByline';
+import { __, _n, sprintf } from '../../i18n';
 
 function ReportButton({ story }) {
   const buttonRef = useRef(null);
   const [dialogRoot, setDialogRoot] = useState(null);
-  const name = isReply(story) ? 'reply' : 'story';
-  const label = story.user_has_reported ? `You have reported this ${name}` : `Report this ${name}`;
+  const reply = isReply(story);
+  const reportedLabel = reply ? __('You have reported this reply') : __('You have reported this story');
+  const reportLabel = reply ? __('Report this reply') : __('Report this story');
+  const label = story.user_has_reported ? reportedLabel : reportLabel;
   return (
     <>
       <button
@@ -48,8 +51,13 @@ export function StoryReports({ actions, story }) {
   const reports = story.reports || [];
   if (reports.length === 0 || !actions.canManage(story)) return null;
 
-  const name = isReply(story) ? 'reply' : 'story';
-  const title = `This ${name} was reported${reports.length > 1 ? ` ${reports.length} times` : ''}`;
+  const reply = isReply(story);
+  let title = reply ? __('This reply was reported') : __('This story was reported');
+  if (reports.length > 1) {
+    title = sprintf(reply
+      ? _n('This reply was reported %d time', 'This reply was reported %d times', reports.length)
+      : _n('This story was reported %d time', 'This story was reported %d times', reports.length), reports.length);
+  }
   const button = 'min-h-11 rounded-lg px-4 text-sm font-bold transition-colors';
   return (
     <section aria-label={title} className="mb-4 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-950">
@@ -64,10 +72,10 @@ export function StoryReports({ actions, story }) {
       </ul>
       <div className="mt-3 flex flex-wrap gap-2">
         <button type="button" onClick={() => actions.keepStory(story)} className={`${button} border border-red-300 bg-white text-red-900 hover:bg-red-100`}>
-          Keep the {name}
+          {reply ? __('Keep the reply') : __('Keep the story')}
         </button>
         <button type="button" onClick={() => actions.deleteStory(story)} className={`${button} bg-red-700 text-white hover:bg-red-800`}>
-          Delete the {name}
+          {reply ? __('Delete the reply') : __('Delete the story')}
         </button>
       </div>
     </section>

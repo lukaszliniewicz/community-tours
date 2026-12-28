@@ -29,13 +29,13 @@ class Community_Tour_Story_Media_Service {
 
         $story = $this->write_policy->get_story_row( $story_id );
         if ( ! $story ) {
-            return new WP_Error( 'not_found', 'Story not found.', array( 'status' => 404 ) );
+            return new WP_Error( 'not_found', __( 'Story not found.', 'community-tour' ), array( 'status' => 404 ) );
         }
         if ( ! $this->write_policy->can_current_user_view_story( $story, $request ) ) {
-            return new WP_Error( 'forbidden', 'Not authorized.', array( 'status' => 403 ) );
+            return new WP_Error( 'forbidden', __( 'Not authorized.', 'community-tour' ), array( 'status' => 403 ) );
         }
         if ( (int) $story['user_id'] !== (int) $user_id && ! current_user_can( 'manage_options' ) ) {
-            return new WP_Error( 'forbidden', 'Only the story author or an administrator can rotate this image.', array( 'status' => 403 ) );
+            return new WP_Error( 'forbidden', __( 'Only the story author or an administrator can rotate this image.', 'community-tour' ), array( 'status' => 403 ) );
         }
 
         $media = $this->decode_media( $story['media'] );
@@ -43,23 +43,23 @@ class Community_Tour_Story_Media_Service {
             ? $this->find_media_index( $media, $request->get_param( 'media_id' ), $request->get_param( 'media_url' ), (int) $story['tour_id'] )
             : (int) $request['media_index'];
         if ( null === $media_index || ! isset( $media[ $media_index ] ) || ! is_array( $media[ $media_index ] ) ) {
-            return new WP_Error( 'media_not_found', 'This photo is no longer in the story. Reload the page and try again.', array( 'status' => 404 ) );
+            return new WP_Error( 'media_not_found', __( 'This photo is no longer in the story. Reload the page and try again.', 'community-tour' ), array( 'status' => 404 ) );
         }
 
         $item = $media[ $media_index ];
         $type = isset( $item['type'] ) ? sanitize_text_field( $item['type'] ) : 'image';
         if ( 'image' !== $type ) {
-            return new WP_Error( 'invalid_media_type', 'Only images can be rotated.', array( 'status' => 400 ) );
+            return new WP_Error( 'invalid_media_type', __( 'Only images can be rotated.', 'community-tour' ), array( 'status' => 400 ) );
         }
 
         $source_url = ! empty( $item['url'] ) ? $item['url'] : ( ! empty( $item['large_url'] ) ? $item['large_url'] : '' );
         if ( empty( $source_url ) ) {
-            return new WP_Error( 'missing_media_url', 'Media item does not have an image URL.', array( 'status' => 400 ) );
+            return new WP_Error( 'missing_media_url', __( 'Media item does not have an image URL.', 'community-tour' ), array( 'status' => 400 ) );
         }
 
         $media_id = $this->get_media_id( $item );
         if ( $media_id <= 0 ) {
-            return new WP_Error( 'media_not_registered', 'Only registered media can be rotated.', array( 'status' => 400 ) );
+            return new WP_Error( 'media_not_registered', __( 'Only registered media can be rotated.', 'community-tour' ), array( 'status' => 400 ) );
         }
         $limited = $this->write_policy->check_write_rate( 'story_media_rotation', 20, HOUR_IN_SECONDS );
         if ( is_wp_error( $limited ) ) {
@@ -114,7 +114,7 @@ class Community_Tour_Story_Media_Service {
         // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- one of two fixed statements
         $wpdb->query( $updated ? 'COMMIT' : 'ROLLBACK' );
         if ( ! $updated ) {
-            return new WP_Error( 'rotation_update_failed', 'Image rotated, but the story could not be updated.', array( 'status' => 500 ) );
+            return new WP_Error( 'rotation_update_failed', __( 'Image rotated, but the story could not be updated.', 'community-tour' ), array( 'status' => 500 ) );
         }
 
         return rest_ensure_response(
@@ -132,7 +132,7 @@ class Community_Tour_Story_Media_Service {
             return $limited;
         }
         if ( ! $this->has_media_reference( $request ) ) {
-            return new WP_Error( 'media_reference_required', 'Reload the page before moving photos.', array( 'status' => 400 ) );
+            return new WP_Error( 'media_reference_required', __( 'Reload the page before moving photos.', 'community-tour' ), array( 'status' => 400 ) );
         }
 
         global $wpdb;
@@ -155,11 +155,11 @@ class Community_Tour_Story_Media_Service {
         $story_id = (int) $request['id'];
         $target_stop_id = (int) $request->get_param( 'target_stop_id' );
         $user_id = get_current_user_id();
-        $save_error = new WP_Error( 'move_media_failed', 'The photo could not be moved. Nothing was changed. Please try again.', array( 'status' => 500 ) );
+        $save_error = new WP_Error( 'move_media_failed', __( 'The photo could not be moved. Nothing was changed. Please try again.', 'community-tour' ), array( 'status' => 500 ) );
 
         $story = $this->get_story_for_update( $story_id );
         if ( ! $story ) {
-            return new WP_Error( 'not_found', 'Story not found.', array( 'status' => 404 ) );
+            return new WP_Error( 'not_found', __( 'Story not found.', 'community-tour' ), array( 'status' => 404 ) );
         }
         if (
             ! $this->write_policy->can_current_user_view_story( $story, $request )
@@ -168,10 +168,10 @@ class Community_Tour_Story_Media_Service {
                 && ! $this->write_policy->is_tour_editor( $story['tour_id'], $user_id )
             )
         ) {
-            return new WP_Error( 'forbidden', 'Not authorized.', array( 'status' => 403 ) );
+            return new WP_Error( 'forbidden', __( 'Not authorized.', 'community-tour' ), array( 'status' => 403 ) );
         }
         if ( (int) $story['parent_id'] > 0 ) {
-            return new WP_Error( 'reply_media_not_movable', 'Photos in a reply stay with the story it answers. Move the story instead.', array( 'status' => 400 ) );
+            return new WP_Error( 'reply_media_not_movable', __( 'Photos in a reply stay with the story it answers. Move the story instead.', 'community-tour' ), array( 'status' => 400 ) );
         }
 
         $target_validation = $this->write_policy->validate_stop_for_tour( $target_stop_id, (int) $story['tour_id'] );
@@ -182,7 +182,7 @@ class Community_Tour_Story_Media_Service {
         $media = $this->decode_media( $story['media'] );
         $media_index = $this->find_media_index( $media, $request->get_param( 'media_id' ), $request->get_param( 'media_url' ), (int) $story['tour_id'] );
         if ( null === $media_index ) {
-            return new WP_Error( 'media_not_found', 'This photo is no longer in the story. Reload the page and try again.', array( 'status' => 409 ) );
+            return new WP_Error( 'media_not_found', __( 'This photo is no longer in the story. Reload the page and try again.', 'community-tour' ), array( 'status' => 409 ) );
         }
         if ( (int) $story['stop_id'] === $target_stop_id ) {
             return array( 'success' => true, 'unchanged' => true, 'story_id' => $story_id );
@@ -228,7 +228,7 @@ class Community_Tour_Story_Media_Service {
                 count( $target_media ) > self::MAX_STORY_MEDIA_ITEMS
                 || strlen( (string) wp_json_encode( $target_media ) ) > self::MAX_STORY_MEDIA_BYTES
             ) {
-                return new WP_Error( 'destination_story_full', 'The story at that stop has no room for another photo, so nothing was moved.', array( 'status' => 413 ) );
+                return new WP_Error( 'destination_story_full', __( 'The story at that stop has no room for another photo, so nothing was moved.', 'community-tour' ), array( 'status' => 413 ) );
             }
             if ( ! $this->save_media( $target_id, $target_media ) ) {
                 return $save_error;
@@ -236,7 +236,7 @@ class Community_Tour_Story_Media_Service {
         } else {
             $access = $this->write_policy->get_access_matrix( (int) $story['tour_id'], $request );
             if ( empty( $access['can_post_story'] ) ) {
-                return new WP_Error( 'forbidden', 'You are not authorized to post stories to this tour.', array( 'status' => 403 ) );
+                return new WP_Error( 'forbidden', __( 'You are not authorized to post stories to this tour.', 'community-tour' ), array( 'status' => 403 ) );
             }
             $inserted = $wpdb->insert(
                 $wpdb->prefix . 'ct_stories',
@@ -365,7 +365,7 @@ class Community_Tour_Story_Media_Service {
                     if ( ! $is_stored ) {
                         return new WP_Error(
                             'story_media_unavailable',
-                            'One of the photos or videos is no longer available, so nothing was saved. Remove it or upload it again.',
+                            __( 'One of the photos or videos is no longer available, so nothing was saved. Remove it or upload it again.', 'community-tour' ),
                             array(
                                 'status'   => 400,
                                 'media_id' => $this->get_media_id( $media_item ),
@@ -401,7 +401,7 @@ class Community_Tour_Story_Media_Service {
         if ( ! is_string( $encoded ) || strlen( $encoded ) > self::MAX_STORY_MEDIA_BYTES ) {
             return new WP_Error(
                 'story_media_too_large',
-                'The drawings and captions in this story are too large to save. Simplify or remove a drawing, then save again.',
+                __( 'The drawings and captions in this story are too large to save. Simplify or remove a drawing, then save again.', 'community-tour' ),
                 array( 'status' => 413 )
             );
         }
@@ -526,7 +526,7 @@ class Community_Tour_Story_Media_Service {
         if ( ! is_string( $sanitized_json ) || strlen( $sanitized_json ) > self::MAX_STORY_ANNOTATION_BYTES ) {
             return new WP_Error(
                 'annotations_too_large',
-                'The drawing on a photo is too detailed to save. Remove some lines, then save again.',
+                __( 'The drawing on a photo is too detailed to save. Remove some lines, then save again.', 'community-tour' ),
                 array( 'status' => 413 )
             );
         }

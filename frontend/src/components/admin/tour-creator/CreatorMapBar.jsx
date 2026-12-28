@@ -1,26 +1,27 @@
 import React from 'react';
 import Icon from '../../Icon';
+import { __ } from '../../../i18n';
 
 const TOOLS = [
-    ['line', 'Line', 'shape-line'],
-    ['area', 'Area', 'shape-area'],
-    ['rectangle', 'Rectangle', 'shape-rectangle'],
-    ['circle', 'Circle', 'circle']
+    ['line', __('Line'), 'shape-line'],
+    ['area', __('Area'), 'shape-area'],
+    ['rectangle', __('Rectangle'), 'shape-rectangle'],
+    ['circle', __('Circle'), 'circle']
 ];
 const SHAPE_TOOLS = [
-    ['move', 'Move', 'shape-move'],
-    ['reshape', 'Reshape', 'shape-points'],
-    ['delete', 'Delete', 'trash']
+    ['move', __('Move'), 'shape-move'],
+    ['reshape', __('Reshape'), 'shape-points'],
+    ['delete', __('Delete'), 'trash']
 ];
 
 const INSTRUCTIONS = {
-    line: 'Tap along the line, point by point.',
-    area: 'Tap the corners of the area, one by one.',
-    rectangle: 'Tap two opposite corners.',
-    circle: 'Tap the middle of the circle, then its edge.',
-    move: 'Drag a shape to its new place.',
-    reshape: 'Drag the points of a shape.',
-    delete: 'Tap a shape to delete it.'
+    line: __('Tap along the line, point by point.'),
+    area: __('Tap the corners of the area, one by one.'),
+    rectangle: __('Tap two opposite corners.'),
+    circle: __('Tap the middle of the circle, then its edge.'),
+    move: __('Drag a shape to its new place.'),
+    reshape: __('Drag the points of a shape.'),
+    delete: __('Tap a shape to delete it.')
 };
 
 const barButton = 'flex min-h-11 items-center justify-center rounded-lg px-3 text-sm font-bold transition-colors';
@@ -59,14 +60,14 @@ export default function CreatorMapBar({
     tool
 }) {
     const startTool = (nextTool) => drawingRef.current?.startTool(nextTool);
-    const undo = <button type="button" onClick={() => drawingRef.current?.undoLastPoint()} className={plain}>Undo last point</button>;
-    const middle = <button type="button" onClick={onPressMiddle} className={plain}>Point in the middle of the map</button>;
+    const undo = <button type="button" onClick={() => drawingRef.current?.undoLastPoint()} className={plain}>{__('Undo last point')}</button>;
+    const middle = <button type="button" onClick={onPressMiddle} className={plain}>{__('Point in the middle of the map')}</button>;
 
     if (drawingStatus === 'failed') {
         return (
-            <Bar text="The drawing tools could not be loaded. What you have drawn before is still there.">
-                <button type="button" onClick={onRetry} className={main}>Try again</button>
-                {activeDrawingLeg && <button type="button" onClick={showList} className={plain}>Cancel</button>}
+            <Bar text={__('The drawing tools could not be loaded. What you have drawn before is still there.')}>
+                <button type="button" onClick={onRetry} className={main}>{__('Try again')}</button>
+                {activeDrawingLeg && <button type="button" onClick={showList} className={plain}>{__('Cancel')}</button>}
             </Bar>
         );
     }
@@ -74,31 +75,31 @@ export default function CreatorMapBar({
     if (activeDrawingLeg) {
         const isLine = tool === 'line';
         return (
-            <Bar text={tool ? (isLine ? 'Tap along the route, point by point.' : 'Drag the points of the line.') : 'The drawing tools are loading…'}>
+            <Bar text={tool ? (isLine ? __('Tap along the route, point by point.') : __('Drag the points of the line.')) : __('The drawing tools are loading…')}>
                 {isLine && middle}
                 {isLine && undo}
-                {tool === 'reshape' && <button type="button" onClick={() => drawingRef.current?.startAgain()} className={plain}>Draw it again</button>}
-                <button type="button" onClick={showList} className={main}>Finish drawing</button>
+                {tool === 'reshape' && <button type="button" onClick={() => drawingRef.current?.startAgain()} className={plain}>{__('Draw it again')}</button>}
+                <button type="button" onClick={showList} className={main}>{__('Finish drawing')}</button>
             </Bar>
         );
     }
 
     if (activeTab === 'annotations') {
-        if (drawingStatus !== 'ready') return <Bar text="The drawing tools are loading…" />;
+        if (drawingStatus !== 'ready') return <Bar text={__('The drawing tools are loading…')} />;
         if (tool) {
             const hasPoints = tool === 'line' || tool === 'area';
             return (
                 <Bar text={INSTRUCTIONS[tool]}>
                     {(hasPoints || tool === 'rectangle' || tool === 'circle') && middle}
                     {hasPoints && undo}
-                    <button type="button" onClick={() => startTool(null)} className={main}>{hasPoints ? 'Finish' : 'Done'}</button>
+                    <button type="button" onClick={() => startTool(null)} className={main}>{hasPoints ? __('Finish') : __('Done')}</button>
                 </Bar>
             );
         }
         return (
             <Bar>
                 <div className={`grid w-88 max-w-full ${hasShapes ? 'grid-cols-4' : 'grid-cols-5'}`}>
-                    <ToolButton label="Text" icon="shape-text" onClick={onAddText} />
+                    <ToolButton label={__('Text')} icon="shape-text" onClick={onAddText} />
                     {[...TOOLS, ...(hasShapes ? SHAPE_TOOLS : [])].map(([id, label, icon]) => (
                         <ToolButton key={id} label={label} icon={icon} onClick={() => startTool(id)} />
                     ))}
@@ -108,20 +109,20 @@ export default function CreatorMapBar({
     }
 
     if (activeTab === 'stops') {
-        if (selection) return selection.type === 'stop' ? <Bar text="Drag its pin to change the place of the stop." /> : null;
+        if (selection) return selection.type === 'stop' ? <Bar text={__('Drag its pin to change the place of the stop.')} /> : null;
         return isPlacingStop ? (
-            <Bar text="Tap the place of the new stop.">
-                <button type="button" onClick={onPressMiddle} className={plain}>Put it in the middle of the map</button>
-                <button type="button" onClick={() => setIsPlacingStop(false)} className={plain}>Cancel</button>
+            <Bar text={__('Tap the place of the new stop.')}>
+                <button type="button" onClick={onPressMiddle} className={plain}>{__('Put it in the middle of the map')}</button>
+                <button type="button" onClick={() => setIsPlacingStop(false)} className={plain}>{__('Cancel')}</button>
             </Bar>
         ) : (
             <Bar>
                 <button type="button" onClick={() => setIsPlacingStop(true)} className={main}>
-                    <Icon name="plus" className="mr-2" /> Add a stop
+                    <Icon name="plus" className="mr-2" /> {__('Add a stop')}
                 </button>
             </Bar>
         );
     }
 
-    return isWide && activeTab === 'media' ? <Bar text="Drop photos here." /> : null;
+    return isWide && activeTab === 'media' ? <Bar text={__('Drop photos here.')} /> : null;
 }

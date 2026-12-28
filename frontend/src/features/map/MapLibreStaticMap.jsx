@@ -9,6 +9,7 @@ import MapLibreCanvas, {
   hasValidMapCoordinates,
   toMapLibreCoordinates,
 } from './MapLibreCanvas';
+import { __ } from '../../i18n';
 
 export default function MapLibreStaticMap({
   center,
@@ -63,7 +64,7 @@ export default function MapLibreStaticMap({
       )}
       {/* The usual control sits in a corner, which this round map cuts off. */}
       <span className="absolute inset-x-0 bottom-4 text-center text-xs font-semibold leading-none text-slate-700">
-        © OpenStreetMap
+        {__('© OpenStreetMap')}
       </span>
     </div>
   );

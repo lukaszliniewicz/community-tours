@@ -113,7 +113,8 @@ final class Community_Tour_Stop_Payload_Service {
             if ( ! is_numeric( $value ) || abs( (float) $value ) > ( 'latitude' === $column ? 90 : 180 ) ) {
                 Community_Tour_Tour_Write_Service::fail(
                     'invalid_coordinates',
-                    sprintf( '"%s" does not have a valid position on the map, so nothing was saved. Please place it on the map and save again.', sanitize_text_field( (string) ( $stop['title'] ?? 'A stop' ) ) ),
+                    /* translators: %s: name of the stop */
+                    sprintf( __( '%s: there is no position on the map, so nothing was saved. Please place it on the map and save again.', 'community-tour' ), self::stop_name( $stop ) ),
                     400
                 );
             }
@@ -121,6 +122,13 @@ final class Community_Tour_Stop_Payload_Service {
         }
 
         return $sent;
+    }
+
+    private static function stop_name( $stop ) {
+        $title = sanitize_text_field( (string) ( $stop['title'] ?? '' ) );
+
+        /* translators: %s: title of the stop */
+        return '' !== $title ? sprintf( __( 'Stop “%s”', 'community-tour' ), $title ) : __( 'Stop', 'community-tour' );
     }
 
     /**
@@ -170,7 +178,7 @@ final class Community_Tour_Stop_Payload_Service {
 
     public function image_list( $value, $used, $tour_id ) {
         $urls = self::addresses( $value );
-        self::limit( $urls, Community_Tour_Tour_Limits::IMAGE_URLS, 'cover images' );
+        self::limit( $urls, Community_Tour_Tour_Limits::IMAGE_URLS, __( 'Cover pictures', 'community-tour' ) );
         $images = array();
         foreach ( $urls as $url ) {
             $image = $this->stored_address( $url );
@@ -204,7 +212,7 @@ final class Community_Tour_Stop_Payload_Service {
      */
     public function media( $value, $used, $tour_id, $stored_count = 0 ) {
         $media = array();
-        foreach ( self::read_list( $value, max( Community_Tour_Tour_Limits::STOP_MEDIA, $stored_count ), 'photos and videos on one stop' ) as $item ) {
+        foreach ( self::read_list( $value, max( Community_Tour_Tour_Limits::STOP_MEDIA, $stored_count ), __( 'Photos and videos of one stop', 'community-tour' ) ) as $item ) {
             if ( ! is_array( $item ) ) {
                 continue;
             }
@@ -241,14 +249,14 @@ final class Community_Tour_Stop_Payload_Service {
     private static function refuse_media() {
         Community_Tour_Tour_Write_Service::fail(
             'media_not_available',
-            'A photo or video could not be used, because it was deleted or belongs to somebody else, so nothing was saved. Please remove it or upload it again.',
+            __( 'A photo or video could not be used, because it was deleted or belongs to somebody else, so nothing was saved. Please remove it or upload it again.', 'community-tour' ),
             400
         );
     }
 
     public static function documents( $value ) {
         $documents = array();
-        foreach ( self::read_list( $value, Community_Tour_Tour_Limits::DOCUMENTS, 'documents' ) as $document ) {
+        foreach ( self::read_list( $value, Community_Tour_Tour_Limits::DOCUMENTS, __( 'Documents', 'community-tour' ) ) as $document ) {
             if ( is_array( $document ) ) {
                 $documents[] = array(
                     'title'      => sanitize_text_field( $document['title'] ?? '' ),
@@ -263,7 +271,7 @@ final class Community_Tour_Stop_Payload_Service {
 
     public static function content_sections( $value ) {
         $sections = array();
-        foreach ( self::read_list( $value, Community_Tour_Tour_Limits::CONTENT_SECTIONS, 'additional information sections' ) as $section ) {
+        foreach ( self::read_list( $value, Community_Tour_Tour_Limits::CONTENT_SECTIONS, __( 'Additional information', 'community-tour' ) ) as $section ) {
             if ( is_array( $section ) ) {
                 $sections[] = array(
                     'title'   => sanitize_text_field( $section['title'] ?? '' ),
@@ -277,7 +285,7 @@ final class Community_Tour_Stop_Payload_Service {
 
     private static function custom_data( $value ) {
         $data = array();
-        foreach ( self::read_list( $value, Community_Tour_Tour_Limits::CUSTOM_FIELDS, 'additional fields' ) as $key => $field ) {
+        foreach ( self::read_list( $value, Community_Tour_Tour_Limits::CUSTOM_FIELDS, __( 'Additional fields', 'community-tour' ) ) as $key => $field ) {
             if ( is_scalar( $field ) ) {
                 $data[ sanitize_key( $key ) ] = sanitize_textarea_field( (string) $field );
             }
@@ -287,7 +295,7 @@ final class Community_Tour_Stop_Payload_Service {
     }
 
     private static function transport( $value ) {
-        $value = self::read_list( $value, 50, 'transport details' );
+        $value = self::read_list( $value, 50, __( 'Transport details', 'community-tour' ) );
         if ( empty( $value ) ) {
             return array();
         }
@@ -309,7 +317,11 @@ final class Community_Tour_Stop_Payload_Service {
         if ( is_string( $value ) && '' !== trim( $value ) ) {
             $value = json_decode( $value, true );
             if ( ! is_array( $value ) ) {
-                Community_Tour_Tour_Write_Service::fail( 'invalid_data', "The {$label} could not be read, so nothing was saved.", 400 );
+                Community_Tour_Tour_Write_Service::fail( 'invalid_data', sprintf(
+                    /* translators: %s: name of the list */
+                    __( '“%s” could not be read, so nothing was saved.', 'community-tour' ),
+                    $label
+                ), 400 );
             }
         }
         $value = is_array( $value ) ? $value : array();
@@ -318,11 +330,18 @@ final class Community_Tour_Stop_Payload_Service {
         return $value;
     }
 
+    /** @param string $label Translated name of the list. */
     public static function limit( $list, $maximum, $label ) {
         if ( count( $list ) > $maximum ) {
             Community_Tour_Tour_Write_Service::fail(
                 'too_many_items',
-                sprintf( 'There are %1$s %2$s and the limit is %3$s, so nothing was saved. Please remove some and save again.', number_format( count( $list ) ), $label, number_format( $maximum ) ),
+                sprintf(
+                    /* translators: 1: name of the list, 2: how many there are, 3: the largest number allowed */
+                    __( '“%1$s” has %2$s entries and the limit is %3$s, so nothing was saved. Please remove some and save again.', 'community-tour' ),
+                    $label,
+                    number_format_i18n( count( $list ) ),
+                    number_format_i18n( $maximum )
+                ),
                 413
             );
         }

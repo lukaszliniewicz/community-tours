@@ -14,6 +14,7 @@ import {
     getAllSlideshowStopTypes,
     getHighlightSlideshowStopTypes,
 } from '../features/slideshow/slideshowModel';
+import { __, sprintf } from '../i18n';
 
 const headerButton = 'w-11 h-11 rounded-full bg-black/40 hover:bg-black/60 backdrop-blur-md flex items-center justify-center text-white transition-colors shadow-lg z-[1000]';
 // Above this many slides, separate bars become too thin to see.
@@ -22,7 +23,7 @@ const MAX_PROGRESS_SEGMENTS = 30;
 function ProgressBar({ index, total }) {
     const continuous = total > MAX_PROGRESS_SEGMENTS;
     return (
-        <div role="progressbar" aria-label="Slide" aria-valuemin={1} aria-valuemax={total} aria-valuenow={index + 1} className="flex flex-1 items-center gap-1">
+        <div role="progressbar" aria-label={__('Slide')} aria-valuemin={1} aria-valuemax={total} aria-valuenow={index + 1} className="flex flex-1 items-center gap-1">
             {continuous ? (
                 <>
                     <div className="h-1 flex-1 rounded-full bg-white/30 overflow-hidden">
@@ -248,10 +249,10 @@ export default function StorySlideshow({ isViewMode, onCloseViewMode, onEnterPip
         if (!canManage(story)) return null;
         return (
             <div className="flex items-center gap-1">
-                <button type="button" onClick={() => openStoryForEditing(story)} className={`${headerButton} hover:bg-indigo-600/80`} title="Edit story" aria-label="Edit story">
+                <button type="button" onClick={() => openStoryForEditing(story)} className={`${headerButton} hover:bg-indigo-600/80`} title={__('Edit story')} aria-label={__('Edit story')}>
                     <Icon name="pen" />
                 </button>
-                <button type="button" onClick={() => deleteStory(story)} className={`${headerButton} hover:bg-red-600/80`} title="Delete story" aria-label="Delete story">
+                <button type="button" onClick={() => deleteStory(story)} className={`${headerButton} hover:bg-red-600/80`} title={__('Delete story')} aria-label={__('Delete story')}>
                     <Icon name="trash" />
                 </button>
             </div>
@@ -268,7 +269,7 @@ export default function StorySlideshow({ isViewMode, onCloseViewMode, onEnterPip
                 onClick={() => setIsSlideshowPip(false)}
                 role="button"
                 tabIndex={0}
-                aria-label="Resume slideshow"
+                aria-label={__('Resume slideshow')}
                 onKeyDown={(e) => {
                     if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) {
                         e.preventDefault();
@@ -277,7 +278,7 @@ export default function StorySlideshow({ isViewMode, onCloseViewMode, onEnterPip
                 }}
             >
                 {pipImage ? (
-                    <img src={pipImage} className="w-full h-full object-cover opacity-60 group-hover:opacity-40 transition-opacity" alt="PIP Preview" />
+                    <img src={pipImage} className="w-full h-full object-cover opacity-60 group-hover:opacity-40 transition-opacity" alt={__('PIP Preview')} />
                 ) : (
                     <div className="w-full h-full bg-slate-800 flex items-center justify-center">
                         <Icon name={pipStop ? (STOP_ARCHETYPES[pipStop.type]?.icon || 'image') : 'image'} className="text-4xl text-slate-700 opacity-50" />
@@ -287,11 +288,11 @@ export default function StorySlideshow({ isViewMode, onCloseViewMode, onEnterPip
                     <div className="w-10 h-10 bg-indigo-600/90 backdrop-blur-sm rounded-full flex items-center justify-center mb-2 group-hover:scale-110 transition-transform shadow-lg border border-white/20">
                         <Icon name="play" className="text-white ml-1" />
                     </div>
-                    <span className="text-white text-xs font-bold drop-shadow-md">Resume slideshow</span>
+                    <span className="text-white text-xs font-bold drop-shadow-md">{__('Resume slideshow')}</span>
                 </div>
                 {pipStop && (
                     <div className="absolute top-2 left-2 bg-black/60 backdrop-blur-sm text-white text-xs font-bold px-2 py-0.5 rounded shadow-sm truncate max-w-[70%] border border-white/10">
-                        Stop {pipStop.marker_label}
+                        {sprintf(__('Stop %s'), pipStop.marker_label || '')}
                     </div>
                 )}
                 <button 
@@ -301,9 +302,9 @@ export default function StorySlideshow({ isViewMode, onCloseViewMode, onEnterPip
                         setShowStorySlideshow(false);
                         if (isViewMode && onCloseViewMode) onCloseViewMode();
                     }}
-                    aria-label="Close slideshow"
+                    aria-label={__('Close slideshow')}
                     className="absolute top-0 right-0 w-11 h-11 bg-black/60 hover:bg-red-600 backdrop-blur-sm rounded-full flex items-center justify-center text-white transition-colors border border-white/10"
-                    title="Close slideshow"
+                    title={__('Close slideshow')}
                 >
                     <Icon name="xmark" />
                 </button>
@@ -335,7 +336,7 @@ export default function StorySlideshow({ isViewMode, onCloseViewMode, onEnterPip
         setStoryModalItem({
             isCustomLocation: true,
             latlng: { lat, lng },
-            title: currentSlide.stopTitle || 'A place on the map',
+            title: currentSlide.stopTitle || __('A place on the map'),
             openAddStory: true
         });
     };
@@ -345,8 +346,8 @@ export default function StorySlideshow({ isViewMode, onCloseViewMode, onEnterPip
             type="button"
             onClick={openAddStoryForCurrentSlide}
             className={`${headerButton} hover:bg-indigo-600/80 pointer-events-auto`}
-            title="Add story here"
-            aria-label="Add story here"
+            title={__('Add story here')}
+            aria-label={__('Add story here')}
         >
             <Icon name="plus" />
         </button>
@@ -358,8 +359,8 @@ export default function StorySlideshow({ isViewMode, onCloseViewMode, onEnterPip
                 type="button"
                 onClick={(e) => { e.stopPropagation(); setSettingsOpen(prev => !prev); }}
                 className={headerButton}
-                title="Slideshow settings"
-                aria-label="Slideshow settings"
+                title={__('Slideshow settings')}
+                aria-label={__('Slideshow settings')}
                 aria-expanded={settingsOpen}
             >
                 <Icon name="gear" />
@@ -367,19 +368,19 @@ export default function StorySlideshow({ isViewMode, onCloseViewMode, onEnterPip
             {settingsOpen && (
                 <div onClick={(e) => e.stopPropagation()} className="absolute left-0 top-12 z-[1200] w-72 max-h-[70dvh] overflow-y-auto rounded-2xl border border-white/20 bg-white text-slate-800 shadow-2xl">
                     <div className="border-b border-slate-100 px-4 py-3">
-                        <div className="text-base font-bold text-slate-800">What to show</div>
+                        <div className="text-base font-bold text-slate-800">{__('What to show')}</div>
                     </div>
                     <div className="p-3">
                         <div className="mb-3 grid grid-cols-2 gap-2">
-                            <button type="button" onClick={(e) => { e.stopPropagation(); applySlideshowPreset('all'); }} className="min-h-11 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-bold text-slate-700 hover:bg-indigo-50 hover:text-indigo-700">Everything</button>
-                            <button type="button" onClick={(e) => { e.stopPropagation(); applySlideshowPreset('highlights'); }} className="min-h-11 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-bold text-slate-700 hover:bg-indigo-50 hover:text-indigo-700">Highlights</button>
+                            <button type="button" onClick={(e) => { e.stopPropagation(); applySlideshowPreset('all'); }} className="min-h-11 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-bold text-slate-700 hover:bg-indigo-50 hover:text-indigo-700">{__('Everything')}</button>
+                            <button type="button" onClick={(e) => { e.stopPropagation(); applySlideshowPreset('highlights'); }} className="min-h-11 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-bold text-slate-700 hover:bg-indigo-50 hover:text-indigo-700">{__('Highlights')}</button>
                         </div>
                         <div className="space-y-1 border-b border-slate-100 pb-3">
-                            <SettingsToggle checked={includeStories} onChange={updateIncludeStories} label="Stories" />
-                            <SettingsToggle checked={includeTransfers} onChange={updateIncludeTransfers} label="Journeys between stops" />
+                            <SettingsToggle checked={includeStories} onChange={updateIncludeStories} label={__('Stories')} />
+                            <SettingsToggle checked={includeTransfers} onChange={updateIncludeTransfers} label={__('Journeys between stops')} />
                         </div>
                         <div className="pt-3">
-                            <div className="mb-1 px-2 text-sm text-slate-600">Types of stop</div>
+                            <div className="mb-1 px-2 text-sm text-slate-600">{__('Types of stop')}</div>
                             <div className="space-y-1">
                                 {tourStopTypes.map(type => (
                                     <SettingsToggle
@@ -398,24 +399,24 @@ export default function StorySlideshow({ isViewMode, onCloseViewMode, onEnterPip
     );
 
     const closeButton = (
-        <button type="button" onClick={handleClose} className={headerButton} aria-label="Close slideshow">
+        <button type="button" onClick={handleClose} className={headerButton} aria-label={__('Close slideshow')}>
             <Icon name="xmark" className="text-xl" />
         </button>
     );
 
     if (!currentSlide) {
         return (
-            <div ref={dialogRef} role="dialog" aria-modal="true" aria-label="Slideshow" tabIndex={-1} className="ct-story-slideshow fixed inset-0 z-[1000005] flex flex-col items-center justify-center gap-4 bg-black p-6 text-center text-white outline-none">
+            <div ref={dialogRef} role="dialog" aria-modal="true" aria-label={__('Slideshow')} tabIndex={-1} className="ct-story-slideshow fixed inset-0 z-[1000005] flex flex-col items-center justify-center gap-4 bg-black p-6 text-center text-white outline-none">
                 <div className="absolute left-4 top-4 flex w-[calc(100%-2rem)] items-center justify-between">
                     {settingsControl}
                     {closeButton}
                 </div>
                 <p className="max-w-sm text-lg font-bold">
-                    {allStops.length ? 'Nothing matches these slideshow settings.' : 'There is nothing to show yet.'}
+                    {allStops.length ? __('Nothing matches these slideshow settings.') : __('There is nothing to show yet.')}
                 </p>
                 {allStops.length > 0 && (
                     <button type="button" onClick={() => applySlideshowPreset('all')} className="min-h-11 rounded-full bg-indigo-600 px-6 py-2 text-sm font-bold hover:bg-indigo-500">
-                        Show everything
+                        {__('Show everything')}
                     </button>
                 )}
             </div>

@@ -1,3 +1,5 @@
+import { __, sprintf } from '../i18n';
+
 export const HEIC_ACCEPT = '.heic,.heif,image/heic,image/heif,image/heic-sequence,image/heif-sequence';
 export const IMAGE_VIDEO_ACCEPT = `image/*,video/*,${HEIC_ACCEPT}`;
 // What the upload endpoint takes; `image/*` would also offer SVG and others.
@@ -14,8 +16,9 @@ export const isHeicFile = (file) => {
 };
 
 export const getHeicConversionErrorMessage = (file) => {
-    const name = file?.name ? `${file.name} ` : 'This iPhone photo ';
-    return `${name}could not be converted from HEIC. Please export it as JPEG or set iPhone Camera > Formats > Most Compatible.`;
+    if (!file?.name) return __('This iPhone photo could not be converted from HEIC. Please export it as JPEG or set iPhone Camera > Formats > Most Compatible.');
+    /* translators: %s: name of the file */
+    return sprintf(__('%s could not be converted from HEIC. Please export it as JPEG or set iPhone Camera > Formats > Most Compatible.'), file.name);
 };
 
 const getJpegName = (file) => {
@@ -40,7 +43,7 @@ export const convertHeicToJpeg = async (file, quality = 0.86) => {
         const jpegBlob = Array.isArray(converted) ? converted[0] : converted;
 
         if (!jpegBlob) {
-            throw new Error('HEIC conversion returned an empty result.');
+            throw new Error(__('HEIC conversion returned an empty result.'));
         }
 
         return new File([jpegBlob], getJpegName(file), {

@@ -1,3 +1,5 @@
+import { __ } from '../i18n'
+
 const isTourWorker = (registration) => {
   const { scriptURL = '' } = registration.active || registration.waiting || registration.installing || {};
   try {
@@ -42,7 +44,7 @@ export const whenWorkerIsReady = (registration) => new Promise((resolve, reject)
   const worker = registration.installing || registration.waiting;
   worker?.addEventListener('statechange', () => {
     if (worker.state === 'activated') resolve(registration);
-    if (worker.state === 'redundant') reject(new Error('The app could not be stored on this device. Please try again.'));
+    if (worker.state === 'redundant') reject(new Error(__('The app could not be stored on this device. Please try again.')));
   });
 });
 

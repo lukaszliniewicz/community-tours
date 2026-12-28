@@ -4,6 +4,7 @@ import { createPortal } from 'react-dom';
 import { hasValidCoordinates } from '../../components/map/mapModel';
 import { idsMatch } from '../../utils/idUtils';
 import StopMapCard from './StopMapCard';
+import { __ } from '../../i18n';
 
 /**
  * The selected stop's card. Each map engine shows `content` in its own popup.
@@ -45,6 +46,6 @@ export function useStopPopup({ activeStep, hasCloseButton = false, mapOnly, popu
     lat: visible ? Number(item.coords[0]) : null,
     lng: visible ? Number(item.coords[1]) : null,
     open,
-    title: item?.title || 'Tour stop',
+    title: item?.title || __('Tour stop'),
   };
 }

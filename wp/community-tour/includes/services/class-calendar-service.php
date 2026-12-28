@@ -68,13 +68,13 @@ class Community_Tour_Calendar_Service {
         wp_set_current_user( 0 );
         $limited = community_tour_rate_limit_identity( 'calendar_read_site', 'site:' . home_url( '/' ), 1200, MINUTE_IN_SECONDS );
         if ( is_wp_error( $limited ) ) {
-            return array( 429, 'Too many requests. Please try again in a minute.', '' );
+            return array( 429, __( 'Too many requests. Please try again in a minute.', 'community-tour' ), '' );
         }
 
         $service = new Community_Tour_Tour_Service();
         $tour = preg_match( '/^(\d{1,9})(?:-([A-Za-z0-9]{1,64}))?\.ics$/', $name, $match ) ? $service->get_tour_without_route( (int) $match[1] ) : null;
         if ( ! $tour || ! self::can_read( $tour, $match[2] ?? '' ) ) {
-            return array( 404, 'There is no calendar at this address. It may have been switched off.', '' );
+            return array( 404, __( 'There is no calendar at this address. It may have been switched off.', 'community-tour' ), '' );
         }
         if ( isset( $match[2] ) && $match[2] === $tour['share_token'] ) {
             // Whoever came with a share link needs it for the links in the calendar as well.
@@ -134,7 +134,8 @@ class Community_Tour_Calendar_Service {
             if ( ! $date ) {
                 continue;
             }
-            $number = 'Day ' . ( $day['day_number'] ?: $index + 1 );
+            /* translators: %s: number of the day */
+            $number = sprintf( __( 'Day %s', 'community-tour' ), $day['day_number'] ?: $index + 1 );
             $title = $day['title'] && $day['title'] !== $number ? "{$number}: {$day['title']}" : $number;
             $overview = array_map(
                 static function( $stop ) {
@@ -147,7 +148,8 @@ class Community_Tour_Calendar_Service {
                 'DTSTART;VALUE=DATE:' . $date->format( 'Ymd' ),
                 'DTEND;VALUE=DATE:' . $date->modify( '+1 day' )->format( 'Ymd' ),
                 'SUMMARY:' . self::escape( "{$tour['name']}, {$title}" ),
-                'DESCRIPTION:' . self::describe( array( implode( "\n", $overview ), "In the tour: {$tour['url']}" ) ),
+                /* translators: %s: web address of the tour */
+                'DESCRIPTION:' . self::describe( array( implode( "\n", $overview ), sprintf( __( 'In the tour: %s', 'community-tour' ), $tour['url'] ) ) ),
                 "URL:{$tour['url']}",
                 // It must not mark the whole day as busy.
                 'TRANSP:TRANSPARENT',
@@ -167,7 +169,13 @@ class Community_Tour_Calendar_Service {
                     null === $end || $end === $start ? '' : 'DTEND:' . self::to_moment( $date, $end < $start ? $end + DAY_IN_SECONDS / MINUTE_IN_SECONDS : $end ),
                     'SUMMARY:' . self::escape( $stop['title'] ),
                     $place ? 'LOCATION:' . self::escape( $place ) : '',
-                    'DESCRIPTION:' . self::describe( array( 'Local time: ' . Community_Tour_Tour_Document_Export_Service::format_time( $stop ), self::shorten( $stop['desc'] ), "In the tour: {$link}" ) ),
+                    'DESCRIPTION:' . self::describe( array(
+                        /* translators: %s: time, or start and end time */
+                        sprintf( __( 'Local time: %s', 'community-tour' ), Community_Tour_Tour_Document_Export_Service::format_time( $stop ) ),
+                        self::shorten( $stop['desc'] ),
+                        /* translators: %s: web address of the stop */
+                        sprintf( __( 'In the tour: %s', 'community-tour' ), $link ),
+                    ) ),
                     "URL:{$link}",
                 ) );
             }

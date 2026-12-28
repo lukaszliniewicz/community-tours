@@ -2,6 +2,7 @@ import React, { useId } from 'react';
 import Icon from '../../Icon';
 import ResponsiveSelect from '../../ResponsiveSelect';
 import RichTextEditor from '../../RichTextEditor';
+import { __, sprintf } from '../../../i18n';
 
 // 16 px on a phone, because iOS zooms into any smaller field.
 export const inputClass = 'min-h-11 w-full min-w-0 rounded-lg border border-slate-300 bg-white px-3 py-2 text-base text-slate-900 outline-none transition-colors focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 disabled:bg-slate-100 disabled:text-slate-600 md:text-sm';
@@ -110,25 +111,25 @@ export function RichTextField({ className = '', hint, label, ...props }) {
 export function SectionsField({ hint, name, onAdd, onChange, onRemove, sections, tourId }) {
     return (
         <fieldset>
-            <legend className={labelClass}>Extra sections</legend>
+            <legend className={labelClass}>{__('Extra sections')}</legend>
             <Hint>{hint}</Hint>
             {sections.map((section, index) => (
                 <div key={index} className="mt-3 space-y-3 border-l-4 border-slate-200 pl-3">
                     <div className="flex items-end gap-1">
                         <TextField
                             className="min-w-0 flex-1"
-                            label={`Title of section ${index + 1}`}
-                            placeholder="For example, History"
+                            label={sprintf(__('Title of section %s'), index + 1)}
+                            placeholder={__('For example, History')}
                             value={section.title}
                             onChange={title => onChange(index, 'title', title)}
                         />
-                        <button type="button" onClick={() => onRemove(index)} className={iconButton} aria-label={`Remove section ${index + 1}`} title="Remove this section">
+                        <button type="button" onClick={() => onRemove(index)} className={iconButton} aria-label={sprintf(__('Remove section %s'), index + 1)} title={__('Remove this section')}>
                             <Icon name="trash" />
                         </button>
                     </div>
                     <RichTextEditor
                         key={`${name}-${index}-${sections.length}`}
-                        label={`Text of section ${index + 1}`}
+                        label={sprintf(__('Text of section %s'), index + 1)}
                         value={section.content || ''}
                         onChange={content => onChange(index, 'content', content)}
                         minHeight="100px"
@@ -137,7 +138,7 @@ export function SectionsField({ hint, name, onAdd, onChange, onRemove, sections,
                 </div>
             ))}
             <button type="button" onClick={onAdd} className={`${secondaryButton} mt-3`}>
-                <Icon name="plus" /> Add a section
+                <Icon name="plus" /> {__('Add a section')}
             </button>
         </fieldset>
     );
@@ -148,7 +149,7 @@ export function EditorHeader({ children, onBack }) {
     return (
         <div className="sticky -top-4 z-10 -mx-4 -mt-4 mb-4 flex items-center gap-1 border-b border-slate-200 bg-white py-1.5 pl-1 pr-4 md:-top-5 md:-mx-5 md:-mt-5">
             <button type="button" onClick={onBack} className="flex min-h-11 shrink-0 items-center rounded-lg px-3 text-sm font-bold text-slate-700 transition-colors hover:bg-slate-100">
-                <Icon name="arrow-left" className="mr-2" /> Back
+                <Icon name="arrow-left" className="mr-2" /> {__('Back')}
             </button>
             <h2 data-view-heading tabIndex={-1} className="min-w-0 text-base font-bold leading-snug text-slate-900 outline-none">{children}</h2>
         </div>

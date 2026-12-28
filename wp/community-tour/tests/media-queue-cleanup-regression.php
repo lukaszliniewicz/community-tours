@@ -2,6 +2,8 @@
 
 declare( strict_types=1 );
 
+require __DIR__ . '/support/translation-stubs.php';
+
 define( 'ABSPATH', sys_get_temp_dir() . '/community-tour-queue-public/' );
 define( 'COMMUNITY_TOUR_PRIVATE_MEDIA_DIR', sys_get_temp_dir() . '/community-tour-queue-private' );
 define( 'HOUR_IN_SECONDS', 3600 );

@@ -188,10 +188,10 @@ class Community_Tour_Media_Lookup_Service {
     public function resolve_media_path_for_request( $file_url, $tour_id, $request = null ) {
         $row = $this->find_media_row_for_url( $file_url );
         if ( ! is_array( $row ) || (int) ( $row['tour_id'] ?? 0 ) !== (int) $tour_id ) {
-            return new WP_Error( 'media_not_registered', 'The media URL is not registered to this tour.', array( 'status' => 404 ) );
+            return new WP_Error( 'media_not_registered', __( 'The media URL is not registered to this tour.', 'community-tour' ), array( 'status' => 404 ) );
         }
         if ( ! Community_Tour_Media_Reference_Service::can_request_access_media( $row, $request ) ) {
-            return new WP_Error( 'forbidden', 'Not authorized to access this media item.', array( 'status' => 403 ) );
+            return new WP_Error( 'forbidden', __( 'Not authorized to access this media item.', 'community-tour' ), array( 'status' => 403 ) );
         }
 
         return Community_Tour_Media_Derivative_Service::current_derivative_path( $row, 'large' );

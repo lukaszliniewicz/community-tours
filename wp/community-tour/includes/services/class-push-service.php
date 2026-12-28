@@ -28,7 +28,7 @@ class Community_Tour_Push_Service {
     public static function validate_endpoint( $endpoint ) {
         $endpoint = trim( (string) $endpoint );
         if ( '' === $endpoint || strlen( $endpoint ) > 2048 || preg_match( '/[\x00-\x20\x7f\\\\]/', $endpoint ) ) {
-            return new WP_Error( 'invalid_push_endpoint', 'The push endpoint is invalid.', array( 'status' => 400 ) );
+            return new WP_Error( 'invalid_push_endpoint', __( 'The push endpoint is invalid.', 'community-tour' ), array( 'status' => 400 ) );
         }
 
         $parts = wp_parse_url( $endpoint );
@@ -41,7 +41,7 @@ class Community_Tour_Push_Service {
             || isset( $parts['fragment'] )
             || ( isset( $parts['port'] ) && 443 !== (int) $parts['port'] )
         ) {
-            return new WP_Error( 'invalid_push_endpoint', 'The push endpoint must use an approved HTTPS push service.', array( 'status' => 400 ) );
+            return new WP_Error( 'invalid_push_endpoint', __( 'The push endpoint must use an approved HTTPS push service.', 'community-tour' ), array( 'status' => 400 ) );
         }
 
         $host = strtolower( rtrim( (string) $parts['host'], '.' ) );
@@ -70,13 +70,13 @@ class Community_Tour_Push_Service {
             }
         }
         if ( ! $approved ) {
-            return new WP_Error( 'invalid_push_endpoint', 'The push endpoint provider is not approved for this site.', array( 'status' => 400 ) );
+            return new WP_Error( 'invalid_push_endpoint', __( 'The push endpoint provider is not approved for this site.', 'community-tour' ), array( 'status' => 400 ) );
         }
 
         $canonical = esc_url_raw( $endpoint, array( 'https' ) );
         return '' !== $canonical
             ? $canonical
-            : new WP_Error( 'invalid_push_endpoint', 'The push endpoint is invalid.', array( 'status' => 400 ) );
+            : new WP_Error( 'invalid_push_endpoint', __( 'The push endpoint is invalid.', 'community-tour' ), array( 'status' => 400 ) );
     }
 
     /**
@@ -120,7 +120,7 @@ class Community_Tour_Push_Service {
         } catch ( Throwable $error ) {
             return new WP_Error(
                 'invalid_vapid_keys',
-                'The push keys are not a valid VAPID pair. Copy both again in full.',
+                __( 'The push keys are not a valid VAPID pair. Copy both again in full.', 'community-tour' ),
                 array( 'status' => 400 )
             );
         }

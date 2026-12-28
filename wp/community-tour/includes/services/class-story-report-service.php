@@ -28,7 +28,7 @@ class Community_Tour_Story_Report_Service {
         $table = $wpdb->prefix . 'ct_story_reports';
         $reason = is_string( $reason ) ? mb_substr( trim( sanitize_textarea_field( $reason ) ), 0, self::MAX_REASON_LENGTH ) : '';
         if ( '' === $reason ) {
-            return new WP_Error( 'missing_reason', 'Please say what is wrong, so that the organisers know what to look for.', array( 'status' => 400 ) );
+            return new WP_Error( 'missing_reason', __( 'Please say what is wrong, so that the organisers know what to look for.', 'community-tour' ), array( 'status' => 400 ) );
         }
 
         // Holding the story keeps two reports sent at the same moment apart.
@@ -61,7 +61,7 @@ class Community_Tour_Story_Report_Service {
         // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- one of two fixed statements
         $wpdb->query( false === $saved ? 'ROLLBACK' : 'COMMIT' );
         if ( false === $saved ) {
-            return new WP_Error( 'report_not_saved', 'Your report could not be saved. Please try again.', array( 'status' => 500 ) );
+            return new WP_Error( 'report_not_saved', __( 'Your report could not be saved. Please try again.', 'community-tour' ), array( 'status' => 500 ) );
         }
 
         if ( $announce ) {

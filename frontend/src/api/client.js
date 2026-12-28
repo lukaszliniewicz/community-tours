@@ -1,3 +1,5 @@
+import { __, sprintf } from '../i18n'
+
 // @ts-check
 
 /**
@@ -40,7 +42,7 @@ export const getApiConfig = () => {
     };
 };
 
-export const SIGNED_OUT_MESSAGE = 'You have been signed out. Sign in again in another tab, then come back here and try once more. What you wrote is still here.';
+export const SIGNED_OUT_MESSAGE = __('You have been signed out. Sign in again in another tab, then come back here and try once more. What you wrote is still here.');
 
 export class ApiError extends Error {
     /**
@@ -134,7 +136,7 @@ const readError = async (response) => {
     return new ApiError(
         typeof body.message === 'string' && body.message
             ? body.message
-            : `The server reported an error (${response.status}). Please try again.`,
+            : sprintf(__('The server reported an error (%s). Please try again.'), response.status),
         {
             status: response.status,
             code: typeof body.code === 'string' ? body.code : '',
@@ -155,12 +157,12 @@ const readError = async (response) => {
  */
 export const apiClient = async (endpoint, options = {}) => {
     const { apiUrl, shareToken } = getApiConfig();
-    if (!apiUrl) throw new ApiError('API URL not configured');
+    if (!apiUrl) throw new ApiError(__('API URL not configured'));
 
     const method = (options.method || 'GET').toUpperCase();
     const isRead = method === 'GET' || method === 'HEAD';
     if (!isRead && getPageData().isSavedCopy) {
-        throw new ApiError('This is a saved copy of the tour, so nothing can be changed here. Open the tour again when you have a connection.', { code: 'saved_copy' });
+        throw new ApiError(__('This is a saved copy of the tour, so nothing can be changed here. Open the tour again when you have a connection.'), { code: 'saved_copy' });
     }
     const headers = new Headers(options.headers);
     if (shareToken) headers.set('X-Community-Tour-Token', shareToken);
@@ -179,7 +181,7 @@ export const apiClient = async (endpoint, options = {}) => {
             return await fetch(buildRequestUrl(apiUrl, endpoint), { ...options, headers, body });
         } catch (error) {
             if (error instanceof Error && error.name === 'AbortError') throw error;
-            throw new ApiError('The server could not be reached. Check your connection and try again.', {
+            throw new ApiError(__('The server could not be reached. Check your connection and try again.'), {
                 code: 'network_error',
             });
         }

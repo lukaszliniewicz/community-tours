@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { apiClient } from '../../../api/client';
 import { createCreatorDraft } from './tourCreatorModel';
+import { __ } from '../../../i18n';
 
 /**
  * Loads a tour for editing. The page may have been open for hours, so nothing already in it is used.
@@ -11,7 +12,7 @@ async function loadDraft(tourId) {
         apiClient(`tours/${tourId}/itinerary`)
     ]);
     const [tour, days] = await Promise.all([tourResponse.json(), itineraryResponse.json()]);
-    if (!tour?.id || !Array.isArray(days)) throw new Error('The answer of the server could not be read.');
+    if (!tour?.id || !Array.isArray(days)) throw new Error(__('The answer of the server could not be read.'));
     // If somebody saved between the two answers, the lower revision makes publishing notice it.
     const revisions = [tour.revision, itineraryResponse.headers.get('X-Community-Tour-Revision')];
     const revision = Math.min(...revisions.map(Number).filter(Boolean));
@@ -43,7 +44,7 @@ export default function useCreatorDraft(tourId) {
             updateDraft(() => loaded.draft);
         }).catch((error) => {
             console.error(error);
-            if (isCurrent) setLoadError(error?.message || 'The server could not be reached.');
+            if (isCurrent) setLoadError(error?.message || __('The server could not be reached.'));
         });
         return () => { isCurrent = false; };
     }, [attempt, tourId, updateDraft]);

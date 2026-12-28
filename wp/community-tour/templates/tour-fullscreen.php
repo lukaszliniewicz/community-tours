@@ -13,7 +13,7 @@ $tour = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM $tour_table WHERE slug = 
 $tour_id = $tour ? intval( $tour->id ) : 0;
 
 if ( ! $tour ) {
-    wp_die( 'Tour not found.', '404 Not Found', array( 'response' => 404 ) );
+    wp_die( esc_html__( 'Tour not found.', 'community-tour' ), esc_html__( '404 Not Found', 'community-tour' ), array( 'response' => 404 ) );
 }
 
 require_once plugin_dir_path( __DIR__ ) . 'includes/services/class-access-policy-service.php';

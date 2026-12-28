@@ -3,6 +3,7 @@ import { useTimelineHeight } from '../features/map/useTimelineHeight';
 import { useTourStore } from '../store/tourStore';
 import Icon from './Icon';
 import { hasValidCoordinates } from './map/mapModel';
+import { __ } from '../i18n';
 
 export default function MapLegend(props) {
     const hasRoute = useTourStore(state => (
@@ -33,26 +34,26 @@ function Legend({ layout, showLoading }) {
                                 <>
                                     <div className="flex items-center gap-3">
                                         <div className="w-6 h-1 bg-amber-500 rounded-full"></div>
-                                        <span className="text-sm text-slate-800 leading-tight">From this stop</span>
+                                        <span className="text-sm text-slate-800 leading-tight">{__('From this stop')}</span>
                                     </div>
                                     <div className="flex items-center gap-3">
                                         <div className="w-6 h-1 bg-indigo-600 rounded-full"></div>
-                                        <span className="text-sm text-slate-800 leading-tight">To this stop</span>
+                                        <span className="text-sm text-slate-800 leading-tight">{__('To this stop')}</span>
                                     </div>
                                     <div className="flex items-center gap-3">
                                         <div className="w-6 h-1 bg-slate-300 rounded-full"></div>
-                                        <span className="text-sm text-slate-800 leading-tight">Rest of the route</span>
+                                        <span className="text-sm text-slate-800 leading-tight">{__('Rest of the route')}</span>
                                     </div>
                                 </>
                             ) : (
                                 <div className="flex items-center gap-3">
                                     <div className="w-6 h-1 bg-indigo-600 rounded-full"></div>
-                                    <span className="text-sm text-slate-800 leading-tight">Route</span>
+                                    <span className="text-sm text-slate-800 leading-tight">{__('Route')}</span>
                                 </div>
                             )}
                             <div className="flex items-center gap-3">
                                 <div className="w-6 border-b-2 border-dashed border-indigo-500"></div>
-                                <span className="text-sm text-slate-800 leading-tight">Walk or public transport</span>
+                                <span className="text-sm text-slate-800 leading-tight">{__('Walk or public transport')}</span>
                             </div>
                         </div>
                     </div>
@@ -65,7 +66,7 @@ function Legend({ layout, showLoading }) {
                     className="flex min-h-11 items-center rounded-full border border-slate-200 bg-white px-4 text-sm font-bold text-slate-800 shadow-md transition-colors hover:bg-slate-100"
                 >
                     <Icon name="route" className="mr-2" />
-                    Map key
+                    {__('Map key')}
                 </button>
             </div>
         </div>

@@ -354,7 +354,7 @@ class Community_Tour_Story_Controller {
 
         $access = $this->get_access_matrix( $tour_id, $request );
         if ( empty( $access['can_view'] ) ) {
-            $err_msg = is_user_logged_in() ? 'This tour is private and you do not have the required permissions to view its stories.' : 'This tour is private. Please log in to view stories.';
+            $err_msg = is_user_logged_in() ? __( 'This tour is private and you do not have the required permissions to view its stories.', 'community-tour' ) : __( 'This tour is private. Please log in to view stories.', 'community-tour' );
             return new WP_Error( 'forbidden', $err_msg, array( 'status' => 403 ) );
         }
 
@@ -366,7 +366,7 @@ class Community_Tour_Story_Controller {
                 || (int) $story['tour_id'] !== $tour_id
                 || ! Community_Tour_Story_Access_Service::can_view_story( $story, $access )
             ) {
-                return new WP_Error( 'not_found', 'This story is no longer available, or you do not have access to it.', array( 'status' => 404 ) );
+                return new WP_Error( 'not_found', __( 'This story is no longer available, or you do not have access to it.', 'community-tour' ), array( 'status' => 404 ) );
             }
             $result = $this->service->get_story_thread( $story, $request, $access );
         } else {
@@ -387,7 +387,7 @@ class Community_Tour_Story_Controller {
         $content_length = isset( $_SERVER['CONTENT_LENGTH'] ) ? (int) $_SERVER['CONTENT_LENGTH'] : 0;
         $body = method_exists( $request, 'get_body' ) ? $request->get_body() : '';
         if ( $content_length > $max_bytes || ( is_string( $body ) && strlen( $body ) > $max_bytes ) ) {
-            return new WP_Error( 'story_request_too_large', 'The story request body is too large.', array( 'status' => 413 ) );
+            return new WP_Error( 'story_request_too_large', __( 'The story request body is too large.', 'community-tour' ), array( 'status' => 413 ) );
         }
         return true;
     }
@@ -422,14 +422,14 @@ class Community_Tour_Story_Controller {
         }
         $media_raw = $request->get_param( 'media' );
         if ( is_array( $media_raw ) && count( $media_raw ) > self::MAX_STORY_MEDIA_ITEMS ) {
-            return new WP_Error( 'too_many_story_media_items', 'A story may contain at most 20 media items.', array( 'status' => 413 ) );
+            return new WP_Error( 'too_many_story_media_items', __( 'A story may contain at most 20 media items.', 'community-tour' ), array( 'status' => 413 ) );
         }
         $photo_url = esc_url_raw( $request->get_param( 'photo_url' ) );
         if ( $this->upload_service ) {
             $sent_photo_url = $photo_url;
             $photo_url = $this->upload_service->canonicalize_image_url_list( $photo_url, $tour_id );
             if ( '' === $photo_url && '' !== $sent_photo_url ) {
-                return new WP_Error( 'media_not_available', 'This photo cannot be used, because it was deleted or belongs to somebody else. Please upload it again.', array( 'status' => 400 ) );
+                return new WP_Error( 'media_not_available', __( 'This photo cannot be used, because it was deleted or belongs to somebody else. Please upload it again.', 'community-tour' ), array( 'status' => 400 ) );
             }
         }
         $sanitized_media = $this->sanitize_media( $media_raw, $tour_id );
@@ -440,7 +440,7 @@ class Community_Tour_Story_Controller {
         $has_media = ! empty( $photo_url ) || ( is_array( $sanitized_media_array ) && ! empty( $sanitized_media_array ) );
         
         if ( ! $has_media && ! $this->write_policy->has_visible_content( $content ) ) {
-            return new WP_Error( 'missing_content', 'Write something or add a photo first.', array( 'status' => 400 ) );
+            return new WP_Error( 'missing_content', __( 'Write something or add a photo first.', 'community-tour' ), array( 'status' => 400 ) );
         }
 
         $data = array(
@@ -465,9 +465,9 @@ class Community_Tour_Story_Controller {
         }
 
         if ( $parent_id > 0 && empty( $access['can_comment'] ) ) {
-            return new WP_Error( 'forbidden', 'You do not have permission to comment.', array( 'status' => 403 ) );
+            return new WP_Error( 'forbidden', __( 'You do not have permission to comment.', 'community-tour' ), array( 'status' => 403 ) );
         } elseif ( 0 === $parent_id && empty( $access['can_post_story'] ) ) {
-            return new WP_Error( 'forbidden', 'You are not authorized to post stories to this tour.', array( 'status' => 403 ) );
+            return new WP_Error( 'forbidden', __( 'You are not authorized to post stories to this tour.', 'community-tour' ), array( 'status' => 403 ) );
         }
 
         $data['visibility'] = $visibility;
@@ -493,7 +493,7 @@ class Community_Tour_Story_Controller {
 
         $access = $this->get_access_matrix( $tour_id, $request );
         if ( ! $tour_id || empty( $access['can_view'] ) ) {
-            $err_msg = is_user_logged_in() ? 'This tour is private and you do not have the required permissions to view its stories.' : 'This tour is private. Please log in to view stories.';
+            $err_msg = is_user_logged_in() ? __( 'This tour is private and you do not have the required permissions to view its stories.', 'community-tour' ) : __( 'This tour is private. Please log in to view stories.', 'community-tour' );
             return new WP_Error( 'forbidden', $err_msg, array( 'status' => 403 ) );
         }
 
@@ -518,10 +518,10 @@ class Community_Tour_Story_Controller {
         $batches = $request->get_param( 'batches' );
         
         if ( ! is_array( $batches ) || empty( $batches ) ) {
-            return new WP_Error( 'invalid_data', 'No valid story batches provided.', array( 'status' => 400 ) );
+            return new WP_Error( 'invalid_data', __( 'No valid story batches provided.', 'community-tour' ), array( 'status' => 400 ) );
         }
         if ( count( $batches ) > self::MAX_BATCH_STORIES ) {
-            return new WP_Error( 'batch_story_limit', 'A batch may contain at most 50 stories.', array( 'status' => 413 ) );
+            return new WP_Error( 'batch_story_limit', __( 'A batch may contain at most 50 stories.', 'community-tour' ), array( 'status' => 413 ) );
         }
 
         $access = $this->get_access_matrix( $tour_id, $request );
@@ -530,14 +530,14 @@ class Community_Tour_Story_Controller {
             return $author_user_id;
         }
         if ( empty( $access['can_post_story'] ) ) {
-            return new WP_Error( 'forbidden', 'You are not authorized to post stories to this tour.', array( 'status' => 403 ) );
+            return new WP_Error( 'forbidden', __( 'You are not authorized to post stories to this tour.', 'community-tour' ), array( 'status' => 403 ) );
         }
 
         $total_media_items = 0;
         $sanitized_batch_media = array();
         foreach ( $batches as $batch_index => $batch ) {
             if ( ! is_array( $batch ) ) {
-                return new WP_Error( 'invalid_batch_item', 'Each story batch item must be an object.', array( 'status' => 400 ) );
+                return new WP_Error( 'invalid_batch_item', __( 'Each story batch item must be an object.', 'community-tour' ), array( 'status' => 400 ) );
             }
             $batch_content = wp_kses_post( $batch['content'] ?? '' );
             $content_validation = $this->validate_story_content( $batch_content );
@@ -546,11 +546,11 @@ class Community_Tour_Story_Controller {
             }
             $batch_media = $batch['media'] ?? array();
             if ( ! is_array( $batch_media ) || count( $batch_media ) > self::MAX_STORY_MEDIA_ITEMS ) {
-                return new WP_Error( 'too_many_story_media_items', 'Each story may contain at most 20 media items.', array( 'status' => 413 ) );
+                return new WP_Error( 'too_many_story_media_items', __( 'Each story may contain at most 20 media items.', 'community-tour' ), array( 'status' => 413 ) );
             }
             $total_media_items += count( $batch_media );
             if ( $total_media_items > self::MAX_BATCH_MEDIA_ITEMS ) {
-                return new WP_Error( 'batch_media_limit', 'A batch may reference at most 200 media items.', array( 'status' => 413 ) );
+                return new WP_Error( 'batch_media_limit', __( 'A batch may reference at most 200 media items.', 'community-tour' ), array( 'status' => 413 ) );
             }
             $sanitized_batch_media[ $batch_index ] = $this->sanitize_media( $batch_media, $tour_id );
             if ( is_wp_error( $sanitized_batch_media[ $batch_index ] ) ) {
@@ -558,7 +558,7 @@ class Community_Tour_Story_Controller {
             }
             $requested_visibility = Community_Tour_Story_Access_Service::normalize_story_visibility( $batch['visibility'] ?? 'tour' );
             if ( 'participants_only' === $requested_visibility && ! Community_Tour_Story_Access_Service::can_mark_participants_only( $access ) ) {
-                return new WP_Error( 'forbidden', 'Only tour participants can mark stories as participants only.', array( 'status' => 403 ) );
+                return new WP_Error( 'forbidden', __( 'Only tour participants can mark stories as participants only.', 'community-tour' ), array( 'status' => 403 ) );
             }
             $stop_id = isset( $batch['stop_id'] ) ? (int) $batch['stop_id'] : 0;
             $stop_validation = $this->validate_stop_for_tour( $stop_id, $tour_id, true );
@@ -567,7 +567,7 @@ class Community_Tour_Story_Controller {
             }
         }
 
-        $not_saved = new WP_Error( 'batch_not_saved', 'The stories could not be saved. Nothing was posted, so you can safely try again.', array( 'status' => 500 ) );
+        $not_saved = new WP_Error( 'batch_not_saved', __( 'The stories could not be saved. Nothing was posted, so you can safely try again.', 'community-tour' ), array( 'status' => 500 ) );
         $processed_ids = array();
         $first_public_id = 0;
         $has_participants_only_story = false;
@@ -613,7 +613,7 @@ class Community_Tour_Story_Controller {
         }
 
         if ( empty( $processed_ids ) ) {
-            return new WP_Error( 'missing_content', 'Write something or add a photo first.', array( 'status' => 400 ) );
+            return new WP_Error( 'missing_content', __( 'Write something or add a photo first.', 'community-tour' ), array( 'status' => 400 ) );
         }
 
         if ( ! $has_participants_only_story && class_exists( 'Community_Tour_BuddyPress' ) ) {
@@ -674,9 +674,9 @@ class Community_Tour_Story_Controller {
         
         global $wpdb;
         $story = $wpdb->get_row( $wpdb->prepare("SELECT * FROM {$wpdb->prefix}ct_stories WHERE id = %d", $story_id), ARRAY_A );
-        if ( !$story ) return new WP_Error( 'not_found', 'Story not found.', array( 'status' => 404 ) );
-        if ( ! $this->can_current_user_view_story( $story, $request ) ) return new WP_Error( 'forbidden', 'Not authorized.', array( 'status' => 403 ) );
-        if ( $story['user_id'] != $user_id && !$this->is_tour_editor($story['tour_id'], $user_id) ) return new WP_Error( 'forbidden', 'Not authorized.', array( 'status' => 403 ) );
+        if ( !$story ) return new WP_Error( 'not_found', __( 'Story not found.', 'community-tour' ), array( 'status' => 404 ) );
+        if ( ! $this->can_current_user_view_story( $story, $request ) ) return new WP_Error( 'forbidden', __( 'Not authorized.', 'community-tour' ), array( 'status' => 403 ) );
+        if ( $story['user_id'] != $user_id && !$this->is_tour_editor($story['tour_id'], $user_id) ) return new WP_Error( 'forbidden', __( 'Not authorized.', 'community-tour' ), array( 'status' => 403 ) );
 
         $data = array();
 
@@ -706,7 +706,7 @@ class Community_Tour_Story_Controller {
         if ( $request->has_param( 'media' ) ) {
             $media_raw = $request->get_param( 'media' );
             if ( is_array( $media_raw ) && count( $media_raw ) > self::MAX_STORY_MEDIA_ITEMS ) {
-                return new WP_Error( 'too_many_story_media_items', 'A story may contain at most 20 media items.', array( 'status' => 413 ) );
+                return new WP_Error( 'too_many_story_media_items', __( 'A story may contain at most 20 media items.', 'community-tour' ), array( 'status' => 413 ) );
             }
             $data['media'] = $this->media_service->sanitize_media( $media_raw, (int) $story['tour_id'], $story['media'] );
             if ( is_wp_error( $data['media'] ) ) {
@@ -718,13 +718,13 @@ class Community_Tour_Story_Controller {
             $access = $this->get_access_matrix( (int) $story['tour_id'], $request );
             $visibility = Community_Tour_Story_Access_Service::normalize_story_visibility( $request->get_param( 'visibility' ) );
             if ( 'participants_only' === $visibility && ! Community_Tour_Story_Access_Service::can_mark_participants_only( $access ) ) {
-                return new WP_Error( 'forbidden', 'Only tour participants can mark stories as participants only.', array( 'status' => 403 ) );
+                return new WP_Error( 'forbidden', __( 'Only tour participants can mark stories as participants only.', 'community-tour' ), array( 'status' => 403 ) );
             }
             $data['visibility'] = $visibility;
         }
 
         if ( empty( $data ) ) {
-            return rest_ensure_response( array( 'success' => true, 'message' => 'No fields to update' ) );
+            return rest_ensure_response( array( 'success' => true, 'message' => __( 'No fields to update', 'community-tour' ) ) );
         }
 
         $media_after = json_decode( (string) ( $data['media'] ?? $story['media'] ), true );
@@ -734,7 +734,7 @@ class Community_Tour_Story_Controller {
             && empty( $story['photo_url'] )
             && ! $this->write_policy->has_visible_content( $data['content'] ?? $story['content'] )
         ) {
-            return new WP_Error( 'missing_content', 'A story needs some text or a photo. To remove it altogether, delete the story.', array( 'status' => 400 ) );
+            return new WP_Error( 'missing_content', __( 'A story needs some text or a photo. To remove it altogether, delete the story.', 'community-tour' ), array( 'status' => 400 ) );
         }
 
         $photos_kept = $this->service->update_story( $story_id, $data, $story['media'], wp_parse_id_list( $request->get_param( 'removed_media_ids' ) ?: array() ) );
@@ -750,14 +750,14 @@ class Community_Tour_Story_Controller {
         
         global $wpdb;
         $story = $wpdb->get_row( $wpdb->prepare("SELECT * FROM {$wpdb->prefix}ct_stories WHERE id = %d", $story_id), ARRAY_A );
-        if ( !$story ) return new WP_Error( 'not_found', 'Story not found.', array( 'status' => 404 ) );
-        if ( ! $this->can_current_user_view_story( $story, $request ) ) return new WP_Error( 'forbidden', 'Not authorized.', array( 'status' => 403 ) );
-        if ( $story['user_id'] != $user_id && !$this->is_tour_editor($story['tour_id'], $user_id) ) return new WP_Error( 'forbidden', 'Not authorized.', array( 'status' => 403 ) );
+        if ( !$story ) return new WP_Error( 'not_found', __( 'Story not found.', 'community-tour' ), array( 'status' => 404 ) );
+        if ( ! $this->can_current_user_view_story( $story, $request ) ) return new WP_Error( 'forbidden', __( 'Not authorized.', 'community-tour' ), array( 'status' => 403 ) );
+        if ( $story['user_id'] != $user_id && !$this->is_tour_editor($story['tour_id'], $user_id) ) return new WP_Error( 'forbidden', __( 'Not authorized.', 'community-tour' ), array( 'status' => 403 ) );
 
         $replies = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$wpdb->prefix}ct_stories WHERE parent_id = %d", $story_id ), ARRAY_A );
         $reply_ids = array_column( $replies, 'id' );
         if ( ! $wpdb->delete( $wpdb->prefix . 'ct_stories', array( 'id' => $story_id ), array( '%d' ) ) ) {
-            return new WP_Error( 'story_not_deleted', 'The story could not be deleted. Please try again.', array( 'status' => 500 ) );
+            return new WP_Error( 'story_not_deleted', __( 'The story could not be deleted. Please try again.', 'community-tour' ), array( 'status' => 500 ) );
         }
         foreach ( $reply_ids as $reply_id ) {
             $wpdb->delete( $wpdb->prefix . 'ct_story_likes', array( 'story_id' => (int) $reply_id ), array( '%d' ) );
@@ -796,7 +796,7 @@ class Community_Tour_Story_Controller {
     public function dismiss_story_reports( $request ) {
         $story_id = (int) $request['id'];
         if ( ! Community_Tour_Story_Report_Service::delete_for_stories( array( $story_id ) ) ) {
-            return new WP_Error( 'reports_not_deleted', 'This could not be saved. Please try again.', array( 'status' => 500 ) );
+            return new WP_Error( 'reports_not_deleted', __( 'This could not be saved. Please try again.', 'community-tour' ), array( 'status' => 500 ) );
         }
         if ( class_exists( 'Community_Tour_Notification_Service' ) ) {
             ( new Community_Tour_Notification_Service() )->delete_report_notifications( $story_id );
@@ -822,20 +822,20 @@ class Community_Tour_Story_Controller {
         }
         $media_raw = $request->get_param( 'media' );
         if ( is_array( $media_raw ) && count( $media_raw ) > self::MAX_STORY_MEDIA_ITEMS ) {
-            return new WP_Error( 'too_many_story_media_items', 'A story may contain at most 20 media items.', array( 'status' => 413 ) );
+            return new WP_Error( 'too_many_story_media_items', __( 'A story may contain at most 20 media items.', 'community-tour' ), array( 'status' => 413 ) );
         }
         $photo_url = esc_url_raw( $request->get_param( 'photo_url' ) );
 
         global $wpdb;
         $tour_id = (int) $wpdb->get_var( $wpdb->prepare( "SELECT tour_id FROM {$wpdb->prefix}ct_tour_stops WHERE id = %d", $stop_id ) );
         if ( ! $tour_id ) {
-            return new WP_Error( 'forbidden', 'You are not authorized to post stories to this tour.', array( 'status' => 403 ) );
+            return new WP_Error( 'forbidden', __( 'You are not authorized to post stories to this tour.', 'community-tour' ), array( 'status' => 403 ) );
         }
         if ( $this->upload_service ) {
             $sent_photo_url = $photo_url;
             $photo_url = $this->upload_service->canonicalize_image_url_list( $photo_url, $tour_id );
             if ( '' === $photo_url && '' !== $sent_photo_url ) {
-                return new WP_Error( 'media_not_available', 'This photo cannot be used, because it was deleted or belongs to somebody else. Please upload it again.', array( 'status' => 400 ) );
+                return new WP_Error( 'media_not_available', __( 'This photo cannot be used, because it was deleted or belongs to somebody else. Please upload it again.', 'community-tour' ), array( 'status' => 400 ) );
             }
         }
         $sanitized_media = $this->sanitize_media( $media_raw, $tour_id );
@@ -845,7 +845,7 @@ class Community_Tour_Story_Controller {
         $sanitized_media_array = json_decode( $sanitized_media, true );
         $has_media = ! empty( $photo_url ) || ( is_array( $sanitized_media_array ) && ! empty( $sanitized_media_array ) );
         if ( ! $has_media && ! $this->write_policy->has_visible_content( $content ) ) {
-            return new WP_Error( 'missing_content', 'Write something or add a photo first.', array( 'status' => 400 ) );
+            return new WP_Error( 'missing_content', __( 'Write something or add a photo first.', 'community-tour' ), array( 'status' => 400 ) );
         }
 
         $data = array(
@@ -869,9 +869,9 @@ class Community_Tour_Story_Controller {
         }
 
         if ( $parent_id > 0 && empty( $access['can_comment'] ) ) {
-            return new WP_Error( 'forbidden', 'You do not have permission to comment.', array( 'status' => 403 ) );
+            return new WP_Error( 'forbidden', __( 'You do not have permission to comment.', 'community-tour' ), array( 'status' => 403 ) );
         } elseif ( 0 === $parent_id && empty( $access['can_post_story'] ) ) {
-            return new WP_Error( 'forbidden', 'You are not authorized to post stories to this tour.', array( 'status' => 403 ) );
+            return new WP_Error( 'forbidden', __( 'You are not authorized to post stories to this tour.', 'community-tour' ), array( 'status' => 403 ) );
         }
 
         $data['visibility'] = $visibility;

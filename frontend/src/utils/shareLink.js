@@ -1,3 +1,5 @@
+import { __ } from '../i18n'
+
 /** Phones and tablets have a share sheet that people know. On a computer they expect to copy. */
 export const hasShareSheet = () => (
     typeof navigator.share === 'function'
@@ -37,8 +39,8 @@ export async function copyTextToClipboard(source) {
     } catch {
         // A link that could not be made is reported by this line.
         const text = await source;
-        if (window.prompt('Your browser did not allow copying. Copy this link:', text) === null) {
-            throw new Error('The link was not copied.');
+        if (window.prompt(__('Your browser did not allow copying. Copy this link:'), text) === null) {
+            throw new Error(__('The link was not copied.'));
         }
     }
 }
@@ -101,7 +103,7 @@ async function writeToClipboard(source) {
     try {
         const copied = document.execCommand('copy');
         if (!copied) {
-            throw new Error('Copy command was not available.');
+            throw new Error(__('Copy command was not available.'));
         }
     } finally {
         document.body.removeChild(textarea);
