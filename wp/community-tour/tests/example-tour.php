@@ -1,0 +1,46 @@
+<?php
+/**
+ * Adds the example tour that comes with the plugin, in a real WordPress.
+ */
+
+declare( strict_types=1 );
+
+require __DIR__ . '/support/itinerary-support.php';
+itinerary_start_plugin();
+$prefix = $wpdb->prefix;
+
+$added = itinerary_rest( 'POST', '/tours/import', array( 'example' => true ), $status );
+itinerary_same( array( 200, array() ), array( $status, $added['notes'] ?? null ), 'the example is added: ' . wp_json_encode( $added ) );
+$tour_id = $added['tour_id'];
+$tour = itinerary_rest( 'GET', "/tours/{$tour_id}" );
+itinerary_same( array( 'participants_only', false ), array( $tour['visibility'], str_contains( $tour['name'], 'Imported' ) ), 'only administrators see it, under its own name' );
+
+$days = itinerary_rest( 'GET', "/tours/{$tour_id}/itinerary" );
+itinerary_same( wp_date( 'Y-m-d' ), $days[1]['actual_date'], 'the second day is today' );
+$stops = array_merge( ...array_column( $days, 'stops' ) );
+itinerary_same( 13, count( $stops ), 'every stop is there' );
+$example = json_decode( (string) file_get_contents( dirname( __DIR__ ) . '/includes/example-tour/tour.json' ), true );
+foreach ( array_merge( ...array_column( $example['days'], 'stops' ) ) as $index => $expected ) {
+    $stop = $stops[ $index ];
+    itinerary_same( array( $expected['title'], $expected['type'] ), array( $stop['title'], $stop['type'] ), 'in its order' );
+    itinerary_same( isset( $expected['picture'] ) ? 1 : 0, count( $stop['media'] ), "{$expected['title']} has its picture" );
+    if ( isset( $expected['picture'] ) ) {
+        itinerary_same( $expected['caption'], $stop['media'][0]['caption'], 'with its caption' );
+        itinerary_assert( str_contains( $stop['media'][0]['attribution'], "lccn.loc.gov/{$example['numbers'][ $expected['picture'] ]}" ), 'and where it comes from' );
+    }
+}
+itinerary_same( '12', itinerary_value( "SELECT COUNT(*) FROM {$prefix}ct_media WHERE tour_id = %d", $tour_id ), 'each picture is stored once' );
+itinerary_same( '2', itinerary_value( "SELECT COUNT(*) FROM {$prefix}ct_route_legs WHERE tour_id = %d AND mode = 'custom_draw'", $tour_id ), 'the boats keep to the water' );
+foreach ( array_column( $days, 'image_url' ) as $url ) {
+    itinerary_assert( str_contains( $url, '/media/' ), 'every day has a picture' );
+}
+
+itinerary_rest( 'DELETE', "/tours/{$tour_id}", null, $status );
+itinerary_same( array( 200, '0', '0' ), array( $status, itinerary_value( "SELECT COUNT(*) FROM {$prefix}ct_media" ), itinerary_value( "SELECT COUNT(*) FROM {$prefix}ct_stories" ) ), 'it can be deleted, pictures and stories included' );
+
+// Pictures that cannot be stored leave no half of a tour behind.
+add_filter( 'community_tour_private_media_root', static fn() => '/dev/null/no-folder' );
+itinerary_rest( 'POST', '/tours/import', array( 'example' => true ), $status );
+itinerary_same( array( 507, '0' ), array( $status, itinerary_value( "SELECT COUNT(*) FROM {$prefix}ct_tours" ) ), 'without a folder for photos nothing is added' );
+
+fwrite( STDOUT, "Example tour checks passed.\n" );

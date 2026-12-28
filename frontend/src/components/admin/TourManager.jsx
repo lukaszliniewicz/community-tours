@@ -107,6 +107,18 @@ export default function TourManager() {
         }
     };
 
+    const addExampleTour = async () => {
+        setCreating(true);
+        try {
+            const { tour_id: tourId } = await apiPost('tours/import', { example: true });
+            const added = (await apiGet('tours')).find(tour => Number(tour.id) === tourId);
+            window.location.assign(added.url);
+        } catch (err) {
+            addToast(`The example tour was not added. ${err.message}`, 'error');
+            setCreating(false);
+        }
+    };
+
     const handleCopied = ({ name, url }) => {
         setTourToCopy(null);
         if (url) {
@@ -323,7 +335,11 @@ export default function TourManager() {
                 ) : (
                     <div className="text-center py-10 border-2 border-dashed border-slate-200 rounded-xl bg-slate-50">
                         <Icon name="map" className="text-4xl text-slate-300 mb-3" />
-                        <p className="text-slate-500 font-medium">No tours found. Create or import one to get started.</p>
+                        <p className="font-medium text-slate-700">There are no tours yet.</p>
+                        <p className="mx-auto mt-2 max-w-md text-sm text-slate-600">Create one above, or look around in an example first: three days on Lake Lucerne, with a map, pictures and a few stories. Only administrators can see it, and you can delete it at any time.</p>
+                        <button type="button" onClick={addExampleTour} disabled={creating} className="mt-4 rounded-lg border border-indigo-200 bg-white px-5 py-2.5 text-sm font-bold text-indigo-700 transition-colors hover:bg-indigo-50 disabled:opacity-50">
+                            {creating ? 'Adding…' : 'Add the example tour'}
+                        </button>
                     </div>
                 )}
             </div>
