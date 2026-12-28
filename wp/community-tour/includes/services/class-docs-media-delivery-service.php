@@ -23,7 +23,7 @@ class Community_Tour_Docs_Media_Delivery_Service {
             return $profile;
         }
         if ( ! is_array( $item ) ) {
-            return new WP_Error( 'not_found', 'Documentation media was not found.', array( 'status' => 404 ) );
+            return new WP_Error( 'not_found', __( 'Documentation media was not found.', 'community-tour' ), array( 'status' => 404 ) );
         }
 
         $original = $this->resolve_original_path( $item );
@@ -66,12 +66,12 @@ class Community_Tour_Docs_Media_Delivery_Service {
         }
         $size = is_readable( $path ) ? (int) filesize( $path ) : 0;
         if ( $size <= 0 ) {
-            return new WP_Error( 'missing_file', 'Documentation media could not be read.', array( 'status' => 404 ) );
+            return new WP_Error( 'missing_file', __( 'Documentation media could not be read.', 'community-tour' ), array( 'status' => 404 ) );
         }
 
         $mime_type = $this->mime_type_for_path( $path, $item, $profile );
         if ( ! in_array( $mime_type, $this->preparation_service->allowed_docs_media_mime_types(), true ) ) {
-            return new WP_Error( 'invalid_media_type', 'Documentation media has an unsupported type.', array( 'status' => 415 ) );
+            return new WP_Error( 'invalid_media_type', __( 'Documentation media has an unsupported type.', 'community-tour' ), array( 'status' => 415 ) );
         }
 
         $start = 0;
@@ -97,7 +97,7 @@ class Community_Tour_Docs_Media_Delivery_Service {
 
         $handle = fopen( $path, 'rb' );
         if ( ! $handle ) {
-            return new WP_Error( 'missing_file', 'Documentation media could not be opened.', array( 'status' => 404 ) );
+            return new WP_Error( 'missing_file', __( 'Documentation media could not be opened.', 'community-tour' ), array( 'status' => 404 ) );
         }
         $length = $end - $start + 1;
         status_header( $status );
@@ -130,7 +130,7 @@ class Community_Tour_Docs_Media_Delivery_Service {
         $profile = sanitize_key( (string) $profile );
         $allowed = array( 'original', 'thumb', 'card', 'large', 'hero' );
         if ( ! in_array( $profile, $allowed, true ) ) {
-            return new WP_Error( 'invalid_docs_media_profile', 'The requested documentation media profile is invalid.', array( 'status' => 400 ) );
+            return new WP_Error( 'invalid_docs_media_profile', __( 'The requested documentation media profile is invalid.', 'community-tour' ), array( 'status' => 400 ) );
         }
         return $profile;
     }
@@ -144,13 +144,13 @@ class Community_Tour_Docs_Media_Delivery_Service {
         $url = strtok( (string) ( $item['file_url'] ?? '' ), '?#' );
         $base_url = rtrim( (string) ( $upload_dir['baseurl'] ?? '' ), '/' );
         if ( '' === $base_url || 0 !== strpos( $url, $base_url . '/' ) ) {
-            return new WP_Error( 'missing_file', 'Documentation media is not stored locally.', array( 'status' => 404 ) );
+            return new WP_Error( 'missing_file', __( 'Documentation media is not stored locally.', 'community-tour' ), array( 'status' => 404 ) );
         }
         $candidate = wp_normalize_path( trailingslashit( $upload_dir['basedir'] ) . ltrim( substr( $url, strlen( $base_url ) ), '/' ) );
         $real_base = realpath( $upload_dir['basedir'] );
         $real_path = file_exists( $candidate ) ? realpath( $candidate ) : false;
         if ( ! $real_base || ! $real_path || ! $this->path_is_within( $real_path, $real_base ) || ! is_file( $real_path ) ) {
-            return new WP_Error( 'missing_file', 'Documentation media could not be read.', array( 'status' => 404 ) );
+            return new WP_Error( 'missing_file', __( 'Documentation media could not be read.', 'community-tour' ), array( 'status' => 404 ) );
         }
         return wp_normalize_path( $real_path );
     }

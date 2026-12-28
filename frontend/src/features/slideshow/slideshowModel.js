@@ -14,6 +14,7 @@ import {
   getStopLocationDetail,
   parseTimeToMinutes,
 } from '../../utils/tourUtils.js';
+import { __ } from '../../i18n';
 
 const hasAnnotations = (annotations) => (
   (Array.isArray(annotations?.elements)
@@ -223,8 +224,8 @@ export function buildSlideshowSlides({
     return Number.isFinite(lat)
       && Number.isFinite(lng)
       && (lat !== 0 || lng !== 0)
-      ? 'A place on the map'
-      : 'The whole tour';
+      ? __('A place on the map')
+      : __('The whole tour');
   };
 
   const findPlacementStop = (story) => {

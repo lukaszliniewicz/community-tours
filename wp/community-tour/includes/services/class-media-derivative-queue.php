@@ -91,12 +91,12 @@ class Community_Tour_Media_Derivative_Queue {
     public static function queue_media_by_id( $media_id, $reason = 'manual', $force = false ) {
         $media_id = (int) $media_id;
         if ( $media_id <= 0 ) {
-            return new WP_Error( 'community_tour_invalid_media_id', 'A valid Community Tour media ID is required.' );
+            return new WP_Error( 'community_tour_invalid_media_id', __( 'A valid Community Tour media ID is required.', 'community-tour' ) );
         }
 
         $row = Community_Tour_Media_Derivative_Service::get_media_row( $media_id );
         if ( ! $row ) {
-            return new WP_Error( 'community_tour_missing_media', 'The Community Tour media record no longer exists.' );
+            return new WP_Error( 'community_tour_missing_media', __( 'The Community Tour media record no longer exists.', 'community-tour' ) );
         }
         $source_path = Community_Tour_Media_Storage::source_path_for_row( $row );
         if ( is_wp_error( $source_path ) ) {
@@ -104,7 +104,7 @@ class Community_Tour_Media_Derivative_Queue {
         }
         $mime_type = Community_Tour_Media_Derivative_Service::content_type( $source_path, $row['mime_type'] ?? '' );
         if ( ! Community_Tour_Media_Derivative_Service::supports_source_mime( $mime_type ) ) {
-            return new WP_Error( 'community_tour_unsupported_media', 'Only local JPEG, PNG, and WebP images can be queued for derivative processing.' );
+            return new WP_Error( 'community_tour_unsupported_media', __( 'Only local JPEG, PNG, and WebP images can be queued for derivative processing.', 'community-tour' ) );
         }
 
         $reason = sanitize_key( $reason ?: 'manual' );

@@ -6,8 +6,9 @@ import { useTourStore } from '../../store/tourStore';
 import Icon from '../Icon';
 import DialogHeader from '../ui/DialogHeader';
 import { useDialog } from '../ui/useDialog';
+import { __, _n, sprintf } from '../../i18n';
 
-export default function LocationPickerModal({ tourId, initialCoords, initialSearch, onConfirm, onCancel, title = 'Choose a place on the map', confirmLabel = 'Use this place', zIndexClass = 'z-[1000000]', preferredProvider }) {
+export default function LocationPickerModal({ tourId, initialCoords, initialSearch, onConfirm, onCancel, title = __('Choose a place on the map'), confirmLabel = __('Use this place'), zIndexClass = 'z-[1000000]', preferredProvider }) {
     // Without a place to start from, the map opens where the tour is.
     const [coords, setCoords] = useState(() => (
         [initialCoords, ...useTourStore.getState().allStops.map(stop => stop.coords)]
@@ -45,7 +46,7 @@ export default function LocationPickerModal({ tourId, initialCoords, initialSear
                 setCoords([results[0].lat, results[0].lng]);
                 setSelectedLocationName(results[0].name);
             } else {
-                setSearchError('Nothing was found. Try a shorter address, or tap the place on the map.');
+                setSearchError(__('Nothing was found. Try a shorter address, or tap the place on the map.'));
             }
         } catch (err) {
             console.error('Search failed', err);
@@ -67,31 +68,31 @@ export default function LocationPickerModal({ tourId, initialCoords, initialSear
                                 value={searchQuery}
                                 onChange={(e) => setSearchQuery(e.target.value)}
                                 onKeyDown={(e) => e.key === 'Enter' && handleSearch(e)}
-                                aria-label="Search for a place"
-                                placeholder="Address or place"
+                                aria-label={__('Search for a place')}
+                                placeholder={__('Address or place')}
                                 className="min-h-11 min-w-0 flex-1 border border-slate-300 rounded-lg px-4 text-base focus:ring-2 focus:ring-indigo-500 outline-none"
                             />
                             {googleKey && (
                                 <select 
                                     value={provider} 
                                     onChange={(e) => setProvider(e.target.value)}
-                                    aria-label="Search with"
+                                    aria-label={__('Search with')}
                                     className="min-h-11 border border-slate-300 rounded-lg px-3 text-sm focus:ring-2 focus:ring-indigo-500 outline-none bg-slate-50"
                                 >
-                                    <option value="google">Google Maps</option>
-                                    <option value="osm">OpenStreetMap</option>
+                                    <option value="google">{__('Google Maps')}</option>
+                                    <option value="osm">{__('OpenStreetMap')}</option>
                                 </select>
                             )}
                         </div>
                         <button type="button" onClick={handleSearch} disabled={isSearching} className="bg-indigo-600 hover:bg-indigo-700 text-white min-h-11 px-6 rounded-lg text-sm font-bold transition-colors disabled:opacity-50 whitespace-nowrap shadow-sm">
-                            {isSearching ? <Icon name="circle-notch" className="animate-spin" /> : 'Search'}
+                            {isSearching ? <Icon name="circle-notch" className="animate-spin" /> : __('Search')}
                         </button>
                     </div>
                 </div>
                 
                 <p className="shrink-0 bg-white px-4 pb-2 text-sm text-slate-700 sm:pt-2">
-                    Tap the map or drag the pin.
-                    <span role="status" className="sr-only">{searchResults.length > 0 && `${searchResults.length} places found`}</span>
+                    {__('Tap the map or drag the pin.')}
+                    <span role="status" className="sr-only">{searchResults.length > 0 && sprintf(_n('%d place found', '%d places found', searchResults.length), searchResults.length)}</span>
                 </p>
                 {searchError && <p role="alert" className="shrink-0 bg-red-50 px-4 py-2 text-sm text-red-800">{searchError}</p>}
 
@@ -105,8 +106,8 @@ export default function LocationPickerModal({ tourId, initialCoords, initialSear
                     {searchResults.length > 0 && (
                         <div className="absolute top-4 left-4 right-4 sm:right-auto sm:w-96 bg-white/95 backdrop-blur-md rounded-xl shadow-2xl border border-slate-200 max-h-72 overflow-y-auto z-[1000] custom-scrollbar">
                             <div className="py-1 pl-4 pr-1 border-b border-slate-100 flex justify-between items-center sticky top-0 bg-white/95 backdrop-blur-md">
-                                <span className="text-sm font-bold text-slate-800">Found</span>
-                                <button type="button" onClick={() => setSearchResults([])} aria-label="Close the list" className="flex h-11 w-11 items-center justify-center rounded-full text-slate-700 transition-colors hover:bg-slate-100"><Icon name="xmark" /></button>
+                                <span className="text-sm font-bold text-slate-800">{__('Found')}</span>
+                                <button type="button" onClick={() => setSearchResults([])} aria-label={__('Close the list')} className="flex h-11 w-11 items-center justify-center rounded-full text-slate-700 transition-colors hover:bg-slate-100"><Icon name="xmark" /></button>
                             </div>
                             <div className="py-1">
                                 {searchResults.map((res, i) => (
@@ -133,7 +134,7 @@ export default function LocationPickerModal({ tourId, initialCoords, initialSear
                 <div className="p-3 border-t border-slate-200 bg-white flex sm:p-4 justify-between items-center z-10 shrink-0">
                     <p className="mr-4 hidden min-w-0 truncate text-sm text-slate-600 sm:block">{selectedLocationName}</p>
                     <div className="flex gap-3 w-full sm:w-auto">
-                        <button type="button" onClick={onCancel} className="flex-1 sm:flex-none min-h-12 px-6 rounded-lg text-sm font-bold text-slate-600 bg-white border border-slate-300 hover:bg-slate-50 hover:text-slate-800 transition-colors">Cancel</button>
+                        <button type="button" onClick={onCancel} className="flex-1 sm:flex-none min-h-12 px-6 rounded-lg text-sm font-bold text-slate-600 bg-white border border-slate-300 hover:bg-slate-50 hover:text-slate-800 transition-colors">{__('Cancel')}</button>
                         <button type="button" onClick={() => onConfirm(coords, selectedLocationName)} className="flex-1 sm:flex-none min-h-12 px-6 rounded-lg text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-md transition-colors flex items-center justify-center">
                             {confirmLabel}
                         </button>

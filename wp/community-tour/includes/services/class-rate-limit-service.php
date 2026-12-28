@@ -49,7 +49,7 @@ function community_tour_atomic_database_rate_increment( $bucket, $identity, $win
         $updated = $wpdb->query( $increment );
     }
     if ( false === $updated ) {
-        return new WP_Error( 'rate_limit_unavailable', 'Request limiting is temporarily unavailable.', array( 'status' => 503 ) );
+        return new WP_Error( 'rate_limit_unavailable', __( 'Request limiting is temporarily unavailable.', 'community-tour' ), array( 'status' => 503 ) );
     }
 
     $count = (int) $wpdb->get_var(
@@ -118,7 +118,7 @@ function community_tour_rate_limit_identity( $bucket, $identity, $limit, $window
     if ( $count > $limit ) {
         return new WP_Error(
             'rate_limited',
-            'Too many requests. Please try again shortly.',
+            __( 'Too many requests. Please try again shortly.', 'community-tour' ),
             array(
                 'status'      => 429,
                 'retry_after' => $window_seconds,

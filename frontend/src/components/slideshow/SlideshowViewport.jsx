@@ -9,6 +9,7 @@ import {
 import AnnotationOverlay from '../AnnotationOverlay';
 import Icon from '../Icon';
 import { getStopPlaceSummary } from '../../features/slideshow/slideshowModel';
+import { __, sprintf } from '../../i18n';
 
 export default function SlideshowViewport({
     allTourStories,
@@ -36,7 +37,7 @@ return (
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
-        aria-label="Slideshow"
+        aria-label={__('Slideshow')}
         tabIndex={-1}
         className="ct-story-slideshow fixed inset-0 z-[1000005] bg-black text-white flex items-center justify-center overflow-hidden outline-none"
         onTouchStart={onTouchStart}
@@ -54,8 +55,8 @@ return (
 
         {/* Touch/Click Zones */}
         <>
-            <button type="button" aria-label="Previous slide" className="absolute inset-y-0 left-0 w-1/3 z-10 cursor-pointer" onClick={prevSlide}></button>
-            <button type="button" aria-label="Next slide" className="absolute inset-y-0 right-0 w-2/3 z-10 cursor-pointer" onClick={nextSlide}></button>
+            <button type="button" aria-label={__('Previous slide')} className="absolute inset-y-0 left-0 w-1/3 z-10 cursor-pointer" onClick={prevSlide}></button>
+            <button type="button" aria-label={__('Next slide')} className="absolute inset-y-0 right-0 w-2/3 z-10 cursor-pointer" onClick={nextSlide}></button>
         </>
 
         {/* Content Area */}
@@ -65,7 +66,7 @@ return (
                     {getStopPrimaryImageUrl(currentSlide.stop, 'hero') ? (
                         <>
                             <div className="absolute inset-0">
-                                <img src={getStopPrimaryImageUrl(currentSlide.stop, 'hero')} className="w-full h-full object-cover opacity-60 animate-kenburns" alt="Cover" />
+                                <img src={getStopPrimaryImageUrl(currentSlide.stop, 'hero')} className="w-full h-full object-cover opacity-60 animate-kenburns" alt={__('Cover')} />
                             </div>
                             <div className="absolute inset-0 bg-gradient-to-t from-slate-900 via-slate-900/40 to-transparent"></div>
                         </>
@@ -77,7 +78,7 @@ return (
                     <div className="relative z-10 w-full max-w-5xl px-8 flex flex-col items-center text-center gap-8 custom-fade-in">
                         <div className="flex flex-wrap items-center justify-center gap-3">
                             <span className="text-indigo-200 font-bold text-sm drop-shadow-md flex items-center bg-indigo-900/40 px-3 py-1 rounded-full border border-indigo-500/30">
-                                <Icon name="location-dot" className="mr-2" /> Stop {currentSlide.stop.marker_label}
+                                <Icon name="location-dot" className="mr-2" /> {sprintf(__('Stop %s'), currentSlide.stop.marker_label || '')}
                             </span>
                             <span className="text-white font-bold text-sm drop-shadow-md flex items-center bg-white/20 backdrop-blur-md px-3 py-1 rounded-full border border-white/30">
                                 <Icon name={STOP_ARCHETYPES[currentSlide.stop.type]?.icon || STOP_ARCHETYPES.landmark.icon} className="mr-2" />
@@ -106,7 +107,7 @@ return (
                             className="absolute bottom-8 right-8 md:bottom-12 md:right-12 w-32 h-32 md:w-48 md:h-48 lg:w-56 lg:h-56 rounded-full border-4 border-white/20 shadow-[0_0_40px_rgba(0,0,0,0.5)] overflow-hidden hidden sm:block animate-in zoom-in duration-1000 delay-300 cursor-pointer group z-50 pointer-events-auto"
                             role="button"
                             tabIndex={0}
-                            aria-label="Explore map"
+                            aria-label={__('Explore map')}
                             onKeyDown={(e) => {
                                 if (e.key === 'Enter' || e.key === ' ') {
                                     e.preventDefault();
@@ -136,12 +137,12 @@ return (
                             {/* Hover Overlay */}
                             <div className="absolute inset-0 bg-black/40 flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity z-[1000]">
                                 <Icon name="expand" className="text-3xl text-white mb-2" />
-                                <span className="text-white text-sm font-bold">Explore the map</span>
+                                <span className="text-white text-sm font-bold">{__('Explore the map')}</span>
                             </div>
 
                             {/* Badge */}
                             <div className="absolute top-6 left-1/2 -translate-x-1/2 bg-indigo-600/90 backdrop-blur-sm text-white text-xs font-bold px-3 py-1 rounded-full shadow-lg opacity-100 group-hover:opacity-0 transition-opacity whitespace-nowrap z-[1000] animate-pulse">
-                                <Icon name="map-location-dot" className="mr-1" /> View Map
+                                <Icon name="map-location-dot" className="mr-1" /> {__('View Map')}
                             </div>
                         </div>
                     )}
@@ -155,12 +156,12 @@ return (
                     </div>
 
                     <h3 className="text-slate-300 font-bold text-sm mb-4 drop-shadow-md">
-                        Travel Logistics
+                        {__('Travel Logistics')}
                     </h3>
                     
                     <div className="flex flex-col items-center justify-center gap-4 text-xl md:text-2xl text-white/90 font-medium mb-8">
                         <div className="flex items-center gap-3">
-                            <span className="font-black text-3xl">{TRANSIT_MODES[currentSlide.transit.mode]?.label || 'Transit'}</span>
+                            <span className="font-black text-3xl">{TRANSIT_MODES[currentSlide.transit.mode]?.label || __('Transit')}</span>
                         </div>
                         
                         {(currentSlide.transit.duration || currentSlide.transit.provider || currentSlide.transit.identifier) && (
@@ -190,7 +191,7 @@ return (
                 <div className="w-full h-full relative flex items-center justify-center bg-black overflow-hidden custom-fade-in pointer-events-none">
                     {getStopPrimaryImageUrl(currentSlide.stop, 'hero') ? (
                         <div className="absolute inset-0 opacity-60 blur-[2px] scale-[1.03] pointer-events-none">
-                            <img src={getStopPrimaryImageUrl(currentSlide.stop, 'hero')} className="w-full h-full object-cover" alt="Background" />
+                            <img src={getStopPrimaryImageUrl(currentSlide.stop, 'hero')} className="w-full h-full object-cover" alt={__('Background')} />
                         </div>
                     ) : (
                         <div className="absolute inset-0 flex items-center justify-center">
@@ -228,16 +229,16 @@ return (
                                 playsInline
                                 onEnded={nextSlide}
                             />
-                            <button type="button" aria-label="Previous slide" onClick={prevSlide} className="pointer-events-auto absolute left-2 top-1/2 z-40 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-black/50 text-white">
+                            <button type="button" aria-label={__('Previous slide')} onClick={prevSlide} className="pointer-events-auto absolute left-2 top-1/2 z-40 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-black/50 text-white">
                                 <Icon name="chevron-left" />
                             </button>
-                            <button type="button" aria-label="Next slide" onClick={nextSlide} className="pointer-events-auto absolute right-2 top-1/2 z-40 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-black/50 text-white">
+                            <button type="button" aria-label={__('Next slide')} onClick={nextSlide} className="pointer-events-auto absolute right-2 top-1/2 z-40 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-black/50 text-white">
                                 <Icon name="chevron-right" />
                             </button>
                         </>
                     ) : (
                         <div className="relative w-full h-full flex justify-center items-center pointer-events-none">
-                            <img src={getLargeUrl(currentSlide.media)} alt="Story" className="w-full h-full object-contain" />
+                            <img src={getLargeUrl(currentSlide.media)} alt={__('Story')} className="w-full h-full object-contain" />
                             
                             {/* The Annotation Sequence Fade-In Overlay */}
                             {currentSlide.showAnnotations && currentSlide.media.annotations && (

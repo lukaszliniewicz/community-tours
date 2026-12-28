@@ -4,7 +4,7 @@ import Icon from './Icon';
 import InlineEditActions from './InlineEditActions';
 
 /** The large title over a cover picture, editable in place. */
-export default function InlineTitle({ canEdit, edit, name, title }) {
+export default function InlineTitle({ canEdit, edit, name, editLabel, title }) {
     if (edit.field === 'title') {
         return (
             <div className="mb-4 overflow-hidden rounded-xl bg-white shadow-lg">
@@ -28,8 +28,8 @@ export default function InlineTitle({ canEdit, edit, name, title }) {
                     type="button"
                     onClick={() => edit.start('title', title)}
                     className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-black/30 text-white/90 transition-colors hover:bg-black/60 hover:text-white"
-                    title={`Edit ${name.toLowerCase()}`}
-                    aria-label={`Edit ${name.toLowerCase()}`}
+                    title={editLabel}
+                    aria-label={editLabel}
                 >
                     <Icon name="pen" />
                 </button>

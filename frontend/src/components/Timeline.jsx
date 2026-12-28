@@ -9,6 +9,7 @@ import { shareBaseUrl } from '../utils/shareUrl';
 import { idsMatch } from '../utils/idUtils';
 import Icon from './Icon';
 import { getStopTextClass } from '../utils/stopColor';
+import { __, sprintf } from '../i18n';
 
 const buildStopLink = (item) => {
     const url = shareBaseUrl();
@@ -22,18 +23,18 @@ const ActionButtons = ({ item, canOpenStories, setStoryModalItem, loadingStories
     <div className="hidden lg:flex absolute bottom-3 left-3 right-3 flex-wrap justify-center xl:justify-start gap-2 z-10 pointer-events-auto">
         <LinkCopyMenu buildUrl={() => buildStopLink(item)} buttonClassName="flex items-center justify-center w-11 h-11 bg-slate-900/60 hover:bg-slate-900/80 text-white rounded-lg border border-white/40 transition-colors shadow-sm" what="this stop" name={item.title} />
         {canOpenStories && (
-            <button onClick={(e) => { e.stopPropagation(); setStoryModalItem(item); }} title={`Stories (${loadingStories ? '...' : storyCount})`} aria-label={`Stories (${loadingStories ? '...' : storyCount})`} className="flex items-center justify-center w-11 h-11 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg border border-white/40 transition-colors shadow-sm relative">
+            <button onClick={(e) => { e.stopPropagation(); setStoryModalItem(item); }} title={sprintf(__('Stories (%s)'), loadingStories ? '...' : storyCount)} aria-label={sprintf(__('Stories (%s)'), loadingStories ? '...' : storyCount)} className="flex items-center justify-center w-11 h-11 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg border border-white/40 transition-colors shadow-sm relative">
                 <Icon name="comments" />
                 {storyCount > 0 && <span className="absolute -top-1.5 -right-1.5 bg-rose-700 text-white text-xs font-bold h-5 min-w-5 px-1 rounded-full flex items-center justify-center shadow-sm border border-white/50">{storyCount}</span>}
             </button>
         )}
         {item.gmaps && (
-            <a href={item.gmaps} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()} title="Open in Google Maps" aria-label="Open in Google Maps" className="flex items-center justify-center w-11 h-11 bg-slate-900/60 hover:bg-slate-900/80 text-white rounded-lg border border-white/40 transition-colors shadow-sm">
+            <a href={item.gmaps} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()} title={__('Open in Google Maps')} aria-label={__('Open in Google Maps')} className="flex items-center justify-center w-11 h-11 bg-slate-900/60 hover:bg-slate-900/80 text-white rounded-lg border border-white/40 transition-colors shadow-sm">
                 <Icon name="map-location-dot" />
             </a>
         )}
         {item.wiki && (
-            <a href={item.wiki} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()} title="Open in Wikipedia" aria-label="Open in Wikipedia" className="flex items-center justify-center w-11 h-11 bg-slate-900/60 hover:bg-slate-900/80 text-white rounded-lg border border-white/40 transition-colors shadow-sm">
+            <a href={item.wiki} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()} title={__('Open in Wikipedia')} aria-label={__('Open in Wikipedia')} className="flex items-center justify-center w-11 h-11 bg-slate-900/60 hover:bg-slate-900/80 text-white rounded-lg border border-white/40 transition-colors shadow-sm">
                 <Icon name="wikipedia-w" />
             </a>
         )}
@@ -98,8 +99,8 @@ export default function Timeline({ onCollapse }) {
 
     if (filteredStops.length === 0) return (
         <div className="absolute bottom-6 left-1/2 flex w-max max-w-[90vw] -translate-x-1/2 items-center gap-3 rounded-full bg-white/90 py-2 pl-6 pr-2 font-bold shadow-lg">
-            No stops match this filter.
-            <button type="button" onClick={() => setStopTypeFilter('all')} className="min-h-11 shrink-0 rounded-full bg-indigo-600 px-4 text-sm text-white hover:bg-indigo-700">Show all</button>
+            {__('No stops match this filter.')}
+            <button type="button" onClick={() => setStopTypeFilter('all')} className="min-h-11 shrink-0 rounded-full bg-indigo-600 px-4 text-sm text-white hover:bg-indigo-700">{__('Show all')}</button>
         </div>
     );
 
@@ -122,7 +123,7 @@ export default function Timeline({ onCollapse }) {
     const getTransitTooltip = (stop) => {
         if (!stop?.transit_to_next?.enabled) return '';
         const t = stop.transit_to_next;
-        const modeLabel = TRANSIT_MODES[t.mode]?.label || 'Transit';
+        const modeLabel = TRANSIT_MODES[t.mode]?.label || __('Transit');
         return [modeLabel, t.provider, t.identifier, t.notes].filter(Boolean).join(' | ');
     };
     
@@ -181,6 +182,7 @@ export default function Timeline({ onCollapse }) {
                             {itinerary.map((day, dIdx) => {
                                 const isCurrent = isDayCurrent(day);
                                 const firstStopId = getFirstVisibleStopId(day);
+                                const dayName = sprintf(__('Day %s'), day.day_number || (dIdx + 1));
                                  
                                 return (
                                     <button 
@@ -189,8 +191,8 @@ export default function Timeline({ onCollapse }) {
                                         disabled={!firstStopId}
                                         className={`px-5 py-2 min-w-[80px] border-b-[3px] transition-colors flex flex-col items-center justify-center disabled:opacity-40 ${isCurrent ? 'active-day-tab border-indigo-600 text-indigo-700 bg-white' : 'border-transparent text-slate-600 hover:text-slate-800 hover:bg-slate-100/50'}`}
                                     >
-                                        <span className="text-sm font-bold whitespace-nowrap">Day {day.day_number || (dIdx + 1)}</span>
-                                        {formatDayDate(day, `Day ${day.day_number || (dIdx + 1)}`) && <span className="text-xs font-medium leading-none mt-1 whitespace-nowrap">{formatDayDate(day, `Day ${day.day_number || (dIdx + 1)}`)}</span>}
+                                        <span className="text-sm font-bold whitespace-nowrap">{dayName}</span>
+                                        {formatDayDate(day, dayName) && <span className="text-xs font-medium leading-none mt-1 whitespace-nowrap">{formatDayDate(day, dayName)}</span>}
                                     </button>
                                 );
                             })}
@@ -201,7 +203,7 @@ export default function Timeline({ onCollapse }) {
                             onClick={onCollapse} 
                             className="shrink-0 bg-white border-l border-slate-200 px-4 text-sm font-bold text-indigo-700 flex items-center justify-center hover:bg-indigo-50 transition-colors"
                         >
-                            <Icon name="map" className="mr-2" /> Map
+                            <Icon name="map" className="mr-2" /> {__('Map')}
                         </button>
                     )}
                 </div>
@@ -212,6 +214,7 @@ export default function Timeline({ onCollapse }) {
                         {itinerary.map((day, dIdx) => {
                             const isCurrent = isDayCurrent(day);
                             const firstStopId = getFirstVisibleStopId(day);
+                            const dayName = sprintf(__('Day %s'), day.day_number || (dIdx + 1));
                              
                             return (
                                 <button 
@@ -224,13 +227,13 @@ export default function Timeline({ onCollapse }) {
                                             : 'text-slate-600 hover:bg-white border-transparent'
                                     }`}
                                 >
-                                    {formatDayDate(day, `Day ${day.day_number || (dIdx + 1)}`) ? (
+                                    {formatDayDate(day, dayName) ? (
                                         <>
-                                            <span className="text-xs mb-1 leading-tight">{formatDayDate(day, `Day ${day.day_number || (dIdx + 1)}`)}</span>
-                                            <span className="line-clamp-3 leading-snug">{day.title || `Day ${day.day_number || (dIdx + 1)}`}</span>
+                                            <span className="text-xs mb-1 leading-tight">{formatDayDate(day, dayName)}</span>
+                                            <span className="line-clamp-3 leading-snug">{day.title || dayName}</span>
                                         </>
                                     ) : (
-                                        <span className="line-clamp-3 leading-snug">{day.title || `Day ${day.day_number || (dIdx + 1)}`}</span>
+                                        <span className="line-clamp-3 leading-snug">{day.title || dayName}</span>
                                     )}
                                 </button>
                             );
@@ -335,13 +338,13 @@ export default function Timeline({ onCollapse }) {
 
                         {/* Kept for Mobile only */}
                         <div className="flex lg:hidden flex-wrap items-center gap-2 mt-auto pt-2">
-                            <button type="button" onClick={(e) => { e.stopPropagation(); setFullscreenStop(item); }} className="flex min-h-11 items-center rounded-full bg-indigo-600 px-5 text-sm font-bold text-white transition-colors hover:bg-indigo-700">Open stop</button>
+                            <button type="button" onClick={(e) => { e.stopPropagation(); setFullscreenStop(item); }} className="flex min-h-11 items-center rounded-full bg-indigo-600 px-5 text-sm font-bold text-white transition-colors hover:bg-indigo-700">{__('Open stop')}</button>
                             {canOpenStories && (
                                 <button onClick={(e) => { e.stopPropagation(); setStoryModalItem(item); }} className="flex min-h-11 items-center rounded-full border border-indigo-200 bg-indigo-50 px-4 text-sm font-bold text-indigo-800 transition-colors hover:bg-indigo-100">
-                                    <Icon name="comments" className="mr-2" /> Stories ({loadingStories ? '...' : storyCount})
+                                    <Icon name="comments" className="mr-2" /> {sprintf(__('Stories (%s)'), loadingStories ? '...' : storyCount)}
                                 </button>
                             )}
-                            <LinkCopyMenu buildUrl={() => buildStopLink(item)} buttonClassName="flex min-h-11 items-center rounded-full border border-slate-300 bg-white px-4 text-sm font-bold text-slate-700 transition-colors hover:bg-slate-100" iconClassName="mr-2" what="this stop" name={item.title} buttonLabel={hasShareSheet() ? 'Share' : 'Copy link'} />
+                            <LinkCopyMenu buildUrl={() => buildStopLink(item)} buttonClassName="flex min-h-11 items-center rounded-full border border-slate-300 bg-white px-4 text-sm font-bold text-slate-700 transition-colors hover:bg-slate-100" iconClassName="mr-2" what="this stop" name={item.title} buttonLabel={hasShareSheet() ? __('Share') : __('Copy link')} />
                         </div>
                     </div>
 
@@ -356,12 +359,12 @@ export default function Timeline({ onCollapse }) {
                                     {item.transit_to_next?.enabled && item.nextStopId === nextItem.id && item.dynamicDistanceToNext > 0.05 ? (
                                         <span className="text-slate-600 flex items-center min-w-0 truncate" title={getTransitTooltip(item)}>
                                             <Icon name={TRANSIT_MODES[item.transit_to_next.mode]?.icon || 'arrow-right'} className="mr-1.5 text-xs shrink-0" />
-                                            <span className="truncate">{item.transit_to_next.duration || TRANSIT_MODES[item.transit_to_next.mode]?.label || 'Transit'}</span>
+                                            <span className="truncate">{item.transit_to_next.duration || TRANSIT_MODES[item.transit_to_next.mode]?.label || __('Transit')}</span>
                                         </span>
                                     ) : (
                                         <span className="text-indigo-700 truncate min-w-0">
                                             {item.dynamicDistanceToNext > 0.05 && <span className="mr-1.5 shrink-0 font-normal text-slate-600">{formatDistance(item.dynamicDistanceToNext, item.isDistanceEstimate)}</span>}
-                                            Next
+                                            {__('Next')}
                                         </span>
                                     )}
                                     <div className="w-6 h-6 rounded-full text-white flex items-center justify-center transition-colors shrink-0 ml-auto shadow-sm bg-indigo-600 group-hover:bg-indigo-700">
@@ -377,7 +380,7 @@ export default function Timeline({ onCollapse }) {
                                     <div className="w-6 h-6 rounded-full bg-indigo-600 text-white flex items-center justify-center group-hover:bg-indigo-700 transition-colors shrink-0 shadow-sm">
                                         <Icon name="chevron-left" className="text-xs" />
                                     </div>
-                                    <span className="truncate ml-auto">Previous</span>
+                                    <span className="truncate ml-auto">{__('Previous')}</span>
                                 </div>
                                 <div className="text-xs font-bold text-slate-700 text-right truncate leading-snug" title={prevItem.title}>{prevItem.title}</div>
                             </button>
@@ -388,10 +391,10 @@ export default function Timeline({ onCollapse }) {
                 {/* Mobile Prev/Next Nav */}
                 <div className="flex lg:hidden w-full justify-between border-t border-slate-200 px-2 pt-1 pb-[calc(env(safe-area-inset-bottom)+0.25rem)] bg-slate-50 shrink-0">
                     <button onClick={() => prevItem && setActiveStep(prevItem.id)} disabled={!prevItem} className="min-h-12 px-4 text-sm font-bold text-indigo-700 disabled:text-slate-400 flex items-center">
-                        <Icon name="chevron-left" className="mr-2" /> Previous
+                        <Icon name="chevron-left" className="mr-2" /> {__('Previous')}
                     </button>
                     <button onClick={() => nextItem && setActiveStep(nextItem.id)} disabled={!nextItem} className="min-h-12 px-4 text-sm font-bold text-indigo-700 disabled:text-slate-400 flex items-center">
-                        Next <Icon name="chevron-right" className="ml-2" />
+                        {__('Next')} <Icon name="chevron-right" className="ml-2" />
                     </button>
                 </div>
             </div>
@@ -407,6 +410,7 @@ export default function Timeline({ onCollapse }) {
                         {itinerary.map((day, dIdx) => {
                             const isCurrent = isDayCurrent(day);
                             const firstStopId = getFirstVisibleStopId(day);
+                            const dayName = sprintf(__('Day %s'), day.day_number || (dIdx + 1));
                              
                             return (
                                 <button 
@@ -419,8 +423,8 @@ export default function Timeline({ onCollapse }) {
                                             : 'text-slate-600 hover:bg-white hover:text-slate-800 border-transparent'
                                     }`}
                                 >
-                                    <span className="text-sm font-bold whitespace-nowrap">Day {day.day_number || (dIdx + 1)}</span>
-                                    {formatDayDate(day, `Day ${day.day_number || (dIdx + 1)}`) && <span className="text-xs font-medium leading-none mt-1.5 whitespace-nowrap">{formatDayDate(day, `Day ${day.day_number || (dIdx + 1)}`)}</span>}
+                                    <span className="text-sm font-bold whitespace-nowrap">{dayName}</span>
+                                    {formatDayDate(day, dayName) && <span className="text-xs font-medium leading-none mt-1.5 whitespace-nowrap">{formatDayDate(day, dayName)}</span>}
                                 </button>
                             );
                         })}
@@ -438,7 +442,7 @@ export default function Timeline({ onCollapse }) {
                                     <Icon name="chevron-left" />
                                 </div>
                                 <div className="overflow-hidden min-w-0 flex-1">
-                                    <div className="text-xs font-bold text-slate-600 truncate mb-1">Previous</div>
+                                    <div className="text-xs font-bold text-slate-600 truncate mb-1">{__('Previous')}</div>
                                     <div className="text-sm font-bold truncate leading-tight" title={prevItem.title}>{prevItem.title}</div>
                                 </div>
                             </button>
@@ -515,7 +519,7 @@ export default function Timeline({ onCollapse }) {
                                         {item.transit_to_next?.enabled && item.nextStopId === nextItem.id && item.dynamicDistanceToNext > 0.05 ? (
                                             <span className="text-slate-600 truncate flex items-center ml-auto" title={getTransitTooltip(item)}>
                                                 <Icon name={TRANSIT_MODES[item.transit_to_next.mode]?.icon || 'arrow-right'} className="mr-1.5" />
-                                                {item.transit_to_next.duration || TRANSIT_MODES[item.transit_to_next.mode]?.label || 'Transit'}
+                                                {item.transit_to_next.duration || TRANSIT_MODES[item.transit_to_next.mode]?.label || __('Transit')}
                                             </span>
                                         ) : (
                                             <>
@@ -524,7 +528,7 @@ export default function Timeline({ onCollapse }) {
                                                         {formatDistance(item.dynamicDistanceToNext, item.isDistanceEstimate)}
                                                     </span>
                                                 )}
-                                                <span className="truncate">Next</span>
+                                                <span className="truncate">{__('Next')}</span>
                                             </>
                                         )}
                                     </div>

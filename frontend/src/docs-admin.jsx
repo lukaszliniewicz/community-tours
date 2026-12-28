@@ -5,6 +5,7 @@ import { ToastProvider } from './context/ToastContext';
 import { reactRootOptions } from './utils/reactRootOptions';
 import AppErrorBoundary from './components/AppErrorBoundary';
 import './style.css';
+import { __ } from './i18n';
 
 const rootElement = document.getElementById('community-tour-docs-admin-root');
 
@@ -28,7 +29,7 @@ if (rootElement && !rootElement.shadowRoot) {
         <React.StrictMode>
             <AppErrorBoundary surface="docs admin">
                 <ToastProvider>
-                    <DocsEditor scope="global" title="Tour Help" />
+                    <DocsEditor scope="global" title={__('Tour Help')} />
                 </ToastProvider>
             </AppErrorBoundary>
         </React.StrictMode>

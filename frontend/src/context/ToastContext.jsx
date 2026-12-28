@@ -1,6 +1,7 @@
 import React, { createContext, useCallback, useContext, useMemo, useRef, useState } from 'react';
 import Icon from '../components/Icon';
 import { useDialog } from '../components/ui/useDialog';
+import { __ } from '../i18n';
 
 const ToastContext = createContext(null);
 
@@ -21,7 +22,7 @@ export const ToastProvider = ({ children }) => {
         setTimeout(() => dismiss(id), type === 'error' ? 10000 : 4000);
     }, [dismiss]);
 
-    const confirmAction = useCallback((message, title = 'Confirm Action', yes = 'Confirm', no = 'Cancel') => {
+    const confirmAction = useCallback((message, title = __('Confirm Action'), yes = __('Confirm'), no = __('Cancel')) => {
         return new Promise((resolve) => {
             // A second question replaces the first, which counts as "no".
             resolveRef.current?.(false);
@@ -52,7 +53,7 @@ export const ToastProvider = ({ children }) => {
                         key={t.id}
                         role={t.type === 'error' ? 'alert' : undefined}
                         onClick={() => dismiss(t.id)}
-                        title="Dismiss"
+                        title={__('Dismiss')}
                         className={`min-h-11 px-4 py-3 rounded-xl shadow-2xl text-left text-sm font-bold text-white flex items-center animate-in slide-in-from-right-8 fade-in pointer-events-auto ${
                             t.type === 'error'
                                 ? 'bg-red-600'

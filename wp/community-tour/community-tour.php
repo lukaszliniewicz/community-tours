@@ -12,6 +12,7 @@
  * License: GPL-3.0-or-later
  * License URI: https://www.gnu.org/licenses/gpl-3.0.html
  * Text Domain: community-tour
+ * Domain Path: /languages
  * Update URI: https://github.com/lukaszliniewicz/community-tours
  */
 
@@ -36,6 +37,7 @@ require_once plugin_dir_path( __FILE__ ) . 'includes/services/class-media-deriva
 require_once plugin_dir_path( __FILE__ ) . 'includes/services/class-app-identity-service.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/services/class-admin-notice-service.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/services/class-update-service.php';
+require_once plugin_dir_path( __FILE__ ) . 'includes/services/class-translation-service.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/services/class-safe-http-client.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/services/class-rate-limit-service.php';
 
@@ -94,6 +96,7 @@ class Community_Tour_Plugin {
         Community_Tour_Media_Derivative_Service::register_hooks();
         Community_Tour_Admin_Notice_Service::register_hooks();
         Community_Tour_Update_Service::register_hooks();
+        Community_Tour_Translation_Service::register_hooks();
         
         // Initialize BuddyPress Integration
         new Community_Tour_BuddyPress();
@@ -472,6 +475,8 @@ JS
                     'script' => $this->get_asset_url( 'src/main.jsx', 'index.js' ),
                     'style'  => $this->get_asset_url( 'src/style.css', 'style.css' ),
                 ) ) . ";\n";
+                // Its messages, in the language of the website.
+                echo 'self.communityTourData = ' . wp_json_encode( Community_Tour_Translation_Service::get_app_data() ) . ";\n";
                 // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the built service worker, sent as JavaScript
                 echo file_get_contents( $sw_path );
             } else {
@@ -1036,8 +1041,8 @@ JS
 
         add_submenu_page(
             'community-tours',
-            'Tour Help',
-            'Help',
+            __( 'Tour Help', 'community-tour' ),
+            __( 'Help', 'community-tour' ),
             'manage_options',
             'community-tour-docs',
             array( $this, 'render_docs_admin_page' )
@@ -1066,7 +1071,8 @@ JS
             );
             if ( ! $tour_id ) {
                 return current_user_can( 'edit_posts' )
-                    ? '<p>' . esc_html( sprintf( 'No tour has the slug "%s". Check the community_tour shortcode on this page. Visitors do not see this message.', $atts['slug'] ) ) . '</p>'
+                    /* translators: %s: the slug written in the shortcode */
+                    ? '<p>' . esc_html( sprintf( __( 'No tour has the slug "%s". Check the community_tour shortcode on this page. Visitors do not see this message.', 'community-tour' ), $atts['slug'] ) ) . '</p>'
                     : '';
             }
         }
@@ -1139,7 +1145,7 @@ JS
             'logoutUrl'             => $user_id ? html_entity_decode( wp_logout_url() ) : '',
             'pwaScope'              => $this->get_pwa_scope_url(),
             'docsPageUrl'           => $this->get_docs_page_url(),
-        );
+        ) + Community_Tour_Translation_Service::get_app_data();
     }
 
     /** Loads WordPress's media picker, above the app's own dialogs. */

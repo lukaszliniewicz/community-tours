@@ -14,6 +14,7 @@ import { getMediaDisplayUrl, getStoryMedia } from '../../utils/mediaUtils';
 import { shareBaseUrl } from '../../utils/shareUrl';
 import Icon from '../Icon';
 import LinkCopyMenu from '../LinkCopyMenu';
+import { __, _n, sprintf, withElements } from '../../i18n';
 
 /** One conversation, by the id of its story or of a reply; fetched when it is not in the feed yet. */
 function useConversation(storyId) {
@@ -70,7 +71,7 @@ function Photos({ isSmall = false, onOpenPhoto, story }) {
           key={item.media_id || item.url}
           type="button"
           onClick={() => onOpenPhoto(toLightboxData(story, index))}
-          aria-label={`Open photo ${index + 1} of ${media.length}`}
+          aria-label={sprintf(__('Open photo %1$d of %2$d'), index + 1, media.length)}
           className={`relative overflow-hidden rounded-xl border border-slate-200 bg-slate-100 shadow-sm transition-colors hover:border-indigo-300 ${tile}`}
         >
           {item.type === 'video' ? (
@@ -99,18 +100,18 @@ function PlaceButton({ onOpenStop, onShowOnMap, story }) {
   if (stop) {
     return (
       <button type="button" onClick={() => onOpenStop(stop)} className={button}>
-        <Icon name="map-location-dot" className="mr-1.5" /> Stop {stop.marker_label}
+        <Icon name="map-location-dot" className="mr-1.5" /> {sprintf(__('Stop %s'), stop.marker_label || '')}
       </button>
     );
   }
   if (hasMap && getStoryCoordinates(story)) {
     return (
       <button type="button" onClick={() => onShowOnMap(story)} className={button}>
-        <Icon name="map-location-dot" className="mr-1.5" /> Show on map
+        <Icon name="map-location-dot" className="mr-1.5" /> {__('Show on map')}
       </button>
     );
   }
-  return <span className="text-sm font-bold text-slate-600">{getStoryCoordinates(story) ? 'A place on the map' : 'The whole tour'}</span>;
+  return <span className="text-sm font-bold text-slate-600">{getStoryCoordinates(story) ? __('A place on the map') : __('The whole tour')}</span>;
 }
 
 function Conversation({ onEditStory, onOpenPhoto, replies, story }) {
@@ -136,8 +137,8 @@ function Conversation({ onEditStory, onOpenPhoto, replies, story }) {
               setShowStorySlideshow(true);
             }}
             className="flex h-11 w-11 items-center justify-center rounded-full bg-indigo-50 text-indigo-600 transition-colors hover:bg-indigo-600 hover:text-white"
-            title="Show as slideshow"
-            aria-label="Show as slideshow"
+            title={__('Show as slideshow')}
+            aria-label={__('Show as slideshow')}
           >
             <Icon name="play" />
           </button>
@@ -171,12 +172,12 @@ function Conversation({ onEditStory, onOpenPhoto, replies, story }) {
           className={`flex min-h-11 items-center rounded-full px-4 text-sm font-bold transition-colors ${story.user_has_liked ? 'bg-rose-50 text-rose-700 hover:bg-rose-100' : 'bg-slate-50 text-slate-600 hover:bg-slate-100 hover:text-rose-700'}`}
         >
           <Icon name="heart" className={`mr-2 ${story.user_has_liked ? 'fill-current' : ''}`} />
-          {story.likes_count || 0} {Number(story.likes_count) === 1 ? 'like' : 'likes'}
+          {sprintf(_n('%d like', '%d likes', Number(story.likes_count || 0)), story.likes_count || 0)}
         </button>
       </div>
 
       <h3 className="mb-4 text-lg font-bold text-slate-800">
-        Replies ({replies.length})
+        {sprintf(__('Replies (%d)'), replies.length)}
       </h3>
       {replies.length > 0 && (
         <div className="mb-8 space-y-4">
@@ -197,7 +198,9 @@ function Conversation({ onEditStory, onOpenPhoto, replies, story }) {
         <ReplyForm key={story.id} story={story} />
       ) : (
         <p className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-center text-sm font-medium text-slate-600">
-          {isLoggedIn ? 'You cannot reply to stories on this tour.' : <><a href={getLoginUrl()} onClick={returnToThisView} className="font-bold text-indigo-700 underline">Log in</a> to reply.</>}
+          {isLoggedIn ? __('You cannot reply to stories on this tour.') : withElements(__('<link>Log in</link> to reply.'), {
+            link: <a href={getLoginUrl()} onClick={returnToThisView} className="font-bold text-indigo-700 underline" />,
+          })}
         </p>
       )}
     </div>
@@ -218,7 +221,7 @@ export default function TourStoryDetail({
     <div className="flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl lg:max-h-[85vh]">
       <div className="z-10 flex shrink-0 items-center justify-between gap-3 border-b border-slate-200 bg-slate-50 p-4">
         <button type="button" onClick={onCloseStory} className="flex min-h-11 items-center text-sm font-bold text-slate-700 transition-colors hover:text-indigo-600">
-          <Icon name="arrow-left" className="mr-2" /> All stories
+          <Icon name="arrow-left" className="mr-2" /> {__('All stories')}
         </button>
         {story && <PlaceButton story={story} onOpenStop={onOpenStop} onShowOnMap={onShowOnMap} />}
       </div>
@@ -228,16 +231,16 @@ export default function TourStoryDetail({
           <Conversation story={story} replies={replies} onEditStory={onEditStory} onOpenPhoto={onOpenPhoto} />
         )}
         {!story && isMissing && (
-          <p className="p-8 text-center text-slate-600">This story is no longer available. It may have been deleted, or it is only for participants.</p>
+          <p className="p-8 text-center text-slate-600">{__('This story is no longer available. It may have been deleted, or it is only for participants.')}</p>
         )}
         {!story && error && (
           <div role="alert" className="p-8 text-center">
-            <p className="text-slate-700">The story could not be loaded. {error}</p>
-            <button type="button" onClick={retry} className="mt-4 min-h-11 rounded-lg bg-indigo-600 px-5 text-sm font-bold text-white hover:bg-indigo-700">Try again</button>
+            <p className="text-slate-700">{__('The story could not be loaded.')} {error}</p>
+            <button type="button" onClick={retry} className="mt-4 min-h-11 rounded-lg bg-indigo-600 px-5 text-sm font-bold text-white hover:bg-indigo-700">{__('Try again')}</button>
           </div>
         )}
         {!story && !isMissing && !error && (
-          <div role="status" aria-label="Loading the story" className="flex justify-center py-12">
+          <div role="status" aria-label={__('Loading the story')} className="flex justify-center py-12">
             <Icon name="circle-notch" className="animate-spin text-3xl text-indigo-500" />
           </div>
         )}

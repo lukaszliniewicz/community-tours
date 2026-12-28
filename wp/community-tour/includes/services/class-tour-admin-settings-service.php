@@ -55,8 +55,8 @@ class Community_Tour_Tour_Admin_Settings_Service {
             'new_story_email_digest_delay_minutes' => class_exists( 'Community_Tour_Notification_Service' ) ? Community_Tour_Notification_Service::get_new_story_email_delay_minutes() : 60,
             'delete_data' => (int) get_option( Community_Tour_Uninstaller::DELETE_DATA_OPTION, 0 ),
             'docs_page_url' => ( new Community_Tour_Docs_Service() )->get_docs_page_url(),
-            'docs_heading' => get_option( 'ct_docs_heading', Community_Tour_Docs_Service::DEFAULT_HEADING ),
-            'docs_intro' => get_option( 'ct_docs_intro', Community_Tour_Docs_Service::DEFAULT_INTRO )
+            'docs_heading' => get_option( 'ct_docs_heading', Community_Tour_Docs_Service::default_heading() ),
+            'docs_intro' => get_option( 'ct_docs_intro', Community_Tour_Docs_Service::default_intro() )
         ) + self::get_first_steps() );
     }
 
@@ -80,7 +80,7 @@ class Community_Tour_Tour_Admin_Settings_Service {
         }
 
         if ( $request->get_param( 'mcp_enable' ) && ! Community_Tour_MCP_Endpoint::is_installed() ) {
-            return new WP_Error( 'mcp_unavailable', 'This copy of the plugin came without the MCP library, so assistants cannot be let in. Run composer install in its mcp folder first.', array( 'status' => 400 ) );
+            return new WP_Error( 'mcp_unavailable', __( 'This copy of the plugin came without the MCP library, so assistants cannot be let in. Run composer install in its mcp folder first.', 'community-tour' ), array( 'status' => 400 ) );
         }
 
         if ( $request->get_param( 'create_directory_page' ) ) {
@@ -95,7 +95,7 @@ class Community_Tour_Tour_Admin_Settings_Service {
         if ( $request->has_param( 'directory_page_id' ) && (int) $request->get_param( 'directory_page_id' ) > 0 ) {
             $directory_page = get_post( (int) $request->get_param( 'directory_page_id' ) );
             if ( ! $directory_page || 'page' !== $directory_page->post_type ) {
-                return new WP_Error( 'invalid_directory_page', 'The tour directory page no longer exists. Reload and choose another.', array( 'status' => 400 ) );
+                return new WP_Error( 'invalid_directory_page', __( 'The tour directory page no longer exists. Reload and choose another.', 'community-tour' ), array( 'status' => 400 ) );
             }
         }
 

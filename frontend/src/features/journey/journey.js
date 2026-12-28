@@ -1,4 +1,4 @@
-import { formatDate } from '../../utils/dayDate';
+import { formatDateRange } from '../../utils/dayDate';
 
 /** The stories come in order, so each date is one run of them. */
 export function groupByDate(stories) {
@@ -10,14 +10,8 @@ export function groupByDate(stories) {
   return groups;
 }
 
-/** "14 Sept 2027" or "14 Sept to 20 Sept 2027". */
-export function describePeriod(stories) {
-  const first = formatDate(stories[0]?.date);
-  const last = formatDate(stories.at(-1)?.date);
-  if (first === last) return first;
-  const year = last.slice(last.lastIndexOf(' '));
-  return `${first.endsWith(year) ? first.slice(0, -year.length) : first} to ${last}`;
-}
+/** "14 Sept 2027" or "14–20 Sept 2027". */
+export const describePeriod = (stories) => formatDateRange(stories[0]?.date, stories.at(-1)?.date);
 
 /** The address of the page with somebody's own stories. */
 export const getJourneyAddress = (homeUrl, tourId, key) => `${homeUrl}?ct_journey=${tourId}-${key}`;

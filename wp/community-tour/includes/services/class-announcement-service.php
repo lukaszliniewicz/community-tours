@@ -28,13 +28,14 @@ class Community_Tour_Announcement_Service {
     public static function add( $tour_id, $user_id, $message, $pinned_until, $audience ) {
         $message = self::clean( $message );
         if ( '' === $message ) {
-            return new WP_Error( 'missing_message', 'Please write what you want to announce.', array( 'status' => 400 ) );
+            return new WP_Error( 'missing_message', __( 'Please write what you want to announce.', 'community-tour' ), array( 'status' => 400 ) );
         }
         if ( mb_strlen( $message ) > self::MAX_LENGTH ) {
-            return new WP_Error( 'message_too_long', sprintf( 'An announcement can have %d characters. Please shorten it.', self::MAX_LENGTH ), array( 'status' => 400 ) );
+            /* translators: %d: the largest number allowed */
+            return new WP_Error( 'message_too_long', sprintf( __( 'An announcement can have %d characters. Please shorten it.', 'community-tour' ), self::MAX_LENGTH ), array( 'status' => 400 ) );
         }
         if ( $pinned_until && $pinned_until <= time() ) {
-            return new WP_Error( 'pinned_until_passed', 'The time until which the announcement stays at the top has already passed.', array( 'status' => 400 ) );
+            return new WP_Error( 'pinned_until_passed', __( 'The time until which the announcement stays at the top has already passed.', 'community-tour' ), array( 'status' => 400 ) );
         }
 
         // Found before anything is saved, so that the messages are queued the moment the announcement exists.
@@ -64,7 +65,7 @@ class Community_Tour_Announcement_Service {
                         continue;
                     }
                     if ( $row['audience'] !== $values['audience'] || $row['pinned_until'] !== $values['pinned_until'] ) {
-                        throw new Community_Tour_Tour_Write_Exception( new WP_Error( 'announced_already', 'You announced this a moment ago, with other settings. To change them, delete that announcement first.', array( 'status' => 409 ) ) );
+                        throw new Community_Tour_Tour_Write_Exception( new WP_Error( 'announced_already', __( 'You announced this a moment ago, with other settings. To change them, delete that announcement first.', 'community-tour' ), array( 'status' => 409 ) ) );
                     }
                     $is_repeated = true;
                     return (int) $row['id'];
@@ -76,7 +77,7 @@ class Community_Tour_Announcement_Service {
                 return Community_Tour_Tour_Write_Service::insert(
                     'ct_announcements',
                     $values + array( 'created_at' => gmdate( 'Y-m-d H:i:s' ) ),
-                    'The announcement'
+                    __( 'Announcement', 'community-tour' )
                 );
             }
         );
@@ -86,7 +87,7 @@ class Community_Tour_Announcement_Service {
 
         if ( ! $is_repeated && ! ( new Community_Tour_Notification_Service() )->send_announcement_notifications( $id, $recipients ) ) {
             self::delete( $tour_id, $id );
-            return new WP_Error( 'announcement_not_sent', 'The announcement could not be sent. Please try again.', array( 'status' => 500 ) );
+            return new WP_Error( 'announcement_not_sent', __( 'The announcement could not be sent. Please try again.', 'community-tour' ), array( 'status' => 500 ) );
         }
 
         return self::describe( self::get( $id ) ) + array( 'recipients' => count( $recipients ) );

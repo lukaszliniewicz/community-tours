@@ -65,12 +65,12 @@ class Community_Tour_Tour_Document_Export_Service {
         
         $tour = $this->tour_service->get_tour( $tour_id );
         if ( ! $tour ) {
-            return new WP_Error( 'not_found', 'Tour not found', array( 'status' => 404 ) );
+            return new WP_Error( 'not_found', __( 'Tour not found', 'community-tour' ), array( 'status' => 404 ) );
         }
 
         $access = call_user_func( $access_resolver, $tour, $request );
         if ( ! $access['can_view'] ) {
-            $err_msg = is_user_logged_in() ? 'This tour is private and you do not have the required permissions to view it.' : 'This tour is private. Please log in to gain access.';
+            $err_msg = is_user_logged_in() ? __( 'This tour is private and you do not have the required permissions to view it.', 'community-tour' ) : __( 'This tour is private. Please log in to gain access.', 'community-tour' );
             return new WP_Error( 'forbidden', $err_msg, array( 'status' => 403 ) );
         }
 
@@ -83,7 +83,7 @@ class Community_Tour_Tour_Document_Export_Service {
         );
         $stop_limit = 'pdf' === $format ? self::MAX_PDF_STOPS : self::MAX_TEXT_EXPORT_STOPS;
         if ( $stop_count > $stop_limit ) {
-            return new WP_Error( 'export_too_large', 'This tour contains too many stops to export safely.', array( 'status' => 413 ) );
+            return new WP_Error( 'export_too_large', __( 'This tour contains too many stops to export safely.', 'community-tour' ), array( 'status' => 413 ) );
         }
 
         $itinerary = $this->tour_service->get_tour_itinerary( $tour_id );
@@ -93,7 +93,7 @@ class Community_Tour_Tour_Document_Export_Service {
         $source_bytes = $this->get_export_source_text_bytes( $tour, $itinerary );
         $source_limit = 'pdf' === $format ? self::MAX_PDF_SOURCE_TEXT_BYTES : self::MAX_TEXT_EXPORT_BYTES;
         if ( $source_bytes > $source_limit ) {
-            return new WP_Error( 'export_too_large', 'This tour contains too much text to export safely.', array( 'status' => 413 ) );
+            return new WP_Error( 'export_too_large', __( 'This tour contains too much text to export safely.', 'community-tour' ), array( 'status' => 413 ) );
         }
 
         $this->pdf_image_cache = array();
@@ -140,7 +140,8 @@ class Community_Tour_Tour_Document_Export_Service {
     }
 
     private function build_text_export( $tour, $itinerary ) {
-        $text = 'TOUR ITINERARY: ' . mb_strtoupper( $tour['name'] ) . "\n";
+        /* translators: %s: name of the tour, in capitals */
+        $text = sprintf( __( 'TOUR ITINERARY: %s', 'community-tour' ), mb_strtoupper( $tour['name'] ) ) . "\n";
         $text .= "====================================================\n\n";
 
         if ( ! empty( $tour['description'] ) ) {
@@ -150,35 +151,43 @@ class Community_Tour_Tour_Document_Export_Service {
         foreach ( $itinerary as $day ) {
             $text .= "----------------------------------------------------\n";
             $title = ! empty( $day['date_string'] ) ? $day['date_string'] . ' | ' . $day['title'] : $day['title'];
-            $text .= 'DAY ' . $day['day_number'] . ': ' . mb_strtoupper( $title ) . "\n";
+            /* translators: 1: number of the day, 2: its title, in capitals */
+            $text .= sprintf( __( 'DAY %1$s: %2$s', 'community-tour' ), $day['day_number'], mb_strtoupper( $title ) ) . "\n";
             $text .= "----------------------------------------------------\n\n";
             if ( ! empty( $day['description'] ) ) {
                 $text .= self::plain_text( $day['description'] ) . "\n\n";
             }
 
             foreach ( $day['stops'] as $stop ) {
-                $text .= '[Stop ' . $stop['marker_label'] . '] ' . $stop['title'] . "\n";
+                /* translators: 1: number of the stop, 2: its title */
+                $text .= sprintf( __( '[Stop %1$s] %2$s', 'community-tour' ), $stop['marker_label'], $stop['title'] ) . "\n";
                 $time = self::format_time( $stop );
                 if ( $time ) {
-                    $text .= "Time: {$time}\n";
+                    /* translators: %s: time, or start and end time */
+                    $text .= sprintf( __( 'Time: %s', 'community-tour' ), $time ) . "\n";
                 }
                 if ( ! empty( $stop['location'] ) ) {
-                    $text .= "Location: {$stop['location']}\n";
+                    /* translators: %s: name of a place */
+                    $text .= sprintf( __( 'Location: %s', 'community-tour' ), $stop['location'] ) . "\n";
                 }
                 if ( ! empty( $stop['desc'] ) ) {
-                    $text .= "Description:\n" . self::plain_text( $stop['desc'] ) . "\n";
+                    $text .= __( 'Description:', 'community-tour' ) . "\n" . self::plain_text( $stop['desc'] ) . "\n";
                 }
                 foreach ( (array) ( $stop['content_sections'] ?? array() ) as $section ) {
                     $text .= "\n" . ( $section['title'] ?? '' ) . "\n" . self::plain_text( $section['content'] ?? '' ) . "\n";
                 }
                 foreach ( $this->visible_documents( $stop ) as $document ) {
-                    $text .= 'Document: ' . $document['title'] . ' ' . $document['url'] . "\n";
+                    /* translators: 1: title of the document, 2: its web address */
+                    $text .= sprintf( __( 'Document: %1$s %2$s', 'community-tour' ), $document['title'], $document['url'] ) . "\n";
                 }
                 $transport = $this->format_transport( $stop );
                 if ( $transport ) {
-                    $text .= "\n>> TRAVEL TO NEXT STOP >>\nMode: {$transport['summary']}\n";
+                    $text .= "\n" . __( '>> TRAVEL TO NEXT STOP >>', 'community-tour' ) . "\n";
+                    /* translators: %s: how to travel, for example "Bus (20 min)" */
+                    $text .= sprintf( __( 'Mode: %s', 'community-tour' ), $transport['summary'] ) . "\n";
                     if ( '' !== $transport['notes'] ) {
-                        $text .= "Notes: {$transport['notes']}\n";
+                        /* translators: %s: notes on how to travel */
+                        $text .= sprintf( __( 'Notes: %s', 'community-tour' ), $transport['notes'] ) . "\n";
                     }
                 }
 
@@ -187,7 +196,7 @@ class Community_Tour_Tour_Document_Export_Service {
         }
 
         return strlen( $text ) > self::MAX_TEXT_EXPORT_BYTES
-            ? new WP_Error( 'export_too_large', 'This tour contains too much text to export safely.', array( 'status' => 413 ) )
+            ? new WP_Error( 'export_too_large', __( 'This tour contains too much text to export safely.', 'community-tour' ), array( 'status' => 413 ) )
             : $text;
     }
 
@@ -220,9 +229,38 @@ class Community_Tour_Tour_Document_Export_Service {
         $details = array_filter( array( $transport['duration'] ?? '', $transport['provider'] ?? '', $transport['identifier'] ?? '' ) );
 
         return array(
-            'summary' => ucfirst( ( $transport['mode'] ?? '' ) ?: 'travel' ) . ( $details ? ' (' . implode( ' - ', $details ) . ')' : '' ),
+            'summary' => self::transport_name( (string) ( $transport['mode'] ?? '' ) ) . ( $details ? ' (' . implode( ' - ', $details ) . ')' : '' ),
             'notes'   => (string) ( $transport['notes'] ?? '' ),
         );
+    }
+
+    private static function transport_name( $mode ) {
+        switch ( $mode ) {
+            case '':
+                return __( 'Travel', 'community-tour' );
+            case 'walk':
+                return __( 'Walk', 'community-tour' );
+            case 'taxi':
+                return __( 'Taxi', 'community-tour' );
+            case 'bus':
+                return __( 'Bus', 'community-tour' );
+            case 'train':
+                return __( 'Train', 'community-tour' );
+            case 'subway':
+                return __( 'Subway', 'community-tour' );
+            case 'tram':
+                return __( 'Tram', 'community-tour' );
+            case 'ferry':
+                return __( 'Ferry', 'community-tour' );
+            case 'flight':
+                return __( 'Flight', 'community-tour' );
+            case 'car':
+                return __( 'Car', 'community-tour' );
+            case 'other':
+                return __( 'Other', 'community-tour' );
+            default:
+                return ucfirst( $mode );
+        }
     }
 
     private function visible_documents( $stop ) {
@@ -234,14 +272,14 @@ class Community_Tour_Tour_Document_Export_Service {
 
     private function build_pdf_export( $tour, $itinerary, $mode ) {
         if ( ! class_exists( 'Dompdf\Dompdf' ) ) {
-            return new WP_Error( 'pdf_not_available', 'PDF export is not set up on this site. Please tell the site administrator that the PHP packages of Community Tours are missing.', array( 'status' => 500 ) );
+            return new WP_Error( 'pdf_not_available', __( 'PDF export is not set up on this site. Please tell the site administrator that the PHP packages of Community Tours are missing.', 'community-tour' ), array( 'status' => 500 ) );
         }
 
         $html = 'compact' === $mode
             ? $this->build_compact_pdf_html( $tour, $itinerary )
             : $this->build_visual_pdf_html( $tour, $itinerary );
         if ( strlen( $html ) > self::MAX_PDF_HTML_BYTES ) {
-            return new WP_Error( 'export_too_large', 'This tour is too large for a PDF. Please use the text export instead.', array( 'status' => 413 ) );
+            return new WP_Error( 'export_too_large', __( 'This tour is too large for a PDF. Please use the text export instead.', 'community-tour' ), array( 'status' => 413 ) );
         }
 
         $dompdf = new Dompdf\Dompdf();
@@ -281,7 +319,8 @@ class Community_Tour_Tour_Document_Export_Service {
 
         foreach ( $itinerary as $day ) {
             $title = ! empty( $day['date_string'] ) ? $day['date_string'] . ' | ' . $day['title'] : $day['title'];
-            $html .= '<h2>Day ' . $day['day_number'] . ': ' . esc_html( $title ) . '</h2>';
+            /* translators: 1: number of the day, 2: its title */
+            $html .= '<h2>' . esc_html( sprintf( __( 'Day %1$s: %2$s', 'community-tour' ), $day['day_number'], $title ) ) . '</h2>';
             if ( ! empty( $day['description'] ) ) {
                 $html .= '<div class="desc">' . wp_kses_post( $day['description'] ) . '</div>';
             }
@@ -412,28 +451,30 @@ class Community_Tour_Tour_Document_Export_Service {
         if ( ! empty( $tour['year'] ) ) {
             $meta_parts[] = (string) $tour['year'];
         }
-        $meta_parts[] = count( $itinerary ) . ' day itinerary';
+        /* translators: %s: number of days */
+        $meta_parts[] = sprintf( _n( '%s day itinerary', '%s day itinerary', count( $itinerary ), 'community-tour' ), count( $itinerary ) );
         if ( $total_stops > 0 ) {
-            $meta_parts[] = $total_stops . ' featured stops';
+            /* translators: %s: number of stops */
+            $meta_parts[] = sprintf( _n( '%s featured stop', '%s featured stops', $total_stops, 'community-tour' ), $total_stops );
         }
 
         $description = $this->get_pdf_text_excerpt( isset( $tour['description'] ) ? $tour['description'] : '', 70 );
 
         $stats = array(
             array(
-                'label' => 'Days',
+                'label' => __( 'Days', 'community-tour' ),
                 'value' => (string) count( $itinerary ),
             ),
             array(
-                'label' => 'Stops',
+                'label' => __( 'Stops', 'community-tour' ),
                 'value' => (string) $total_stops,
             ),
         );
 
         $route_distance = isset( $tour['route_distance'] ) ? (float) $tour['route_distance'] : 0;
         $stats[] = array(
-            'label' => $route_distance > 0 ? 'Route' : 'Style',
-            'value' => $route_distance > 0 ? $this->format_pdf_distance( $route_distance ) : 'Brochure',
+            'label' => $route_distance > 0 ? __( 'Route', 'community-tour' ) : __( 'Style', 'community-tour' ),
+            'value' => $route_distance > 0 ? $this->format_pdf_distance( $route_distance ) : __( 'Brochure', 'community-tour' ),
         );
 
         $highlight_labels = array();
@@ -452,7 +493,7 @@ class Community_Tour_Tour_Document_Export_Service {
 
         $html = '<table class="tour-cover page-break"' . $cover_style . ' cellpadding="0" cellspacing="0"><tr><td class="tour-cover-cell">';
         $html .= '<div class="cover-panel">';
-        $html .= '<div class="cover-kicker">Visual Tour Brochure</div>';
+        $html .= '<div class="cover-kicker">' . esc_html__( 'Visual Tour Brochure', 'community-tour' ) . '</div>';
         $html .= '<div class="cover-title">' . esc_html( $tour['name'] ) . '</div>';
 
         $html .= '<div class="cover-meta">' . implode( ' | ', array_map( 'esc_html', $meta_parts ) ) . '</div>';
@@ -473,7 +514,8 @@ class Community_Tour_Tour_Document_Export_Service {
         $html .= '</tr></table>';
 
         if ( ! empty( $highlight_labels ) ) {
-            $html .= '<div class="cover-footer">Highlights: ' . esc_html( implode( ' | ', $highlight_labels ) ) . '</div>';
+            /* translators: %s: names of places or stops */
+            $html .= '<div class="cover-footer">' . esc_html( sprintf( __( 'Highlights: %s', 'community-tour' ), implode( ' | ', $highlight_labels ) ) ) . '</div>';
         }
 
         $html .= '</div></td></tr></table>';
@@ -484,7 +526,7 @@ class Community_Tour_Tour_Document_Export_Service {
     private function render_visual_pdf_day_header( $day ) {
         $day_image = $this->get_pdf_day_image_url( $day );
         $header_style = ! empty( $day_image ) ? ' style="' . esc_attr( "background-image: url('" . $day_image . "');" ) . '"' : '';
-        $day_title = ! empty( $day['title'] ) ? $day['title'] : 'Itinerary Highlights';
+        $day_title = ! empty( $day['title'] ) ? $day['title'] : __( 'Itinerary Highlights', 'community-tour' );
         $day_subtitle = ! empty( $day['date_string'] ) ? $day['date_string'] : '';
         $summary = $this->get_pdf_text_excerpt( isset( $day['description'] ) ? $day['description'] : '', 34 );
 
@@ -502,14 +544,16 @@ class Community_Tour_Tour_Document_Export_Service {
             }
 
             if ( ! empty( $day_highlights ) ) {
-                $summary = $this->get_pdf_text_excerpt( 'Highlights: ' . implode( ' | ', $day_highlights ), 18 );
+                /* translators: %s: names of places or stops */
+                $summary = $this->get_pdf_text_excerpt( sprintf( __( 'Highlights: %s', 'community-tour' ), implode( ' | ', $day_highlights ) ), 18 );
             }
         }
 
         $html = '<table class="day-header"' . $header_style . ' cellpadding="0" cellspacing="0"><tr><td class="day-header-cell">';
         $html .= '<table width="100%" cellpadding="0" cellspacing="0"><tr>';
         $html .= '<td width="78%" valign="bottom">';
-        $html .= '<div class="day-kicker">Day ' . esc_html( (string) $day['day_number'] ) . '</div>';
+        /* translators: %s: number of the day */
+        $html .= '<div class="day-kicker">' . esc_html( sprintf( __( 'Day %s', 'community-tour' ), $day['day_number'] ) ) . '</div>';
         $html .= '<div class="day-title">' . esc_html( $day_title ) . '</div>';
 
         if ( '' !== $day_subtitle ) {
@@ -521,7 +565,9 @@ class Community_Tour_Tour_Document_Export_Service {
         }
 
         $html .= '</td>';
-        $html .= '<td width="22%" valign="bottom" align="right"><div class="day-chip">' . esc_html( 1 === count( $day['stops'] ) ? '1 stop' : count( $day['stops'] ) . ' stops' ) . '</div></td>';
+        /* translators: %s: number of stops */
+        $stop_count = sprintf( _n( '%s stop', '%s stops', count( $day['stops'] ), 'community-tour' ), count( $day['stops'] ) );
+        $html .= '<td width="22%" valign="bottom" align="right"><div class="day-chip">' . esc_html( $stop_count ) . '</div></td>';
         $html .= '</tr></table>';
         $html .= '</td></tr></table>';
 
@@ -556,13 +602,14 @@ class Community_Tour_Tour_Document_Export_Service {
             $transit_html = '';
             if ( $transport ) {
                 $notes = $this->get_pdf_text_excerpt( $transport['notes'], 18 );
-                $transit_html = '<div class="stop-footer"><strong>Next:</strong> ' . esc_html( $transport['summary'] . ( '' !== $notes ? ' - ' . $notes : '' ) ) . '</div>';
+                $transit_html = '<div class="stop-footer"><strong>' . esc_html__( 'Next:', 'community-tour' ) . '</strong> ' . esc_html( $transport['summary'] . ( '' !== $notes ? ' - ' . $notes : '' ) ) . '</div>';
             }
 
             $html = '<div class="stop-card">';
             $html .= $media_html;
             $html .= '<div class="stop-card-body">';
-            $html .= '<div class="stop-chip">Stop ' . esc_html( isset( $stop['marker_label'] ) ? (string) $stop['marker_label'] : '' ) . '</div>';
+            /* translators: %s: number of the stop */
+            $html .= '<div class="stop-chip">' . esc_html( sprintf( __( 'Stop %s', 'community-tour' ), $stop['marker_label'] ?? '' ) ) . '</div>';
             $html .= '<div class="stop-title">' . esc_html( $stop['title'] ) . '</div>';
             $html .= $meta_html;
             $html .= $desc_html;
@@ -574,10 +621,12 @@ class Community_Tour_Tour_Document_Export_Service {
 
         $meta = array();
         if ( $time ) {
-            $meta[] = 'Time: ' . esc_html( $time );
+            /* translators: %s: time, or start and end time */
+            $meta[] = esc_html( sprintf( __( 'Time: %s', 'community-tour' ), $time ) );
         }
         if ( ! empty( $stop['location'] ) ) {
-            $meta[] = 'Location: ' . esc_html( $stop['location'] );
+            /* translators: %s: name of a place */
+            $meta[] = esc_html( sprintf( __( 'Location: %s', 'community-tour' ), $stop['location'] ) );
         }
 
         $meta_html = '';
@@ -594,14 +643,16 @@ class Community_Tour_Tour_Document_Export_Service {
             $desc_html .= '<div class="desc"><strong>' . esc_html( $section['title'] ?? '' ) . '</strong><br>' . wp_kses_post( $section['content'] ?? '' ) . '</div>';
         }
         foreach ( $this->visible_documents( $stop ) as $document ) {
-            $desc_html .= '<div class="stop-meta">Document: <a href="' . esc_url( $document['url'] ) . '">' . esc_html( $document['title'] ?: $document['url'] ) . '</a></div>';
+            $link = '<a href="' . esc_url( $document['url'] ) . '">' . esc_html( $document['title'] ?: $document['url'] ) . '</a>';
+            /* translators: %s: link to the document */
+            $desc_html .= '<div class="stop-meta">' . sprintf( esc_html__( 'Document: %s', 'community-tour' ), $link ) . '</div>';
         }
 
         $transit_html = '';
         if ( $transport ) {
-            $transit_html = '<div class="transit"><strong>Travel to Next Stop:</strong> ' . esc_html( $transport['summary'] );
+            $transit_html = '<div class="transit"><strong>' . esc_html__( 'Travel to Next Stop:', 'community-tour' ) . '</strong> ' . esc_html( $transport['summary'] );
             if ( '' !== $transport['notes'] ) {
-                $transit_html .= '<br><em>Notes:</em> ' . nl2br( esc_html( $transport['notes'] ) );
+                $transit_html .= '<br><em>' . esc_html__( 'Notes:', 'community-tour' ) . '</em> ' . nl2br( esc_html( $transport['notes'] ) );
             }
             $transit_html .= '</div>';
         }
@@ -769,8 +820,7 @@ class Community_Tour_Tour_Document_Export_Service {
             return '';
         }
 
-        return $distance >= 10
-            ? number_format_i18n( $distance, 0 ) . ' km'
-            : number_format_i18n( $distance, 1 ) . ' km';
+        /* translators: %s: distance in kilometres */
+        return sprintf( __( '%s km', 'community-tour' ), number_format_i18n( $distance, $distance >= 10 ? 0 : 1 ) );
     }
 }

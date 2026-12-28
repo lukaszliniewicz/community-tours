@@ -5,6 +5,7 @@ import { useToast } from '../../context/ToastContext';
 import { useTourStore } from '../../store/tourStore';
 import Icon from '../Icon';
 import { useDialog } from '../ui/useDialog';
+import { __ } from '../../i18n';
 
 export default function MapContextMenu({ isMobile }) {
   const mapClickLocation = useTourStore((state) => state.mapClickLocation);
@@ -42,7 +43,7 @@ export default function MapContextMenu({ isMobile }) {
   };
 
   const saveBookmark = async () => {
-    const title = prompt('Name for this place:', 'My place');
+    const title = prompt(__('Name for this place:'), __('My place'));
     if (title) {
       try {
         const result = await apiPost(`tours/${tourDetails.id}/bookmarks`, {
@@ -54,10 +55,10 @@ export default function MapContextMenu({ isMobile }) {
           useTourStore.setState((state) => ({
             bookmarks: [result, ...state.bookmarks],
           }));
-          addToast('Saved to your bookmarks.', 'success');
+          addToast(__('Saved to your bookmarks.'), 'success');
         }
       } catch (error) {
-        addToast(error.message || 'The place was not saved.', 'error');
+        addToast(error.message || __('The place was not saved.'), 'error');
       }
     }
     setMapClickLocation(null);
@@ -67,7 +68,7 @@ export default function MapContextMenu({ isMobile }) {
     <div
       ref={menuRef}
       role="dialog"
-      aria-label="This place on the map"
+      aria-label={__('This place on the map')}
       tabIndex={-1}
       className="outline-none fixed z-[1000001] w-64 rounded-2xl border border-slate-200 bg-white/95 p-2 shadow-2xl backdrop-blur-xl"
       style={getMenuStyle()}
@@ -78,7 +79,7 @@ export default function MapContextMenu({ isMobile }) {
           setStoryModalItem({
             isCustomLocation: true,
             latlng: mapClickLocation.latlng,
-            title: 'A place on the map',
+            title: __('A place on the map'),
             openAddStory: true,
           });
           setMapClickLocation(null);
@@ -86,7 +87,7 @@ export default function MapContextMenu({ isMobile }) {
         className="flex min-h-12 w-full items-center gap-3 rounded-xl px-3 text-left text-base font-bold text-slate-800 transition-colors hover:bg-slate-100"
       >
         <Icon name="comments" className="w-4 text-center" />
-        Add story here
+        {__('Add story here')}
       </button>
       {isLoggedIn && (
         <button
@@ -94,7 +95,7 @@ export default function MapContextMenu({ isMobile }) {
           className="flex min-h-12 w-full items-center gap-3 rounded-xl px-3 text-left text-base font-bold text-slate-800 transition-colors hover:bg-slate-100"
         >
           <Icon name="bookmark" className="w-4 text-center" />
-          Bookmark this place
+          {__('Bookmark this place')}
         </button>
       )}
       <button
@@ -109,7 +110,7 @@ export default function MapContextMenu({ isMobile }) {
         className="flex min-h-12 w-full items-center gap-3 rounded-xl px-3 text-left text-base font-bold text-slate-800 transition-colors hover:bg-slate-100"
       >
         <Icon name="map-location-dot" className="w-4 text-center" />
-        Open in Google Maps
+        {__('Open in Google Maps')}
       </button>
     </div>
   );

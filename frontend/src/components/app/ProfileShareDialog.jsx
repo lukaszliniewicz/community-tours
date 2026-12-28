@@ -7,6 +7,7 @@ import { isEnabled } from '../LinkCopyMenu';
 import DialogHeader from '../ui/DialogHeader';
 import { useDialog } from '../ui/useDialog';
 import { buildProfileLink, stopProfileSharing } from './profileLink';
+import { __ } from '../../i18n';
 
 /** What a link to the signed-in traveller's own stories shows, and a way to take it back. */
 export default function ProfileShareDialog({ onClose }) {
@@ -28,7 +29,7 @@ export default function ProfileShareDialog({ onClose }) {
       if (message) addToast(message, 'success');
       onClose();
     } catch (error) {
-      addToast(error?.message || 'The link could not be changed. Please try again.', 'error');
+      addToast(error?.message || __('The link could not be changed. Please try again.'), 'error');
       setBusy(false);
     }
   };
@@ -37,16 +38,16 @@ export default function ProfileShareDialog({ onClose }) {
     tourDetails?.name,
   );
   const replaceLink = async () => {
-    if (await confirmAction('The link you shared before will stop working.', 'Make a new link', 'Make a new link')) {
+    if (await confirmAction(__('The link you shared before will stop working.'), __('Make a new link'), __('Make a new link'))) {
       await run(
         () => share(true),
-        (result) => `${result === 'copied' ? 'New link copied. ' : ''}The old link no longer works.`,
+        (result) => (result === 'copied' ? __('New link copied. The old link no longer works.') : __('The old link no longer works.')),
       );
     }
   };
   const stopSharing = async () => {
-    if (await confirmAction('Nobody will be able to open the link you shared.', 'Stop sharing', 'Stop sharing')) {
-      await run(() => stopProfileSharing(tourDetails), 'Your stories are no longer shared.');
+    if (await confirmAction(__('Nobody will be able to open the link you shared.'), __('Stop sharing'), __('Stop sharing'))) {
+      await run(() => stopProfileSharing(tourDetails), __('Your stories are no longer shared.'));
     }
   };
 
@@ -63,13 +64,13 @@ export default function ProfileShareDialog({ onClose }) {
         tabIndex={-1}
         className="relative z-10 flex max-h-[90dvh] w-full max-w-sm flex-col overflow-hidden rounded-2xl bg-white shadow-2xl outline-none"
       >
-        <DialogHeader id="ct-share-profile-title" onClose={onClose}>Share my stories</DialogHeader>
+        <DialogHeader id="ct-share-profile-title" onClose={onClose}>{__('Share my stories')}</DialogHeader>
         <div className="overflow-y-auto p-5">
         <p className="text-base leading-relaxed text-slate-700">
           {isEnabled(tourDetails?.token_links_enabled)
-            ? 'People with the link see a page with your stories and photos, without the rest of the tour.'
-            : 'The link opens a page with your stories and photos. Only people who can see this tour can open it.'}
-          {' '}Stories only for participants are not on it.
+            ? __('People with the link see a page with your stories and photos, without the rest of the tour.')
+            : __('The link opens a page with your stories and photos. Only people who can see this tour can open it.')}
+          {' '}{__('Stories only for participants are not on it.')}
         </p>
         <label className="my-4 flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 p-3">
           <input
@@ -79,23 +80,23 @@ export default function ProfileShareDialog({ onClose }) {
             onChange={(event) => setIncludePlaces(event.target.checked)}
           />
           <span className="text-sm text-slate-700">
-            <span className="block font-bold">Include places I saved on the map</span>
-            They can show where you stay or go on your own.
+            <span className="block font-bold">{__('Include places I saved on the map')}</span>
+            {__('They can show where you stay or go on your own.')}
           </span>
         </label>
         <button
           type="button"
           data-autofocus
           disabled={busy}
-          onClick={() => run(() => share(), (result) => result === 'copied' && 'Link copied.')}
+          onClick={() => run(() => share(), (result) => result === 'copied' && __('Link copied.'))}
           className="min-h-11 w-full rounded-xl bg-indigo-600 px-4 font-bold text-white transition-colors hover:bg-indigo-700 disabled:opacity-60"
         >
-          {hasShareSheet() ? 'Share link' : 'Copy link'}
+          {hasShareSheet() ? __('Share link') : __('Copy link')}
         </button>
         {isShared && (
           <div className="mt-3 flex gap-2">
-            <button type="button" disabled={busy} onClick={replaceLink} className={secondary}>Make a new link</button>
-            <button type="button" disabled={busy} onClick={stopSharing} className={secondary}>Stop sharing</button>
+            <button type="button" disabled={busy} onClick={replaceLink} className={secondary}>{__('Make a new link')}</button>
+            <button type="button" disabled={busy} onClick={stopSharing} className={secondary}>{__('Stop sharing')}</button>
           </div>
         )}
         </div>

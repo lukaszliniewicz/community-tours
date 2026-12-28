@@ -2,6 +2,7 @@ import React from 'react';
 
 import { useTourStore } from '../../store/tourStore';
 import Icon from '../Icon';
+import { __ } from '../../i18n';
 
 function getPhoneHref(phone) {
   const cleaned = String(phone || '').replace(/[^\d+]/g, '');
@@ -28,7 +29,7 @@ export default function TourAccommodationPanel({
   return (
     <div className="max-w-3xl mx-auto space-y-6">
       <div>
-        <h2 className="text-2xl font-bold text-slate-800">Accommodation</h2>
+        <h2 className="text-2xl font-bold text-slate-800">{__('Accommodation')}</h2>
       </div>
 
       {accommodationEntries.length > 0 ? (
@@ -57,7 +58,7 @@ export default function TourAccommodationPanel({
                         <div className="flex gap-3">
                           <Icon name="location-dot" className="mt-0.5 w-4 text-slate-600" />
                           <div>
-                            <div className="text-sm text-slate-600">Where exactly</div>
+                            <div className="text-sm text-slate-600">{__('Where exactly')}</div>
                             <div className="font-bold text-slate-800">{entry.locationDetail}</div>
                           </div>
                         </div>
@@ -66,7 +67,7 @@ export default function TourAccommodationPanel({
                         <div className="flex gap-3">
                           <Icon name="map-location-dot" className="mt-0.5 w-4 text-slate-600" />
                           <div>
-                            <div className="text-sm text-slate-600">Address</div>
+                            <div className="text-sm text-slate-600">{__('Address')}</div>
                             <div className="font-bold leading-snug text-slate-800">{entry.address}</div>
                           </div>
                         </div>
@@ -100,7 +101,7 @@ export default function TourAccommodationPanel({
                     onClick={() => onOpenStop(entry.stop)}
                     className="inline-flex min-h-11 items-center rounded-lg border border-slate-300 bg-white px-4 text-sm font-bold text-slate-700 transition-colors hover:bg-slate-100"
                   >
-                    Open stop
+                    {__('Open stop')}
                   </button>
                   {mapHref && (
                     <a
@@ -109,7 +110,7 @@ export default function TourAccommodationPanel({
                       rel="noreferrer"
                       className="inline-flex min-h-11 items-center rounded-lg border border-slate-300 bg-white px-4 text-sm font-bold text-slate-700 transition-colors hover:bg-slate-100"
                     >
-                      <Icon name="map-location-dot" className="mr-1.5" />Google Maps
+                      <Icon name="map-location-dot" className="mr-1.5" />{__('Google Maps')}
                     </a>
                   )}
                   {entry.website && (
@@ -119,7 +120,7 @@ export default function TourAccommodationPanel({
                       rel="noreferrer"
                       className="inline-flex min-h-11 items-center rounded-lg border border-slate-300 bg-white px-4 text-sm font-bold text-slate-700 transition-colors hover:bg-slate-100"
                     >
-                      <Icon name="globe" className="mr-1.5" />Website
+                      <Icon name="globe" className="mr-1.5" />{__('Website')}
                     </a>
                   )}
                 </div>
@@ -132,11 +133,11 @@ export default function TourAccommodationPanel({
           <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-slate-100 text-slate-600">
             <Icon name="bed" className="text-xl" />
           </div>
-          <h3 className="font-black text-slate-800">No accommodation listed</h3>
+          <h3 className="font-black text-slate-800">{__('No accommodation listed')}</h3>
           <p className="mt-1 text-sm text-slate-600">
             {canEdit
-              ? 'Stops of the type Accommodation appear here. Travellers see this tab once there is one.'
-              : 'The organiser has not added any accommodation to this tour.'}
+              ? __('Stops of the type Accommodation appear here. Travellers see this tab once there is one.')
+              : __('The organiser has not added any accommodation to this tour.')}
           </p>
         </div>
       )}

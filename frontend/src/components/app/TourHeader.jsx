@@ -8,8 +8,7 @@ import Icon from '../Icon';
 import LinkCopyMenu from '../LinkCopyMenu';
 import { useShowToday } from './useShowToday';
 import { useTourSharing } from './useTourSharing';
-
-const count = (number, noun) => `${number} ${noun}${number === 1 ? '' : 's'}`;
+import { __, _n, sprintf } from '../../i18n';
 
 export default function TourHeader({
   layout,
@@ -35,7 +34,10 @@ export default function TourHeader({
   // A phone has no room for these beside the card of a stop. Its menu has them too.
   const isCardOpen = layout === 'map-only' && activeStep !== null && activeStep !== undefined;
 
-  const summary = `${count(itinerary.length, 'day')}, ${count(visibleStopCount, 'stop')}`;
+  const summary = [
+    sprintf(_n('%d day', '%d days', itinerary.length), itinerary.length),
+    sprintf(_n('%d stop', '%d stops', visibleStopCount), visibleStopCount),
+  ].join(', ');
   const pill = 'pointer-events-auto inline-flex min-h-11 items-center rounded-full border border-white/50 bg-white/95 px-4 text-sm font-bold text-slate-800 shadow-lg transition-colors hover:bg-white';
 
   return (
@@ -46,7 +48,7 @@ export default function TourHeader({
         className="pointer-events-auto w-[calc(100%-10.5rem)] min-w-0 rounded-2xl border border-white/50 bg-white/95 px-4 py-2 text-left shadow-lg transition-colors hover:bg-white md:w-fit"
       >
         <h1 className="truncate text-sm font-bold leading-tight text-slate-800 md:line-clamp-2 md:whitespace-normal md:text-2xl">
-          {tourDetails?.name || 'Tour'}
+          {tourDetails?.name || __('Tour')}
         </h1>
         <span className="mt-0.5 flex items-center text-xs font-semibold text-slate-600 md:mt-1 md:text-sm">
           <span className="truncate">
@@ -61,21 +63,21 @@ export default function TourHeader({
       <div className={`flex w-max gap-2 ${isCardOpen ? 'max-md:hidden' : ''}`}>
         {showToday && (
           <button type="button" onClick={showToday} className={pill}>
-            <Icon name="calendar-day" className="mr-2 text-indigo-600" /> Today
+            <Icon name="calendar-day" className="mr-2 text-indigo-600" /> {__('Today')}
           </button>
         )}
         {/* With one thing to share there is nothing to choose. */}
         {canShareTour && !canShareStories && (
-          <LinkCopyMenu accessOnly buildUrl={() => shareBaseUrl()} buttonClassName={pill} iconClassName="mr-2 text-indigo-600" buttonLabel="Share" />
+          <LinkCopyMenu accessOnly buildUrl={() => shareBaseUrl()} buttonClassName={pill} iconClassName="mr-2 text-indigo-600" buttonLabel={__('Share')} />
         )}
         {canShareTour && canShareStories && (
           <button type="button" onClick={onShare} className={pill}>
-            <Icon name="share-nodes" className="mr-2 text-indigo-600" /> Share
+            <Icon name="share-nodes" className="mr-2 text-indigo-600" /> {__('Share')}
           </button>
         )}
         {canEdit && (
           <button type="button" onClick={onOpenCreator} className={`${pill} max-md:hidden`}>
-            <Icon name="pen-to-square" className="mr-2 text-indigo-600" /> Edit this tour
+            <Icon name="pen-to-square" className="mr-2 text-indigo-600" /> {__('Edit this tour')}
           </button>
         )}
       </div>

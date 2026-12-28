@@ -11,6 +11,7 @@ import FormError from './FormError';
 import { explainFailedPost, hasVisibleContent } from './storyContent';
 import StoryUploader from './StoryUploader';
 import { useFailedUploads } from './useFailedUploads';
+import { __, sprintf } from '../../i18n';
 
 /** Render it with the story's id as its key, so a draft stays with its story. */
 export default function ReplyForm({ onDone, story }) {
@@ -50,14 +51,14 @@ export default function ReplyForm({ onDone, story }) {
     setContent('');
     setMedia([]);
     setIsPosting(false);
-    addToast('Reply posted.', 'success');
+    addToast(__('Reply posted.'), 'success');
     void refreshStories([story.id]);
     if (isOpen.current) onDone?.();
   };
 
   return (
     <div className="space-y-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-      <h5 className="text-sm font-bold text-slate-800">Write a reply</h5>
+      <h5 className="text-sm font-bold text-slate-800">{__('Write a reply')}</h5>
       <RichTextEditor value={content} onChange={setContent} minHeight="80px" tourId={tourId} />
       <StoryUploader onBusyChange={setIsUploading} onFailedChange={setFailedCount} setMedia={setMedia} />
       {media.length > 0 && (
@@ -71,7 +72,7 @@ export default function ReplyForm({ onDone, story }) {
                 type="button"
                 onClick={() => setMedia((current) => current.filter((other) => other !== item))}
                 className="absolute right-0 top-0 flex h-11 w-11 items-center justify-center rounded-bl-lg bg-slate-900/70 text-white"
-                aria-label={`Remove photo ${index + 1}`}
+                aria-label={sprintf(__('Remove photo %s'), index + 1)}
               >
                 <Icon name="xmark" />
               </button>
@@ -87,7 +88,7 @@ export default function ReplyForm({ onDone, story }) {
             onClick={async () => { if (isBlank || await confirmDiscard()) onDone(); }}
             className="min-h-11 rounded-lg px-4 text-sm font-bold text-slate-600 hover:bg-slate-100"
           >
-            Cancel
+            {__('Cancel')}
           </button>
         )}
         <button
@@ -96,7 +97,7 @@ export default function ReplyForm({ onDone, story }) {
           disabled={isPosting || isUploading || isBlank}
           className="flex min-h-11 items-center rounded-lg bg-indigo-600 px-6 text-sm font-bold text-white shadow-sm transition-colors hover:bg-indigo-700 disabled:opacity-50"
         >
-          {isPosting ? 'Posting...' : isUploading ? 'Uploading...' : 'Reply'}
+          {isPosting ? __('Posting...') : isUploading ? __('Uploading...') : __('Reply')}
         </button>
       </div>
     </div>

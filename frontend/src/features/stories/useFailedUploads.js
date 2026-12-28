@@ -1,6 +1,7 @@
 import { useState } from 'react';
 
 import { useToast } from '../../context/ToastContext';
+import { __, _n, sprintf } from '../../i18n';
 
 /** Asks before a story goes out without the files that did not upload. */
 export function useFailedUploads() {
@@ -8,8 +9,8 @@ export function useFailedUploads() {
   const [failedCount, setFailedCount] = useState(0);
 
   const confirmWithoutFailed = async () => failedCount === 0 || confirmAction(
-    `${failedCount} ${failedCount === 1 ? 'file' : 'files'} did not upload. Go on without ${failedCount === 1 ? 'it' : 'them'}?`,
-    'Some files are missing', 'Go on without',
+    sprintf(_n('%d file did not upload. Go on without it?', '%d files did not upload. Go on without them?', failedCount), failedCount),
+    __('Some files are missing'), __('Go on without'),
   );
   return { confirmWithoutFailed, setFailedCount };
 }

@@ -1,4 +1,5 @@
 import { parseCreatorJson } from './tourCreatorModel.js';
+import { __ } from '../../../i18n.js';
 
 /*
  * What an organiser draws over the map: texts, and shapes. The map's drawing tools hold only the
@@ -47,17 +48,30 @@ export function getDrawingRemover(drawings, index) {
     };
 }
 
-const SHAPE_NAMES = {
-    LineString: 'Line',
-    MultiLineString: 'Line',
-    Polygon: 'Area',
-    MultiPolygon: 'Area'
+const SHAPE_KINDS = {
+    LineString: 'line',
+    MultiLineString: 'line',
+    Polygon: 'area',
+    MultiPolygon: 'area'
 };
 
+const KIND_NAMES = {
+    line: __('Line'),
+    area: __('Area'),
+    circle: __('Circle'),
+    point: __('Point'),
+    shape: __('Shape')
+};
+
+/** For a shape, not for a text. */
+export function getShapeKind(feature) {
+    if (feature.geometry.type === 'Point') return Number(feature.properties?.radius) > 0 ? 'circle' : 'point';
+    return SHAPE_KINDS[feature.geometry.type] || 'shape';
+}
+
 export function describeDrawing(feature) {
-    if (isTextDrawing(feature)) return String(feature.properties.text || 'Text');
-    if (feature.geometry.type === 'Point') return Number(feature.properties?.radius) > 0 ? 'Circle' : 'Point';
-    return SHAPE_NAMES[feature.geometry.type] || 'Shape';
+    if (isTextDrawing(feature)) return String(feature.properties.text || __('Text'));
+    return KIND_NAMES[getShapeKind(feature)];
 }
 
 /** Every place a drawing touches, as [latitude, longitude], to show it on the map. */

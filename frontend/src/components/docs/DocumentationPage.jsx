@@ -5,6 +5,7 @@ import { getDocsTracks, mediaArrayToMap, parseDocsMarkdown } from '../../utils/d
 import AnnotationOverlay, { hasAnnotations } from '../AnnotationOverlay';
 import Icon from '../Icon';
 import { useDialog } from '../ui/useDialog';
+import { __, sprintf } from '../../i18n';
 
 const DOCS_ZOOM_SIZES = [100, 150, 250, 400];
 
@@ -20,31 +21,31 @@ const getDocsVideoPosterUrl = (item, placeholder) => item?.poster_url || placeho
 
 const CALLOUTS = {
     note: {
-        label: 'Note',
+        label: __('Note'),
         icon: 'circle-info',
         className: 'border-sky-200 bg-sky-50 text-sky-950',
         iconClassName: 'text-sky-600'
     },
     tip: {
-        label: 'Tip',
+        label: __('Tip'),
         icon: 'lightbulb',
         className: 'border-emerald-200 bg-emerald-50 text-emerald-950',
         iconClassName: 'text-emerald-600'
     },
     important: {
-        label: 'Important',
+        label: __('Important'),
         icon: 'diamond',
         className: 'border-violet-200 bg-violet-50 text-violet-950',
         iconClassName: 'text-violet-600'
     },
     warning: {
-        label: 'Warning',
+        label: __('Warning'),
         icon: 'triangle-exclamation',
         className: 'border-amber-200 bg-amber-50 text-amber-950',
         iconClassName: 'text-amber-600'
     },
     caution: {
-        label: 'Caution',
+        label: __('Caution'),
         icon: 'circle-exclamation',
         className: 'border-rose-200 bg-rose-50 text-rose-950',
         iconClassName: 'text-rose-600'
@@ -321,8 +322,8 @@ const MediaBlock = ({ media, placeholder, placeholderId, preview = false, onImag
                 <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
                     <Icon name="image" className="text-xl" />
                 </div>
-                <div className="font-bold text-slate-700">Media slot waiting for upload</div>
-                <div className="mt-1 font-mono text-xs text-slate-400">{`{{media:${placeholderId}}}`}</div>
+                <div className="font-bold text-slate-700">{__('Media slot waiting for upload')}</div>
+                <div className="mt-1 font-mono text-xs text-slate-400">{sprintf(__('{{media:%s}}'), placeholderId)}</div>
                 {caption && <div className="mx-auto mt-3 max-w-xl text-sm leading-6 text-slate-500">{caption}</div>}
             </div>
         );
@@ -357,14 +358,14 @@ const MediaBlock = ({ media, placeholder, placeholderId, preview = false, onImag
                     </span>
                     {canOpenImage && (
                         <span className="absolute bottom-3 right-3 rounded-full bg-slate-950/80 px-3 py-1.5 text-xs font-bold text-white opacity-0 shadow-lg transition-opacity group-hover:opacity-100">
-                            <Icon name="up-right-and-down-left-from-center" className="mr-1.5" /> Open
+                            <Icon name="up-right-and-down-left-from-center" className="mr-1.5" /> {__('Open')}
                         </span>
                     )}
                 </button>
             )}
             {(caption || preview) && (
                 <figcaption className="border-t border-slate-100 px-5 py-3 text-sm text-slate-600">
-                    {caption || <span className="font-mono text-xs text-slate-400">{`{{media:${placeholderId}}}`}</span>}
+                    {caption || <span className="font-mono text-xs text-slate-400">{sprintf(__('{{media:%s}}'), placeholderId)}</span>}
                 </figcaption>
             )}
         </figure>
@@ -378,7 +379,7 @@ export const DocsMarkdownView = ({ markdown = '', media = {}, activeTrack = 'vie
     if (!visibleBlocks.length) {
         return (
             <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-slate-500">
-                No help content has been written for this track yet.
+                {__('No help content has been written for this track yet.')}
             </div>
         );
     }
@@ -470,7 +471,7 @@ const DocsToc = ({ parts, activeTrack }) => {
 
     return (
         <nav className="docs-sidebar-scrollbar sticky top-8 hidden max-h-[calc(100vh-4rem)] overflow-y-auto pr-2 lg:block">
-            <div className="mb-3 text-sm font-bold text-slate-600">On this page</div>
+            <div className="mb-3 text-sm font-bold text-slate-600">{__('On this page')}</div>
             <div className="space-y-1">
                 {toc.map((item, index) => (
                     <a
@@ -514,7 +515,7 @@ export default function DocumentationPage({ initialTourId = 0 }) {
                 setData(result);
                 setError('');
             })
-            .catch(err => setError(err.message || 'Help could not be loaded.'))
+            .catch(err => setError(err.message || __('Help could not be loaded.')))
             .finally(() => setLoading(false));
     }, [tourId]);
 
@@ -563,15 +564,15 @@ export default function DocumentationPage({ initialTourId = 0 }) {
 
     const parts = data?.parts || [];
     const shownTrack = tracks.includes(activeTrack) ? activeTrack : tracks[0];
-    const docsHeading = data?.settings?.heading || 'How to use the tours';
-    const docsIntro = data?.settings?.intro || 'For the people who travel, and for those who plan it.';
+    const docsHeading = data?.settings?.heading || __('How to use the tours');
+    const docsIntro = data?.settings?.intro || __('For the people who travel, and for those who plan it.');
 
     if (loading) {
         return (
             <div className="flex min-h-[55vh] items-center justify-center bg-transparent text-slate-600">
                 <div className="text-center">
                     <Icon name="circle-notch" className="animate-spin mb-4 text-4xl text-indigo-600" />
-                    <p className="font-bold">Loading help...</p>
+                    <p className="font-bold">{__('Loading help...')}</p>
                 </div>
             </div>
         );
@@ -606,14 +607,14 @@ export default function DocumentationPage({ initialTourId = 0 }) {
                                     aria-pressed={shownTrack === 'viewer'}
                                     className={`rounded-xl px-5 py-3 text-sm font-bold transition-all ${shownTrack === 'viewer' ? 'bg-slate-950 text-white shadow-lg' : 'bg-slate-100 text-slate-700 hover:bg-white hover:shadow-sm'}`}
                                 >
-                                    <Icon name="person-walking-luggage" className="mr-2" /> For travellers
+                                    <Icon name="person-walking-luggage" className="mr-2" /> {__('For travellers')}
                                 </button>
                                 <button
                                     onClick={() => setActiveTrack('creator')}
                                     aria-pressed={shownTrack === 'creator'}
                                     className={`rounded-xl px-5 py-3 text-sm font-bold transition-all ${shownTrack === 'creator' ? 'bg-slate-950 text-white shadow-lg' : 'bg-slate-100 text-slate-700 hover:bg-white hover:shadow-sm'}`}
                                 >
-                                    <Icon name="pen-ruler" className="mr-2" /> For organisers
+                                    <Icon name="pen-ruler" className="mr-2" /> {__('For organisers')}
                                 </button>
                             </div>
                         )}
@@ -629,7 +630,7 @@ export default function DocumentationPage({ initialTourId = 0 }) {
                             <article key={`${part.scope}-${part.tour_id}`} className="rounded-2xl border border-slate-200 bg-white px-4 py-6 shadow-sm sm:px-8 sm:py-10">
                                 {part.scope === 'tour' && (
                                     <div className="mb-8 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-bold text-amber-900">
-                                        <Icon name="route" className="mr-2" /> Extra guidance for this specific tour
+                                        <Icon name="route" className="mr-2" /> {__('Extra guidance for this specific tour')}
                                     </div>
                                 )}
                                 <DocsMarkdownView
@@ -651,17 +652,17 @@ export default function DocumentationPage({ initialTourId = 0 }) {
                     onClick={handleLightboxBackdropClick}
                     role="dialog"
                     aria-modal="true"
-                    aria-label={lightboxItem.caption || lightboxItem.alt_text || 'Picture'}
+                    aria-label={lightboxItem.caption || lightboxItem.alt_text || __('Picture')}
                     tabIndex={-1}
                 >
                     <div className="absolute left-1/2 top-4 z-10 flex -translate-x-1/2 items-center gap-1 rounded-full bg-white/10 p-1 text-white shadow-lg backdrop-blur">
-                        <button type="button" onClick={(event) => handleLightboxZoomControl(event, lightboxZoom + 1)} disabled={lightboxZoom >= DOCS_ZOOM_SIZES.length - 1} className="flex h-11 w-11 items-center justify-center rounded-full transition-colors hover:bg-white/15 disabled:opacity-35" aria-label="Zoom in">
+                        <button type="button" onClick={(event) => handleLightboxZoomControl(event, lightboxZoom + 1)} disabled={lightboxZoom >= DOCS_ZOOM_SIZES.length - 1} className="flex h-11 w-11 items-center justify-center rounded-full transition-colors hover:bg-white/15 disabled:opacity-35" aria-label={__('Zoom in')}>
                             <Icon name="magnifying-glass-plus" />
                         </button>
-                        <button type="button" onClick={(event) => handleLightboxZoomControl(event, lightboxZoom - 1)} disabled={lightboxZoom === 0} className="flex h-11 w-11 items-center justify-center rounded-full transition-colors hover:bg-white/15 disabled:opacity-35" aria-label="Zoom out">
+                        <button type="button" onClick={(event) => handleLightboxZoomControl(event, lightboxZoom - 1)} disabled={lightboxZoom === 0} className="flex h-11 w-11 items-center justify-center rounded-full transition-colors hover:bg-white/15 disabled:opacity-35" aria-label={__('Zoom out')}>
                             <Icon name="magnifying-glass-minus" />
                         </button>
-                        <button type="button" onClick={(event) => handleLightboxZoomControl(event, 0)} className="flex h-11 w-11 items-center justify-center rounded-full transition-colors hover:bg-white/15" aria-label="Fit image">
+                        <button type="button" onClick={(event) => handleLightboxZoomControl(event, 0)} className="flex h-11 w-11 items-center justify-center rounded-full transition-colors hover:bg-white/15" aria-label={__('Fit image')}>
                             <Icon name="compress" />
                         </button>
                     </div>
@@ -669,7 +670,7 @@ export default function DocumentationPage({ initialTourId = 0 }) {
                         type="button"
                         onClick={() => setLightboxItem(null)}
                         className="absolute right-4 top-4 z-10 flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-sm font-bold text-white backdrop-blur transition-colors hover:bg-white/20"
-                        aria-label="Close image"
+                        aria-label={__('Close image')}
                     >
                         <Icon name="xmark" />
                     </button>
@@ -683,7 +684,7 @@ export default function DocumentationPage({ initialTourId = 0 }) {
                             <div className="relative bg-slate-950">
                                 <img
                                     src={lightboxItem.file_url}
-                                    alt={lightboxItem.alt_text || lightboxItem.caption || 'Help image'}
+                                    alt={lightboxItem.alt_text || lightboxItem.caption || __('Help image')}
                                     onClick={handleLightboxImageClick}
                                     draggable={false}
                                     onDragStart={event => event.preventDefault()}

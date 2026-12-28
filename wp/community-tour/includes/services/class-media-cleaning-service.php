@@ -97,7 +97,7 @@ class Community_Tour_Media_Cleaning_Service {
         }
         return '' !== $clean
             ? $clean
-            : new WP_Error( 'unreadable_image', 'This photo is damaged and cannot be shown.', array( 'status' => 404 ) );
+            : new WP_Error( 'unreadable_image', __( 'This photo is damaged and cannot be shown.', 'community-tour' ), array( 'status' => 404 ) );
     }
 
     /**
@@ -266,7 +266,7 @@ class Community_Tour_Media_Cleaning_Service {
     public static function video_ranges_to_blank( $path ) {
         $handle = fopen( $path, 'rb' );
         if ( ! $handle ) {
-            return new WP_Error( 'missing_file', 'This video could not be read.', array( 'status' => 404 ) );
+            return new WP_Error( 'missing_file', __( 'This video could not be read.', 'community-tour' ), array( 'status' => 404 ) );
         }
         $ranges = array();
         $size = (int) filesize( $path );
@@ -280,7 +280,7 @@ class Community_Tour_Media_Cleaning_Service {
             if ( 'moov' === $box['type'] ) {
                 if ( $box['size'] > self::MAX_VIDEO_INDEX_BYTES ) {
                     fclose( $handle );
-                    return new WP_Error( 'unreadable_video', 'This video cannot be shown.', array( 'status' => 404 ) );
+                    return new WP_Error( 'unreadable_video', __( 'This video cannot be shown.', 'community-tour' ), array( 'status' => 404 ) );
                 }
                 fseek( $handle, $offset );
                 $index = (string) stream_get_contents( $handle, $box['size'] );

@@ -15,6 +15,7 @@ import {
 import { useDialog } from './ui/useDialog';
 import { getAnnotationElements, renderAnnotationElement } from './AnnotationOverlay';
 import Icon from './Icon';
+import { __, sprintf } from '../i18n';
 
 const createElementId = () => `ann_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
 
@@ -156,18 +157,22 @@ function getTextBoxMetrics(el) {
 }
 
 const COLOURS = [
-    ['#ef4444', 'Red'], ['#f59e0b', 'Amber'], ['#10b981', 'Green'],
-    ['#3b82f6', 'Blue'], ['#ffffff', 'White'], ['#000000', 'Black'],
+    ['#ef4444', __('Red')], ['#f59e0b', __('Amber')], ['#10b981', __('Green')],
+    ['#3b82f6', __('Blue')], ['#ffffff', __('White')], ['#000000', __('Black')],
 ];
-const SIZES = [{ w: 3, label: 'Thin' }, { w: 6, label: 'Medium' }, { w: 12, label: 'Thick' }];
+const SIZES = [
+    { w: 3, label: __('Thin'), lineLabel: __('Thin line') },
+    { w: 6, label: __('Medium'), lineLabel: __('Medium line') },
+    { w: 12, label: __('Thick'), lineLabel: __('Thick line') },
+];
 const TOOLS = [
-    ['select', 'arrow-pointer', 'Select and move'],
-    ['draw', 'pen', 'Freehand'],
-    ['arrow', 'arrow-right-long', 'Arrow'],
-    ['arrowText', 'comment-dots', 'Arrow with text'],
-    ['rect', 'square', 'Rectangle'],
-    ['circle', 'circle', 'Circle'],
-    ['text', 'font', 'Text box'],
+    ['select', 'arrow-pointer', __('Select and move')],
+    ['draw', 'pen', __('Freehand')],
+    ['arrow', 'arrow-right-long', __('Arrow')],
+    ['arrowText', 'comment-dots', __('Arrow with text')],
+    ['rect', 'square', __('Rectangle')],
+    ['circle', 'circle', __('Circle')],
+    ['text', 'font', __('Text box')],
 ];
 // Pointer travel, in screen pixels, below which a press is a tap and not a drag.
 const TAP_SLOP = 6;
@@ -222,7 +227,7 @@ export default function ImageAnnotator({ imageUrl, initialAnnotations, onSave, o
         }
         if (askingRef.current) return;
         askingRef.current = true;
-        const discard = await confirmAction('Your changes to this drawing have not been saved. Discard them?', 'Discard changes', 'Discard', 'Keep drawing');
+        const discard = await confirmAction(__('Your changes to this drawing have not been saved. Discard them?'), __('Discard changes'), __('Discard'), __('Keep drawing'));
         askingRef.current = false;
         if (discard) onCancel();
     };
@@ -293,7 +298,7 @@ export default function ImageAnnotator({ imageUrl, initialAnnotations, onSave, o
             return;
         }
         if (elements.length >= MAX_ELEMENTS) {
-            addToast(`A photo can hold ${MAX_ELEMENTS} annotations. Delete some to add more.`, 'error');
+            addToast(sprintf(__('A photo can hold %s annotations. Delete some to add more.'), MAX_ELEMENTS), 'error');
             return;
         }
 
@@ -478,7 +483,7 @@ export default function ImageAnnotator({ imageUrl, initialAnnotations, onSave, o
     const save = () => {
         const annotations = prepareForSave(viewBox, elements.filter(el => el.type !== 'textbox' || String(el.text || '').trim()));
         if (!annotations) {
-            addToast('This drawing is too large to save. Delete part of it and save again.', 'error');
+            addToast(__('This drawing is too large to save. Delete part of it and save again.'), 'error');
             return;
         }
         onSave(annotations);
@@ -549,17 +554,17 @@ export default function ImageAnnotator({ imageUrl, initialAnnotations, onSave, o
     };
 
     const editingBox = editingElement ? getTextBoxMetrics(editingElement) : null;
-    let hint = 'Draw on the photo. Switch to Select to adjust what you have drawn.';
-    if (imageState === 'failed') hint = 'The photo could not be loaded. Close and try again.';
-    else if (!canDraw) hint = 'Loading photo...';
-    else if (tool === 'select') hint = isTextElement(selected) ? 'Drag to move. Tap the text again to edit it.' : 'Tap a shape to select it, then drag to move or resize.';
-    else if (tool === 'text') hint = 'Drag to draw a text box, then type.';
-    else if (tool === 'arrowText') hint = 'Drag an arrow, then type in the attached text box.';
+    let hint = __('Draw on the photo. Switch to Select to adjust what you have drawn.');
+    if (imageState === 'failed') hint = __('The photo could not be loaded. Close and try again.');
+    else if (!canDraw) hint = __('Loading photo...');
+    else if (tool === 'select') hint = isTextElement(selected) ? __('Drag to move. Tap the text again to edit it.') : __('Tap a shape to select it, then drag to move or resize.');
+    else if (tool === 'text') hint = __('Drag to draw a text box, then type.');
+    else if (tool === 'arrowText') hint = __('Drag an arrow, then type in the attached text box.');
 
     return (
-        <div ref={rootRef} role="dialog" aria-modal="true" aria-label="Draw on the photo" tabIndex={-1} className="fixed inset-0 z-[1000020] bg-black flex flex-col touch-none select-none outline-none">
+        <div ref={rootRef} role="dialog" aria-modal="true" aria-label={__('Draw on the photo')} tabIndex={-1} className="fixed inset-0 z-[1000020] bg-black flex flex-col touch-none select-none outline-none">
             <div className="bg-slate-900 text-white p-2 sm:p-3 flex flex-wrap justify-between items-center z-10 shrink-0 gap-2">
-                <button type="button" onClick={requestClose} className={`${barButton} text-white/70 hover:text-white`} aria-label="Close without saving" title="Close"><Icon name="xmark" className="text-2xl" /></button>
+                <button type="button" onClick={requestClose} className={`${barButton} text-white/70 hover:text-white`} aria-label={__('Close without saving')} title={__('Close')}><Icon name="xmark" className="text-2xl" /></button>
 
                 <div className="order-3 flex w-full flex-wrap items-center justify-center gap-x-3 gap-y-1 rounded-3xl bg-slate-800 px-2 py-1 xl:order-2 xl:w-auto xl:px-4">
                     <div className="flex">
@@ -567,7 +572,7 @@ export default function ImageAnnotator({ imageUrl, initialAnnotations, onSave, o
                             <button type="button" key={value} onClick={() => setTool(value)} className={toolClass(tool === value)} title={label} aria-label={label} aria-pressed={tool === value}><Icon name={icon} /></button>
                         ))}
                         {isTextElement(selected) && (
-                            <button type="button" onClick={() => startEditing(selected.id, elements)} className={toolClass(false)} title="Edit text" aria-label="Edit text"><Icon name="pen-to-square" /></button>
+                            <button type="button" onClick={() => startEditing(selected.id, elements)} className={toolClass(false)} title={__('Edit text')} aria-label={__('Edit text')}><Icon name="pen-to-square" /></button>
                         )}
                     </div>
                     <div className="flex">
@@ -579,18 +584,18 @@ export default function ImageAnnotator({ imageUrl, initialAnnotations, onSave, o
                     </div>
                     <div className="flex">
                         {SIZES.map(size => (
-                            <button type="button" key={size.w} onClick={() => applyStrokeWidth(size.w)} className={`${barButton} ${strokeWidth === size.w ? 'bg-slate-700' : 'hover:bg-slate-700/60'}`} title={size.label} aria-label={`${size.label} line`} aria-pressed={strokeWidth === size.w}>
+                            <button type="button" key={size.w} onClick={() => applyStrokeWidth(size.w)} className={`${barButton} ${strokeWidth === size.w ? 'bg-slate-700' : 'hover:bg-slate-700/60'}`} title={size.label} aria-label={size.lineLabel} aria-pressed={strokeWidth === size.w}>
                                 <span className="bg-white rounded-full" style={{ width: size.w, height: size.w }} />
                             </button>
                         ))}
-                        <button type="button" onClick={() => applyShadow(!shadow)} className={toolClass(shadow)} title="Shadow" aria-label="Shadow" aria-pressed={shadow}><Icon name="layer-group" /></button>
+                        <button type="button" onClick={() => applyShadow(!shadow)} className={toolClass(shadow)} title={__('Shadow')} aria-label={__('Shadow')} aria-pressed={shadow}><Icon name="layer-group" /></button>
                     </div>
                 </div>
 
                 <div className="order-2 flex items-center gap-1 sm:gap-2 xl:order-3">
-                    <button type="button" onClick={undoLast} disabled={!history.past.length} className={`${barButton} text-white/70 hover:text-white disabled:opacity-30`} title="Undo" aria-label="Undo"><Icon name="rotate-left" /></button>
-                    <button type="button" onClick={selected ? deleteSelected : clearAll} disabled={!elements.length} className={`${barButton} text-white/70 hover:text-white disabled:opacity-30`} title={selected ? 'Delete selected' : 'Clear all'} aria-label={selected ? 'Delete selected' : 'Clear all'}><Icon name="trash" /></button>
-                    <button type="button" onClick={save} className="min-h-11 bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-1.5 rounded-full font-bold transition-colors">Save</button>
+                    <button type="button" onClick={undoLast} disabled={!history.past.length} className={`${barButton} text-white/70 hover:text-white disabled:opacity-30`} title={__('Undo')} aria-label={__('Undo')}><Icon name="rotate-left" /></button>
+                    <button type="button" onClick={selected ? deleteSelected : clearAll} disabled={!elements.length} className={`${barButton} text-white/70 hover:text-white disabled:opacity-30`} title={selected ? __('Delete selected') : __('Clear all')} aria-label={selected ? __('Delete selected') : __('Clear all')}><Icon name="trash" /></button>
+                    <button type="button" onClick={save} className="min-h-11 bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-1.5 rounded-full font-bold transition-colors">{__('Save')}</button>
                 </div>
             </div>
 
@@ -600,7 +605,7 @@ export default function ImageAnnotator({ imageUrl, initialAnnotations, onSave, o
                     onLoad={handleImageLoad}
                     onError={() => setImageState('failed')}
                     className="absolute inset-0 w-full h-full object-contain pointer-events-none"
-                    alt="The photo you are drawing on"
+                    alt={__('The photo you are drawing on')}
                 />
 
                 <svg
@@ -626,9 +631,9 @@ export default function ImageAnnotator({ imageUrl, initialAnnotations, onSave, o
                         <foreignObject x={editingBox.x} y={editingBox.y} width={editingBox.w} height={editingBox.h} style={{ overflow: 'visible' }}>
                             <textarea
                                 autoFocus
-                                aria-label="Text on the photo"
+                                aria-label={__('Text on the photo')}
                                 value={editingElement.text || ''}
-                                placeholder="Type here..."
+                                placeholder={__('Type here...')}
                                 onPointerDown={(e) => e.stopPropagation()}
                                 onClick={(e) => e.stopPropagation()}
                                 onChange={(e) => updateEditingText(e.target.value)}

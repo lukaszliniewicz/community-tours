@@ -25,6 +25,7 @@ import MediaLibraryModal from './admin/MediaLibraryModal';
 import StopContentPanel from './stop/StopContentPanel';
 import StopFullscreenHeader from './stop/StopFullscreenHeader';
 import { useDialog } from './ui/useDialog';
+import { __, _n, sprintf } from '../i18n';
 
 const MIN_SWIPE_DISTANCE = 60;
 
@@ -49,7 +50,7 @@ function useStopEditing(stop) {
     const setCover = (url) => saveStop(
         { image_url: url },
         { image: url },
-        { done: 'Cover image updated.', failed: 'The cover was not changed.' },
+        { done: __('Cover image updated.'), failed: __('The cover was not changed.') },
     );
 
     const addMedia = (selection) => {
@@ -64,14 +65,14 @@ function useStopEditing(stop) {
             { append_media: items, ...(cover ? { image_url: cover } : {}) },
             { media: uniqueMediaItems([...(stop.media || []), ...items]), ...(cover ? { image: cover } : {}) },
             {
-                done: items.length === 1 ? 'Photo added to this stop.' : `${items.length} photos added to this stop.`,
-                failed: 'The photos were not added.',
+                done: sprintf(_n('Photo added to this stop.', '%d photos added to this stop.', items.length), items.length),
+                failed: __('The photos were not added.'),
             },
         );
     };
 
     const removeMedia = async (item) => {
-        if (!(await confirmAction('Remove this photo from this stop? It stays in the media library.', 'Remove photo', 'Remove'))) return;
+        if (!(await confirmAction(__('Remove this photo from this stop? It stays in the media library.'), __('Remove photo'), __('Remove')))) return;
 
         const changes = {};
         if (item.__gallerySource !== 'media') {
@@ -84,7 +85,7 @@ function useStopEditing(stop) {
         await saveStop(
             { ...('image' in changes ? { image_url: changes.image } : {}), ...('media' in changes ? { media: changes.media } : {}) },
             changes,
-            { done: 'Photo removed from this stop.', failed: 'The photo was not removed.' },
+            { done: __('Photo removed from this stop.'), failed: __('The photo was not removed.') },
         );
     };
 
@@ -96,7 +97,7 @@ function useStopEditing(stop) {
     };
 
     const copyCoverTo = async (matches) => {
-        if (!(await confirmAction(`Replace the cover of ${matches.length} stops with this one?`, 'Copy cover', 'Replace'))) return;
+        if (!(await confirmAction(sprintf(_n('Replace the cover of %d stop with this one?', 'Replace the cover of %d stops with this one?', matches.length), matches.length), __('Copy cover'), __('Replace')))) return;
         const results = await Promise.allSettled(
             matches.map(match => apiPut(`stops/${match.id}`, { image_url: stop.image })),
         );
@@ -104,8 +105,12 @@ function useStopEditing(stop) {
         updated.forEach(match => updateStopLocally(match.id, { image: stop.image }));
         addToast(
             updated.length === matches.length
-                ? `${updated.length} stops updated.`
-                : `${updated.length} of ${matches.length} stops updated. Please try the others again.`,
+                ? sprintf(_n('%d stop updated.', '%d stops updated.', updated.length), updated.length)
+                : sprintf(_n(
+                    '%1$d of %2$d stop updated. Please try the others again.',
+                    '%1$d of %2$d stops updated. Please try the others again.',
+                    matches.length
+                ), updated.length, matches.length),
             updated.length === matches.length ? 'success' : 'error',
         );
     };
@@ -124,14 +129,14 @@ function useStopBookmark(stop) {
             if (bookmark) {
                 await apiDelete(`tours/${tourId}/bookmarks/${bookmark.id}`);
                 useTourStore.setState(state => ({ bookmarks: state.bookmarks.filter(item => item.id !== bookmark.id) }));
-                addToast('Bookmark removed.', 'info');
+                addToast(__('Bookmark removed.'), 'info');
             } else {
                 const added = await apiPost(`tours/${tourId}/bookmarks`, { stop_id: stop.id, title: stop.title });
                 useTourStore.setState(state => ({ bookmarks: [added, ...state.bookmarks] }));
-                addToast('Stop bookmarked.', 'success');
+                addToast(__('Stop bookmarked.'), 'success');
             }
         } catch (error) {
-            addToast(`The bookmark was not changed. ${error.message}`, 'error');
+            addToast(sprintf(__('The bookmark was not changed. %s'), error.message), 'error');
         }
     };
 

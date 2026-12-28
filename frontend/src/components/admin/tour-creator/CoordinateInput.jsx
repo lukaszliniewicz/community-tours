@@ -1,5 +1,6 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
 import { inputClass } from './fields';
+import { __, sprintf } from '../../../i18n';
 
 /**
  * Keeps what is being typed until the field is left, because "-" and "-0." are not numbers yet.
@@ -36,7 +37,7 @@ export default function CoordinateInput({ label, limit, onChange, value }) {
                 onBlur={commit}
                 onKeyDown={e => { if (e.key === 'Enter') commit(); }}
             />
-            {!isValid && <p id={`${id}-error`} className="mt-1 text-xs text-red-700">Not used yet. Please enter a number between -{limit} and {limit}.</p>}
+            {!isValid && <p id={`${id}-error`} className="mt-1 text-xs text-red-700">{sprintf(__('Not used yet. Please enter a number between -%1$d and %1$d.'), limit)}</p>}
         </div>
     );
 }

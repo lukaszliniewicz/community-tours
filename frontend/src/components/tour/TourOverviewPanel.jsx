@@ -5,6 +5,7 @@ import { useTourStore } from '../../store/tourStore';
 import RichTextEditor from '../DeferredRichTextEditor';
 import Icon from '../Icon';
 import InlineEditActions from '../InlineEditActions';
+import { __ } from '../../i18n';
 
 export default function TourOverviewPanel({ inlineEdit }) {
   const canEdit = useTourStore((state) => state.canEdit);
@@ -15,7 +16,7 @@ export default function TourOverviewPanel({ inlineEdit }) {
     <div className="max-w-3xl mx-auto space-y-8">
       <AnnouncementList />
       <section>
-        <h2 className="mb-3 text-2xl font-bold text-slate-800">About this tour</h2>
+        <h2 className="mb-3 text-2xl font-bold text-slate-800">{__('About this tour')}</h2>
         {inlineEdit.field === 'desc' ? (
           <div className="w-full bg-white rounded-xl shadow-lg border border-indigo-200 mb-6">
             <RichTextEditor
@@ -38,7 +39,7 @@ export default function TourOverviewPanel({ inlineEdit }) {
                 onClick={() => inlineEdit.start('desc', tourDetails.description)}
                 className="flex min-h-11 items-center rounded-lg border border-slate-300 bg-white px-4 text-sm font-bold text-slate-700 shadow-sm transition-colors hover:text-indigo-600"
               >
-                <Icon name="pen" className="mr-1.5" /> Edit
+                <Icon name="pen" className="mr-1.5" /> {__('Edit')}
               </button>
             )}
           </div>

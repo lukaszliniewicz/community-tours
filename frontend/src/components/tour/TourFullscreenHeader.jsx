@@ -7,6 +7,7 @@ import { formatDistance } from '../../utils/tourUtils';
 import InlineTitle from '../InlineTitle';
 import LinkCopyMenu from '../LinkCopyMenu';
 import HeroImages from '../stop/HeroImages';
+import { __, _n, sprintf } from '../../i18n';
 import ViewBar, { viewBarButton } from '../ui/ViewBar';
 
 const HERO_IMAGE_LIMIT = 5;
@@ -25,7 +26,7 @@ export default function TourFullscreenHeader({ inlineEdit, onClose }) {
 
   return (
     <>
-      <ViewBar onBack={onClose} backLabel="Back to the map">
+      <ViewBar onBack={onClose} backLabel={__('Back to the map')}>
         <LinkCopyMenu
           buttonClassName={viewBarButton}
           iconClassName="text-lg"
@@ -44,12 +45,12 @@ export default function TourFullscreenHeader({ inlineEdit, onClose }) {
 
         <div className="relative z-10 mt-auto p-6 lg:p-10 flex flex-col">
           <p className="mb-3 text-base font-semibold text-white">
-            {dayCount} {dayCount === 1 ? 'day' : 'days'}, {allStops.length} {allStops.length === 1 ? 'stop' : 'stops'}
+            {sprintf(_n('%d day', '%d days', dayCount), dayCount)}, {sprintf(_n('%d stop', '%d stops', allStops.length), allStops.length)}
             {totalDistance > 0 && (
               <>, {formatDistance(totalDistance, tourDetails?.route_mode === 'straight')}</>
             )}
           </p>
-          <InlineTitle canEdit={canEdit} edit={inlineEdit} name="Tour title" title={tourDetails.name} />
+          <InlineTitle canEdit={canEdit} edit={inlineEdit} name={__('Tour title')} editLabel={__('Edit tour title')} title={tourDetails.name} />
         </div>
       </div>
     </>

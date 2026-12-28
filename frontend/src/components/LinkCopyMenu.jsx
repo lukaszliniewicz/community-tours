@@ -6,8 +6,17 @@ import { apiPost } from '../api/client';
 import { hasShareSheet, shareLink } from '../utils/shareLink';
 import Icon from './Icon';
 import { useDialog } from './ui/useDialog';
+import { __ } from '../i18n';
 
 export const isEnabled = (value) => value === true || value === 1 || value === '1';
+
+/** Whole sentences for each `what`, to share and to copy. */
+const TITLES = {
+    'this tour': [__('Share this tour'), __('Copy link to this tour')],
+    'this stop': [__('Share this stop'), __('Copy link to this stop')],
+    'this story': [__('Share this story'), __('Copy link to this story')],
+    'this photo': [__('Share this photo'), __('Copy link to this photo')],
+};
 
 /**
  * Shares or copies a link. A tour that everybody may open has one link; any other
@@ -36,8 +45,7 @@ export default function LinkCopyMenu({
 
     const winData = window.communityTourData || window.communityTourAdminData || {};
     const sheet = hasShareSheet();
-    const title = sheet ? `Share ${what}` : `Copy link to ${what}`;
-    const verb = sheet ? 'Share' : 'Copy';
+    const title = TITLES[what][sheet ? 0 : 1];
     const isOpenToAll = tourDetails?.visibility === 'public';
     const tokenLinksEnabled = !isOpenToAll && isEnabled(tourDetails?.token_links_enabled);
     const cachedAccessToken = accessLinkToken || winData.shareToken || tourDetails?.share_token || '';
@@ -114,7 +122,7 @@ export default function LinkCopyMenu({
 
         if (type === 'access') {
             const token = await getAccessToken();
-            if (!token) throw new Error('Access links are not available for this tour.');
+            if (!token) throw new Error(__('Access links are not available for this tour.'));
             url.searchParams.set('token', token);
         } else {
             url.searchParams.delete('token');
@@ -126,11 +134,11 @@ export default function LinkCopyMenu({
         try {
             const result = await shareLink(linkFor(type), [name, tourDetails?.name].filter(Boolean).join(', '));
             if (result === 'copied') {
-                addToast(type === 'access' ? 'Link copied. It opens without logging in.' : 'Link copied.', 'success');
+                addToast(type === 'access' ? __('Link copied. It opens without logging in.') : __('Link copied.'), 'success');
             }
             setOpen(false);
         } catch (error) {
-            addToast(error?.message || 'The link was not copied.', 'error');
+            addToast(error?.message || __('The link was not copied.'), 'error');
         }
     };
 
@@ -164,10 +172,10 @@ export default function LinkCopyMenu({
             onClick={event => event.stopPropagation()}
         >
             <button type="button" onClick={(event) => { event.preventDefault(); event.stopPropagation(); share('regular'); }} className="flex min-h-12 w-full items-center px-4 py-2 text-left text-sm font-bold text-slate-800 hover:bg-slate-100" role="menuitem">
-                <Icon name="link" className="mr-3 shrink-0 text-slate-600" /> {verb} the ordinary link
+                <Icon name="link" className="mr-3 shrink-0 text-slate-600" /> {sheet ? __('Share the ordinary link') : __('Copy the ordinary link')}
             </button>
             <button type="button" onClick={(event) => { event.preventDefault(); event.stopPropagation(); share('access'); }} disabled={loadingAccess} className="flex min-h-12 w-full items-center px-4 py-2 text-left text-sm font-bold text-slate-800 hover:bg-slate-100 disabled:opacity-60" role="menuitem">
-                <Icon name={loadingAccess ? 'circle-notch' : 'key'} className={`mr-3 shrink-0 text-slate-600 ${loadingAccess ? 'animate-spin' : ''}`} /> {verb} a link that opens without logging in
+                <Icon name={loadingAccess ? 'circle-notch' : 'key'} className={`mr-3 shrink-0 text-slate-600 ${loadingAccess ? 'animate-spin' : ''}`} /> {sheet ? __('Share a link that opens without logging in') : __('Copy a link that opens without logging in')}
             </button>
         </div>
     ) : null;

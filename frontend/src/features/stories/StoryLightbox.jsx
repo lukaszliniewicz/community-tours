@@ -12,6 +12,7 @@ import MediaLightbox from '../media/MediaLightbox';
 import { useMediaLightbox } from '../media/useMediaLightbox';
 import { buildStoryLocationOptions } from './storyLocation';
 import { useStoryActions } from './useStoryActions';
+import { __ } from '../../i18n';
 
 const actionButton = 'flex h-11 shrink-0 items-center justify-center rounded-lg border border-white/20 bg-black/70 text-white shadow-lg transition-colors';
 
@@ -54,7 +55,7 @@ export default function StoryLightbox({
   const photo = data?.media[data.index];
   const isStoryImage = Boolean(story) && photo?.type === 'image';
   const canManage = Boolean(story) && actions.canManage(story);
-  const deleteLabel = `Delete this ${photo?.type === 'video' ? 'video' : 'photo'}`;
+  const deleteLabel = photo?.type === 'video' ? __('Delete this video') : __('Delete this photo');
 
   const showOnMap = (event) => {
     event.stopPropagation();
@@ -63,7 +64,7 @@ export default function StoryLightbox({
       const coordinates = getMediaCoordinates(photo);
       setPhotoLocationTarget({
         ...coordinates,
-        title: photo.caption || story?.author_name || 'Story photo',
+        title: photo.caption || story?.author_name || __('Story photo'),
         thumbUrl: getThumbUrl(photo),
         returnContext: { ...returnContext, storyId: data.storyId, mediaIndex: data.index },
       });
@@ -128,8 +129,8 @@ export default function StoryLightbox({
             <button
               type="button"
               onClick={() => actions.setStopCover(data.storyId, photo)}
-              title="Use as the photo of the stop"
-              aria-label="Use as the photo of the stop"
+              title={__('Use as the photo of the stop')}
+              aria-label={__('Use as the photo of the stop')}
               className={`${actionButton} w-11 hover:bg-black/90`}
             >
               <Icon name="image" />
@@ -139,9 +140,9 @@ export default function StoryLightbox({
             <ResponsiveSelect
               value=""
               options={buildStoryLocationOptions(allStops)}
-              title="Move photo to stop"
-              searchPlaceholder="Search stops"
-              buttonLabel="Move to another stop"
+              title={__('Move photo to stop')}
+              searchPlaceholder={__('Search stops')}
+              buttonLabel={__('Move to another stop')}
               className="min-w-0"
               buttonClassName={`${actionButton} max-w-full px-4 text-sm font-bold hover:bg-black/90`}
               onChange={move}

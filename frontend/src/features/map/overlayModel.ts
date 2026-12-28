@@ -10,6 +10,7 @@ import type {
 import polyline from '@mapbox/polyline';
 
 import { getStopColorHex, getStopTextHex } from '../../utils/stopColor';
+import { __ } from '../../i18n';
 
 type StopRecord = {
   id?: string | number;
@@ -389,19 +390,19 @@ export const buildLocationFeatureCollection = ({
 
   stories
     .filter((story) => Number(story.stop_id) === 0)
-    .forEach((story) => append(story, 'story', '#a855f7', 'A place on the map'));
+    .forEach((story) => append(story, 'story', '#a855f7', __('A place on the map')));
   bookmarks
     .filter((bookmark) => !bookmark.stop_id || Number(bookmark.stop_id) === 0)
     .forEach((bookmark) => append(
       bookmark,
       'bookmark',
       '#f59e0b',
-      String(bookmark.title || 'Bookmarked Location'),
+      String(bookmark.title || __('Bookmarked Location')),
     ));
   if (photoLocationTarget) {
-    append(photoLocationTarget, 'photo', '#f97316', String(photoLocationTarget.title || 'Story photo'));
+    append(photoLocationTarget, 'photo', '#f97316', String(photoLocationTarget.title || __('Story photo')));
   }
-  if (gpsPosition) append(gpsPosition, 'gps', '#4f46e5', 'Your position');
+  if (gpsPosition) append(gpsPosition, 'gps', '#4f46e5', __('Your position'));
 
   return { type: 'FeatureCollection', features };
 };

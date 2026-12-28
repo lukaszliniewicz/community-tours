@@ -103,7 +103,7 @@ class Community_Tour_Docs_Media_Service {
         $exclude_sql = $existing_id > 0 ? $wpdb->prepare( ' AND id != %d', $existing_id ) : '';
         $site_bytes = (int) $wpdb->get_var( "SELECT COALESCE(SUM(file_size), 0) FROM {$wpdb->prefix}ct_docs_media WHERE 1=1{$exclude_sql}" );
         if ( $site_bytes + $file_size > self::MAX_SITE_MEDIA_BYTES ) {
-            return new WP_Error( 'docs_site_quota_exceeded', 'The site documentation media quota has been reached.', array( 'status' => 413 ) );
+            return new WP_Error( 'docs_site_quota_exceeded', __( 'The site documentation media quota has been reached.', 'community-tour' ), array( 'status' => 413 ) );
         }
         if ( $user_id > 0 ) {
             $user_bytes = (int) $wpdb->get_var(
@@ -115,7 +115,7 @@ class Community_Tour_Docs_Media_Service {
                 )
             );
             if ( $user_bytes + $file_size > self::MAX_USER_MEDIA_BYTES ) {
-                return new WP_Error( 'docs_user_quota_exceeded', 'Your documentation media quota has been reached.', array( 'status' => 413 ) );
+                return new WP_Error( 'docs_user_quota_exceeded', __( 'Your documentation media quota has been reached.', 'community-tour' ), array( 'status' => 413 ) );
             }
         }
         if ( 'tour' === $scope ) {
@@ -128,7 +128,7 @@ class Community_Tour_Docs_Media_Service {
                 )
             );
             if ( $tour_bytes + $file_size > self::MAX_TOUR_MEDIA_BYTES ) {
-                return new WP_Error( 'docs_tour_quota_exceeded', 'This tour documentation media quota has been reached.', array( 'status' => 413 ) );
+                return new WP_Error( 'docs_tour_quota_exceeded', __( 'This tour documentation media quota has been reached.', 'community-tour' ), array( 'status' => 413 ) );
             }
         }
         return true;
@@ -145,7 +145,7 @@ class Community_Tour_Docs_Media_Service {
                 return 'private_media_missing' === $path->get_error_code() ? true : $path;
             }
             if ( ! @unlink( $path ) && file_exists( $path ) ) {
-                return new WP_Error( 'docs_media_source_delete_failed', 'The protected documentation media source could not be deleted.' );
+                return new WP_Error( 'docs_media_source_delete_failed', __( 'The protected documentation media source could not be deleted.', 'community-tour' ) );
             }
             return true;
         }
@@ -179,10 +179,10 @@ class Community_Tour_Docs_Media_Service {
             )
             || ! is_file( $real_path )
         ) {
-            return new WP_Error( 'unsafe_docs_media_delete_path', 'A documentation media source resolved outside managed storage.' );
+            return new WP_Error( 'unsafe_docs_media_delete_path', __( 'A documentation media source resolved outside managed storage.', 'community-tour' ) );
         }
         if ( ! @unlink( $real_path ) && file_exists( $real_path ) ) {
-            return new WP_Error( 'docs_media_source_delete_failed', 'The documentation media source could not be deleted.' );
+            return new WP_Error( 'docs_media_source_delete_failed', __( 'The documentation media source could not be deleted.', 'community-tour' ) );
         }
 
         return true;
@@ -248,7 +248,7 @@ class Community_Tour_Docs_Media_Service {
                 } else {
                     @unlink( $stored_path );
                 }
-                return new WP_Error( 'docs_media_save_failed', 'The documentation media record could not be updated.', array( 'status' => 500 ) );
+                return new WP_Error( 'docs_media_save_failed', __( 'The documentation media record could not be updated.', 'community-tour' ), array( 'status' => 500 ) );
             }
             $id = (int) $existing['id'];
             if ( class_exists( 'Community_Tour_Docs_Media_Derivative_Service' ) ) {
@@ -273,7 +273,7 @@ class Community_Tour_Docs_Media_Service {
                 } else {
                     @unlink( $stored_path );
                 }
-                return new WP_Error( 'docs_media_save_failed', 'The documentation media record could not be created.', array( 'status' => 500 ) );
+                return new WP_Error( 'docs_media_save_failed', __( 'The documentation media record could not be created.', 'community-tour' ), array( 'status' => 500 ) );
             }
             if ( 'tour' === $scope ) {
                 $this->repository->update( $id, array( 'file_url' => self::protected_media_url( $id, null, $tour_id ) ) );
@@ -298,27 +298,27 @@ class Community_Tour_Docs_Media_Service {
 
         $placeholder_id = sanitize_title( $placeholder_id );
         if ( empty( $placeholder_id ) ) {
-            return new WP_Error( 'missing_placeholder', 'A media placeholder id is required.', array( 'status' => 400 ) );
+            return new WP_Error( 'missing_placeholder', __( 'A media placeholder id is required.', 'community-tour' ), array( 'status' => 400 ) );
         }
         $declared = is_callable( $placeholder_validator )
             ? call_user_func( $placeholder_validator, $scope, $tour_id, $placeholder_id )
-            : new WP_Error( 'undeclared_docs_placeholder', 'Documentation media requires a declared placeholder.', array( 'status' => 400 ) );
+            : new WP_Error( 'undeclared_docs_placeholder', __( 'Documentation media requires a declared placeholder.', 'community-tour' ), array( 'status' => 400 ) );
         if ( is_wp_error( $declared ) ) {
             return $declared;
         }
 
         if ( empty( $file ) || empty( $file['tmp_name'] ) || empty( $file['name'] ) ) {
-            return new WP_Error( 'missing_file', 'A file is required.', array( 'status' => 400 ) );
+            return new WP_Error( 'missing_file', __( 'A file is required.', 'community-tour' ), array( 'status' => 400 ) );
         }
         if ( isset( $file['error'] ) && UPLOAD_ERR_OK !== (int) $file['error'] ) {
-            return new WP_Error( 'upload_failed', 'The documentation media upload did not complete.', array( 'status' => 400 ) );
+            return new WP_Error( 'upload_failed', __( 'The documentation media upload did not complete.', 'community-tour' ), array( 'status' => 400 ) );
         }
         if ( ! is_uploaded_file( $file['tmp_name'] ) ) {
-            return new WP_Error( 'invalid_upload', 'The documentation media upload is invalid.', array( 'status' => 400 ) );
+            return new WP_Error( 'invalid_upload', __( 'The documentation media upload is invalid.', 'community-tour' ), array( 'status' => 400 ) );
         }
         $reported_size = isset( $file['size'] ) ? (int) $file['size'] : (int) filesize( $file['tmp_name'] );
         if ( $reported_size <= 0 || $reported_size > self::MAX_MEDIA_FILE_BYTES ) {
-            return new WP_Error( 'docs_media_too_large', 'Documentation media files may not exceed 32 MB.', array( 'status' => 413 ) );
+            return new WP_Error( 'docs_media_too_large', __( 'Documentation media files may not exceed 32 MB.', 'community-tour' ), array( 'status' => 413 ) );
         }
 
         $file_name   = sanitize_file_name( $file['name'] );
@@ -334,7 +334,7 @@ class Community_Tour_Docs_Media_Service {
         list( $final_path, $file_url, $extension ) = $reserved;
 
         if ( ! move_uploaded_file( $file['tmp_name'], $final_path ) ) {
-            return new WP_Error( 'upload_failed', 'The media file could not be saved.', array( 'status' => 500 ) );
+            return new WP_Error( 'upload_failed', __( 'The media file could not be saved.', 'community-tour' ), array( 'status' => 500 ) );
         }
 
         $mime_type = $this->validate_docs_media_file_content( $final_path, $file_name, $filetype['type'] );
@@ -351,23 +351,23 @@ class Community_Tour_Docs_Media_Service {
 
         $placeholder_id = sanitize_title( $placeholder_id );
         if ( empty( $placeholder_id ) ) {
-            return new WP_Error( 'missing_placeholder', 'A media placeholder id is required.', array( 'status' => 400 ) );
+            return new WP_Error( 'missing_placeholder', __( 'A media placeholder id is required.', 'community-tour' ), array( 'status' => 400 ) );
         }
 
         $attachment_id = absint( $attachment_id );
         if ( $attachment_id <= 0 ) {
-            return new WP_Error( 'invalid_attachment', 'A valid WordPress media attachment is required.', array( 'status' => 400 ) );
+            return new WP_Error( 'invalid_attachment', __( 'A valid WordPress media attachment is required.', 'community-tour' ), array( 'status' => 400 ) );
         }
         if ( ! current_user_can( 'read_post', $attachment_id ) ) {
-            return new WP_Error( 'forbidden_attachment', 'You do not have permission to read the selected WordPress media attachment.', array( 'status' => 403 ) );
+            return new WP_Error( 'forbidden_attachment', __( 'You do not have permission to read the selected WordPress media attachment.', 'community-tour' ), array( 'status' => 403 ) );
         }
         if ( 'attachment' !== get_post_type( $attachment_id ) ) {
-            return new WP_Error( 'invalid_attachment', 'A valid WordPress media attachment is required.', array( 'status' => 400 ) );
+            return new WP_Error( 'invalid_attachment', __( 'A valid WordPress media attachment is required.', 'community-tour' ), array( 'status' => 400 ) );
         }
 
         $declared = is_callable( $placeholder_validator )
             ? call_user_func( $placeholder_validator, $scope, $tour_id, $placeholder_id )
-            : new WP_Error( 'undeclared_docs_placeholder', 'Documentation media requires a declared placeholder.', array( 'status' => 400 ) );
+            : new WP_Error( 'undeclared_docs_placeholder', __( 'Documentation media requires a declared placeholder.', 'community-tour' ), array( 'status' => 400 ) );
         if ( is_wp_error( $declared ) ) {
             return $declared;
         }
@@ -375,7 +375,7 @@ class Community_Tour_Docs_Media_Service {
         $source_path = get_attached_file( $attachment_id );
         $source_url  = wp_get_attachment_url( $attachment_id );
         if ( ! $source_path && empty( $source_url ) ) {
-            return new WP_Error( 'missing_attachment_file', 'The selected WordPress media file could not be found.', array( 'status' => 404 ) );
+            return new WP_Error( 'missing_attachment_file', __( 'The selected WordPress media file could not be found.', 'community-tour' ), array( 'status' => 404 ) );
         }
 
         $file_name   = $source_path ? basename( $source_path ) : basename( (string) wp_parse_url( $source_url, PHP_URL_PATH ) );
@@ -386,7 +386,7 @@ class Community_Tour_Docs_Media_Service {
         }
         $attachment_mime_type = $this->normalize_docs_media_mime_type( get_post_mime_type( $attachment_id ) );
         if ( 'image/svg+xml' === $attachment_mime_type ) {
-            return new WP_Error( 'unsafe_svg', 'SVG uploads are not accepted because active content cannot be served safely from docs media storage.', array( 'status' => 415 ) );
+            return new WP_Error( 'unsafe_svg', __( 'SVG uploads are not accepted because active content cannot be served safely from docs media storage.', 'community-tour' ), array( 'status' => 415 ) );
         }
 
         $reserved = $this->reserve_docs_media_path( $scope, $tour_id, $placeholder_id, $file_name );
@@ -397,17 +397,17 @@ class Community_Tour_Docs_Media_Service {
 
         if ( $source_path && file_exists( $source_path ) ) {
             if ( filesize( $source_path ) <= 0 || filesize( $source_path ) > self::MAX_MEDIA_FILE_BYTES ) {
-                return new WP_Error( 'docs_media_too_large', 'Documentation media files may not exceed 32 MB.', array( 'status' => 413 ) );
+                return new WP_Error( 'docs_media_too_large', __( 'Documentation media files may not exceed 32 MB.', 'community-tour' ), array( 'status' => 413 ) );
             }
             if ( ! copy( $source_path, $final_path ) ) {
-                return new WP_Error( 'copy_failed', 'The WordPress media file could not be copied into the docs library.', array( 'status' => 500 ) );
+                return new WP_Error( 'copy_failed', __( 'The WordPress media file could not be copied into the docs library.', 'community-tour' ), array( 'status' => 500 ) );
             }
         } else {
             if ( empty( $source_url ) ) {
-                return new WP_Error( 'missing_attachment_file', 'The selected WordPress media file could not be found.', array( 'status' => 404 ) );
+                return new WP_Error( 'missing_attachment_file', __( 'The selected WordPress media file could not be found.', 'community-tour' ), array( 'status' => 404 ) );
             }
             if ( ! function_exists( 'community_tour_fetch_safe_public_resource' ) ) {
-                return new WP_Error( 'download_unavailable', 'Safe attachment download is unavailable.', array( 'status' => 503 ) );
+                return new WP_Error( 'download_unavailable', __( 'Safe attachment download is unavailable.', 'community-tour' ), array( 'status' => 503 ) );
             }
             $resource = community_tour_fetch_safe_public_resource( $source_url, array(
                 'timeout_ms'    => 30000,
@@ -415,12 +415,12 @@ class Community_Tour_Docs_Media_Service {
                 'content_types' => $this->allowed_docs_media_mime_types(),
             ) );
             if ( is_wp_error( $resource ) ) {
-                return new WP_Error( 'download_failed', 'The selected attachment could not be downloaded safely.', array( 'status' => 400 ) );
+                return new WP_Error( 'download_failed', __( 'The selected attachment could not be downloaded safely.', 'community-tour' ), array( 'status' => 400 ) );
             }
             $body = (string) ( $resource['body'] ?? '' );
             if ( $body === '' || file_put_contents( $final_path, $body, LOCK_EX ) !== strlen( $body ) ) {
                 @unlink( $final_path );
-                return new WP_Error( 'copy_failed', 'The WordPress media file could not be copied into the docs library.', array( 'status' => 500 ) );
+                return new WP_Error( 'copy_failed', __( 'The WordPress media file could not be copied into the docs library.', 'community-tour' ), array( 'status' => 500 ) );
             }
         }
 
@@ -478,7 +478,7 @@ class Community_Tour_Docs_Media_Service {
 
         $updated = $this->repository->update( $id, $data );
         if ( ! $updated ) {
-            return new WP_Error( 'docs_media_update_failed', 'Media metadata could not be updated.', array( 'status' => 500 ) );
+            return new WP_Error( 'docs_media_update_failed', __( 'Media metadata could not be updated.', 'community-tour' ), array( 'status' => 500 ) );
         }
         return $this->get_media_item( $id, $request );
     }
@@ -486,7 +486,7 @@ class Community_Tour_Docs_Media_Service {
     public function delete_media( $id, $request = null ) {
         $row = $this->get_raw_media_item( $id );
         if ( ! $row ) {
-            return new WP_Error( 'not_found', 'Media slot not found.', array( 'status' => 404 ) );
+            return new WP_Error( 'not_found', __( 'Media slot not found.', 'community-tour' ), array( 'status' => 404 ) );
         }
 
         $cleaned = $this->cleanup_media_row( $row );
@@ -516,7 +516,7 @@ class Community_Tour_Docs_Media_Service {
             )
         );
         if ( ! $updated ) {
-            return new WP_Error( 'docs_media_clear_failed', 'The documentation media slot could not be cleared.', array( 'status' => 500 ) );
+            return new WP_Error( 'docs_media_clear_failed', __( 'The documentation media slot could not be cleared.', 'community-tour' ), array( 'status' => 500 ) );
         }
 
         return $this->get_media_item( $id, $request );
@@ -530,7 +530,7 @@ class Community_Tour_Docs_Media_Service {
     public function remove_slot( $id ) {
         $id = (int) $id;
         if ( $id <= 0 ) {
-            return new WP_Error( 'docs_media_invalid_id', 'A valid documentation media id is required.' );
+            return new WP_Error( 'docs_media_invalid_id', __( 'A valid documentation media id is required.', 'community-tour' ) );
         }
 
         $row = $this->get_raw_media_item( $id );
@@ -549,7 +549,7 @@ class Community_Tour_Docs_Media_Service {
         }
 
         if ( ! $this->repository->delete( $id ) ) {
-            return new WP_Error( 'docs_media_remove_failed', 'The documentation media slot could not be removed.', array( 'status' => 500 ) );
+            return new WP_Error( 'docs_media_remove_failed', __( 'The documentation media slot could not be removed.', 'community-tour' ), array( 'status' => 500 ) );
         }
 
         return true;

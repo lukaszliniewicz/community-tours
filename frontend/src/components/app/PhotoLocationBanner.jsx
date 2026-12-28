@@ -1,6 +1,7 @@
 import React from 'react';
 
 import Icon from '../Icon';
+import { __ } from '../../i18n';
 
 export default function PhotoLocationBanner({
   photoLocationTarget,
@@ -24,24 +25,24 @@ export default function PhotoLocationBanner({
         </div>
       )}
       <div className="min-w-0 flex-1">
-        <div className="text-sm text-slate-600">Photo taken here</div>
+        <div className="text-sm text-slate-600">{__('Photo taken here')}</div>
         <div className="truncate text-sm font-bold text-slate-800">
-          {photoLocationTarget.title || 'Story photo'}
+          {photoLocationTarget.title || __('Story photo')}
         </div>
         <button
           type="button"
           onClick={onBack}
           className="min-h-11 text-sm font-bold text-indigo-700 hover:text-indigo-900"
         >
-          Back to photo
+          {__('Back to photo')}
         </button>
       </div>
       <button
         type="button"
         onClick={onRecenter}
         className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-700 transition-colors hover:bg-slate-200"
-        title="Centre the map on the photo"
-        aria-label="Centre the map on the photo"
+        title={__('Centre the map on the photo')}
+        aria-label={__('Centre the map on the photo')}
       >
         <Icon name="location-crosshairs" />
       </button>
@@ -49,8 +50,8 @@ export default function PhotoLocationBanner({
         type="button"
         onClick={onHide}
         className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-700 transition-colors hover:bg-slate-200"
-        title="Close"
-        aria-label="Close"
+        title={__('Close')}
+        aria-label={__('Close')}
       >
         <Icon name="xmark" />
       </button>

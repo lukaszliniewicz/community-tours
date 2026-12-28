@@ -4,8 +4,9 @@ import DocsEditor from './DocsEditor';
 import SettingsPanel from './SettingsPanel';
 import useSiteSettings from './useSiteSettings';
 import { useToast } from '../../context/ToastContext';
+import { __ } from '../../i18n';
 
-const VIEWS = [['tours', 'Tours'], ['settings', 'Settings'], ['docs', 'Help']];
+const VIEWS = [['tours', __('Tours')], ['settings', __('Settings')], ['docs', __('Help')]];
 
 export default function AdminDashboard() {
     const { confirmAction } = useToast();
@@ -22,7 +23,7 @@ export default function AdminDashboard() {
 
     const showView = async (next) => {
         if (view === 'docs' && next !== 'docs' && docsDirtyRef.current
-            && !(await confirmAction('Leave without saving your help text?', 'Unsaved Changes', 'Leave', 'Stay'))) return;
+            && !(await confirmAction(__('Leave without saving your help text?'), __('Unsaved Changes'), __('Leave'), __('Stay')))) return;
         docsDirtyRef.current = false;
         setView(next);
     };
@@ -50,7 +51,7 @@ export default function AdminDashboard() {
             {view === 'tours' && <TourManager onSettingsSaved={settings.accept} />}
             {view === 'docs' && (
                 <div className="p-6 max-w-7xl mx-auto">
-                    <DocsEditor scope="global" title="Help" onDirtyChange={handleDocsDirty} />
+                    <DocsEditor scope="global" title={__('Help')} onDirtyChange={handleDocsDirty} />
                 </div>
             )}
             {view === 'settings' && (

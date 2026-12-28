@@ -7,6 +7,7 @@ import {
 } from '../../utils/mediaMetadata.js';
 import { formatDate, formatDayDate } from '../../utils/dayDate.js';
 import { parseTimeToMinutes } from '../../utils/tourUtils.js';
+import { __, _n, sprintf } from '../../i18n';
 
 export const UNASSIGNED = 'unassigned';
 export const MAX_STORY_MEDIA = 20;
@@ -123,7 +124,7 @@ export const hydrateDraftFile = (file) => {
     const uploadedMedia = file.uploadedMedia ? normalizeUploadedMedia(file.uploadedMedia) : null;
     return {
         id: file.id || Math.random().toString(36).substring(2),
-        name: file.name || uploadedMedia?.url?.split('/').pop() || 'Draft media',
+        name: file.name || uploadedMedia?.url?.split('/').pop() || __('Draft media'),
         fingerprint: file.fingerprint || '',
         file: null,
         uploadedMedia,
@@ -185,7 +186,7 @@ export function findStopByCaptureTime({ file, allStops = [], stopSchedule = new 
     return atTheTime.length === 1 ? atTheTime[0] : null;
 }
 
-export const getBatchDayTitle = (day = {}, dayIndex = 0) => day.title || `Day ${day.day_number || dayIndex + 1}`;
+export const getBatchDayTitle = (day = {}, dayIndex = 0) => day.title || sprintf(__('Day %s'), day.day_number || dayIndex + 1);
 export const getBatchDaySubtitle = (day = {}, title = '') => {
     const date = formatDayDate(day, title);
     return date === title ? '' : date;
@@ -368,24 +369,24 @@ export function buildBatchStopOptionGroups({
     if (includeCustom) {
         groups.push({
             value: 'custom',
-            label: 'A place on the map',
+            label: __('A place on the map'),
             icon: 'map-pin'
         });
     }
     if (suggestedStops.length > 0) {
         groups.push({
-            label: 'Visited around that time',
+            label: __('Visited around that time'),
             options: suggestedStops.map(toStopOption)
         });
     }
     groups.push({
-        label: suggestedStops.length > 0 ? 'All stops' : 'Stops',
+        label: suggestedStops.length > 0 ? __('All stops') : __('Stops'),
         options: remainingStops.map(toStopOption)
     });
     if (includeUnassigned) {
         groups.push({
             value: 'unassigned',
-            label: 'Decide later',
+            label: __('Decide later'),
             icon: 'circle-question'
         });
     }
@@ -489,8 +490,8 @@ export function buildBatchStopDayGroups({
     if (remainingStops.length) {
         groups.push({
             key: groups.length ? 'other-stops' : 'all-stops',
-            title: groups.length ? 'Other stops' : 'Stops',
-            subtitle: groups.length ? 'On no day of the itinerary' : '',
+            title: groups.length ? __('Other stops') : __('Stops'),
+            subtitle: groups.length ? __('On no day of the itinerary') : '',
             stops: remainingStops
         });
     }
@@ -618,11 +619,16 @@ export function describeMixedVisibility(stories, bucketMeta = {}) {
     const open = stories.filter(story => story.visibility !== 'participants_only').length;
     if (!isMarked || !open) return '';
 
-    const count = (number) => `${number} ${number === 1 ? 'story' : 'stories'}`;
+    const count = (number) => sprintf(_n('%d story', '%d stories', number), number);
     const closed = stories.length - open;
     return closed
-        ? `${count(closed)} only for participants, and ${count(open)} for everyone who can open the tour.`
-        : `You marked a stop "Only for participants", but nothing will be posted there. Everyone who can open the tour will see ${open === 1 ? 'this story' : `these ${count(open)}`}.`;
+        /* translators: each %s is a number of stories, such as "2 stories" */
+        ? sprintf(__('%1$s only for participants, and %2$s for everyone who can open the tour.'), count(closed), count(open))
+        : sprintf(_n(
+            'You marked a stop "Only for participants", but nothing will be posted there. Everyone who can open the tour will see this story.',
+            'You marked a stop "Only for participants", but nothing will be posted there. Everyone who can open the tour will see these %d stories.',
+            open
+        ), open);
 }
 
 // PHP escapes slashes and non-ASCII characters, so stored JSON is longer.

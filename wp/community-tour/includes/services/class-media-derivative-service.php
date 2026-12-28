@@ -129,7 +129,7 @@ class Community_Tour_Media_Derivative_Service {
             : '';
         return '' !== $path
             ? $path
-            : new WP_Error( 'derivative_not_ready', 'This photo is still being prepared.', array( 'status' => 404 ) );
+            : new WP_Error( 'derivative_not_ready', __( 'This photo is still being prepared.', 'community-tour' ), array( 'status' => 404 ) );
     }
 
     public static function serve_derivative( $media_id, $profile, $request ) {
@@ -138,7 +138,7 @@ class Community_Tour_Media_Derivative_Service {
             return $row;
         }
         if ( ! isset( self::PROFILES[ $profile ] ) ) {
-            return new WP_Error( 'unknown_profile', 'This image size does not exist.', array( 'status' => 404 ) );
+            return new WP_Error( 'unknown_profile', __( 'This image size does not exist.', 'community-tour' ), array( 'status' => 404 ) );
         }
 
         $path = self::current_derivative_path( $row, $profile );
@@ -157,11 +157,11 @@ class Community_Tour_Media_Derivative_Service {
     private static function get_viewable_row( $media_id, $request ) {
         $row = self::get_media_row( $media_id );
         if ( ! $row ) {
-            return new WP_Error( 'not_found', 'Media item not found.', array( 'status' => 404 ) );
+            return new WP_Error( 'not_found', __( 'Media item not found.', 'community-tour' ), array( 'status' => 404 ) );
         }
         return self::can_request_access_media( $row, $request )
             ? $row
-            : new WP_Error( 'forbidden', 'Not authorized to access this media item.', array( 'status' => 403 ) );
+            : new WP_Error( 'forbidden', __( 'Not authorized to access this media item.', 'community-tour' ), array( 'status' => 403 ) );
     }
 
     /**
@@ -192,7 +192,7 @@ class Community_Tour_Media_Derivative_Service {
     private static function send_original( $row, $request ) {
         $path = Community_Tour_Media_Storage::source_path_for_row( $row );
         if ( is_wp_error( $path ) ) {
-            return new WP_Error( 'missing_file', 'This file is no longer on the server.', array( 'status' => 404 ) );
+            return new WP_Error( 'missing_file', __( 'This file is no longer on the server.', 'community-tour' ), array( 'status' => 404 ) );
         }
 
         $type = self::content_type( $path, $row['mime_type'] ?? '' );
@@ -267,7 +267,7 @@ class Community_Tour_Media_Derivative_Service {
         $handle = @fopen( $path, 'rb' );
         $size = $handle ? (int) filesize( $path ) : 0;
         if ( $size <= 0 ) {
-            return new WP_Error( 'missing_file', 'Media file could not be read.', array( 'status' => 404 ) );
+            return new WP_Error( 'missing_file', __( 'Media file could not be read.', 'community-tour' ), array( 'status' => 404 ) );
         }
 
         if ( self::send_headers( $type, $path . '|' . $size . '|' . filemtime( $path ), $request ) ) {
@@ -328,7 +328,7 @@ class Community_Tour_Media_Derivative_Service {
     public static function create_derivatives( $media_id ) {
         $row = self::get_media_row( $media_id );
         if ( ! $row ) {
-            return new WP_Error( 'community_tour_missing_media', 'The queued Community Tour media record no longer exists.' );
+            return new WP_Error( 'community_tour_missing_media', __( 'The queued Community Tour media record no longer exists.', 'community-tour' ) );
         }
         $source_path = Community_Tour_Media_Storage::source_path_for_row( $row );
         $source = is_wp_error( $source_path )
@@ -380,7 +380,7 @@ class Community_Tour_Media_Derivative_Service {
         $metadata = Community_Tour_Media_Storage::metadata_array( $row['metadata'] ?? '' );
         if ( ! $row || self::rotation( $metadata ) !== $rotation ) {
             self::delete_directory( $driver, $directory );
-            return new WP_Error( 'community_tour_media_changed', 'The photo was changed while its smaller copies were being made.' );
+            return new WP_Error( 'community_tour_media_changed', __( 'The photo was changed while its smaller copies were being made.', 'community-tour' ) );
         }
 
         $old = is_array( $metadata['derivatives'] ?? null ) ? $metadata['derivatives'] : array();
@@ -401,7 +401,7 @@ class Community_Tour_Media_Derivative_Service {
         );
         if ( ! self::update_metadata( $media_id, $metadata ) ) {
             self::delete_directory( $driver, $directory );
-            return new WP_Error( 'community_tour_media_not_recorded', 'The smaller copies of the photo could not be recorded.' );
+            return new WP_Error( 'community_tour_media_not_recorded', __( 'The smaller copies of the photo could not be recorded.', 'community-tour' ) );
         }
         if ( ! $has_shared_names && ! empty( $replaced[0]['storage_key'] ) ) {
             self::delete_directory( $driver, dirname( $replaced[0]['storage_key'] ) );
@@ -441,7 +441,7 @@ class Community_Tour_Media_Derivative_Service {
         $metadata = Community_Tour_Media_Storage::metadata_array( $row['metadata'] ?? '' );
         $metadata['rotation'] = ( self::rotation( $metadata ) + (int) $clockwise_degrees ) % 360;
         if ( ! $row || ! self::update_metadata( $media_id, $metadata ) ) {
-            return new WP_Error( 'rotation_save_failed', 'The rotation could not be saved. Please try again.', array( 'status' => 500 ) );
+            return new WP_Error( 'rotation_save_failed', __( 'The rotation could not be saved. Please try again.', 'community-tour' ), array( 'status' => 500 ) );
         }
         // Until the copies exist, browsers turn the original themselves.
         if ( is_wp_error( self::create_derivatives( $media_id ) ) ) {

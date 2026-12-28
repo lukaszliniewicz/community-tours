@@ -95,6 +95,15 @@ If the server answers 401 to a correct password, the web server may be dropping 
 `community_tour_mcp_tool_call`. It says who called which tool for which tour, and never what
 was read.
 
+## Translate
+
+The plugin is written in English. Each release contains `languages/community-tour.pot` with all
+texts, those of the app included. Make a translation from it with [Poedit](https://poedit.net),
+or on your website with Loco Translate. The interface then follows the language of the website.
+
+If you would like others to have your translation, open a pull request that adds it as
+`wp/community-tour/languages/community-tour-<locale>.po`, for example `community-tour-de_DE.po`.
+
 ## Develop
 
 | Folder | What is in it |

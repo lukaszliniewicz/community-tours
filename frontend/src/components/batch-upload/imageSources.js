@@ -1,4 +1,5 @@
 import { getApiConfig } from '../../api/client.js';
+import { __ } from '../../i18n';
 
 const drawScaled = (image, width, height) => {
     const canvas = document.createElement('canvas');
@@ -17,7 +18,7 @@ const loadImage = (blob) => new Promise((resolve, reject) => {
     };
     image.onerror = () => {
         URL.revokeObjectURL(url);
-        reject(new Error('This picture could not be opened. The file may be damaged.'));
+        reject(new Error(__('This picture could not be opened. The file may be damaged.')));
     };
     image.src = url;
 });
@@ -55,7 +56,7 @@ export const fetchPrivateMedia = async (url) => {
         credentials: 'same-origin',
         headers: nonce ? { 'X-WP-Nonce': nonce } : {}
     });
-    if (!response.ok) throw new Error('The photo could not be loaded.');
+    if (!response.ok) throw new Error(__('The photo could not be loaded.'));
     return response.blob();
 };
 

@@ -28,8 +28,15 @@ class Community_Tour_Docs_Service {
     const HELP_TITLE      = 'Help';
     const HELP_SHORTCODE  = '[community_tour_help]';
     const LEGACY_DOCS_SLUG = 'docs';
-    const DEFAULT_HEADING = 'How to use the tours';
-    const DEFAULT_INTRO   = 'For the people who travel, and for those who plan it.';
+
+    /** What stands above the help until somebody writes their own. */
+    public static function default_heading() {
+        return __( 'How to use the tours', 'community-tour' );
+    }
+
+    public static function default_intro() {
+        return __( 'For the people who travel, and for those who plan it.', 'community-tour' );
+    }
 
     public function __construct() {
         $this->markdown_service = new Community_Tour_Docs_Markdown_Service();
@@ -243,11 +250,11 @@ class Community_Tour_Docs_Service {
                 );
             }
             if ( $before === $after ) {
-                return new WP_Error( 'docs_privacy_migration_stalled', 'Documentation privacy migration made no progress.' );
+                return new WP_Error( 'docs_privacy_migration_stalled', __( 'Documentation privacy migration made no progress.', 'community-tour' ) );
             }
         }
 
-        return new WP_Error( 'docs_privacy_migration_incomplete', 'Documentation privacy migration exceeded its deployment batch budget.' );
+        return new WP_Error( 'docs_privacy_migration_incomplete', __( 'Documentation privacy migration exceeded its deployment batch budget.', 'community-tour' ) );
     }
 
     public static function get_help_slug() {
@@ -325,21 +332,21 @@ class Community_Tour_Docs_Service {
         list( $scope, $tour_id ) = $this->normalize_scope( $scope, $tour_id );
 
         if ( 'tour' === $scope && $tour_id <= 0 ) {
-            return new WP_Error( 'invalid_tour', 'A tour id is required for tour help.', array( 'status' => 400 ) );
+            return new WP_Error( 'invalid_tour', __( 'A tour id is required for tour help.', 'community-tour' ), array( 'status' => 400 ) );
         }
 
         $markdown = (string) $markdown;
         if ( strlen( $markdown ) > self::MAX_MARKDOWN_BYTES ) {
-            return new WP_Error( 'docs_too_large', 'Documentation markdown is too large.', array( 'status' => 413 ) );
+            return new WP_Error( 'docs_too_large', __( 'Documentation markdown is too large.', 'community-tour' ), array( 'status' => 413 ) );
         }
         if ( count( $this->parse_placeholder_tokens( $markdown ) ) > self::MAX_PLACEHOLDERS ) {
-            return new WP_Error( 'too_many_docs_placeholders', 'Documentation may contain at most 200 media placeholders.', array( 'status' => 413 ) );
+            return new WP_Error( 'too_many_docs_placeholders', __( 'Documentation may contain at most 200 media placeholders.', 'community-tour' ), array( 'status' => 413 ) );
         }
 
         $existing = $this->get_raw_source( $scope, $tour_id );
         $previous = $this->get_source( $scope, $tour_id )['markdown'];
         $checked  = null !== $base_revision && $markdown !== $previous;
-        $conflict = new WP_Error( 'docs_conflict', 'Someone else saved this help page after you opened it. Your text has not been saved.', array( 'status' => 409 ) );
+        $conflict = new WP_Error( 'docs_conflict', __( 'Someone else saved this help page after you opened it. Your text has not been saved.', 'community-tour' ), array( 'status' => 409 ) );
         if ( $checked && md5( $previous ) !== $base_revision ) {
             return $conflict;
         }
@@ -368,7 +375,7 @@ class Community_Tour_Docs_Service {
         }
 
         if ( false === $written ) {
-            return new WP_Error( 'docs_save_failed', 'The help page could not be saved. Please try again.', array( 'status' => 500 ) );
+            return new WP_Error( 'docs_save_failed', __( 'The help page could not be saved. Please try again.', 'community-tour' ), array( 'status' => 500 ) );
         }
 
         $this->sync_placeholder_slots( $scope, $tour_id, $markdown, $previous );
@@ -472,7 +479,7 @@ class Community_Tour_Docs_Service {
             ? true
             : new WP_Error(
                 'undeclared_docs_placeholder',
-                'Add this media placeholder to the documentation and save it before uploading media.',
+                __( 'Add this media placeholder to the documentation and save it before uploading media.', 'community-tour' ),
                 array( 'status' => 400 )
             );
     }
@@ -496,7 +503,7 @@ class Community_Tour_Docs_Service {
             array(
                 'scope'        => 'global',
                 'tour_id'      => 0,
-                'label'        => 'App Guide',
+                'label'        => __( 'App Guide', 'community-tour' ),
                 'markdown'     => $global['markdown'],
                 'sections'     => $global['sections'],
                 'placeholders' => $global['placeholders'],
@@ -511,7 +518,7 @@ class Community_Tour_Docs_Service {
                 $parts[] = array(
                     'scope'        => 'tour',
                     'tour_id'      => (int) $tour_id,
-                    'label'        => 'This Tour',
+                    'label'        => __( 'This Tour', 'community-tour' ),
                     'markdown'     => $tour['markdown'],
                     'sections'     => $tour['sections'],
                     'placeholders' => $tour['placeholders'],
@@ -524,8 +531,8 @@ class Community_Tour_Docs_Service {
             'tour_id'       => (int) $tour_id,
             'parts'         => $parts,
             'settings'      => array(
-                'heading' => get_option( 'ct_docs_heading', self::DEFAULT_HEADING ),
-                'intro'   => get_option( 'ct_docs_intro', self::DEFAULT_INTRO ),
+                'heading' => get_option( 'ct_docs_heading', self::default_heading() ),
+                'intro'   => get_option( 'ct_docs_intro', self::default_intro() ),
             ),
             'docs_page_url' => $this->get_docs_page_url(),
         );

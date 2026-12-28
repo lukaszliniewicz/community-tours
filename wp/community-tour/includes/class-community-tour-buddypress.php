@@ -394,7 +394,7 @@ class Community_Tour_BuddyPress {
             // Saving through BuddyPress would notify people again.
             Community_Tour_Tour_Write_Service::query(
                 $wpdb->prepare( "UPDATE {$table} SET user_id = 0, action = %s WHERE id = %d", self::describe_story( 0, $photo_count, (object) $tour, (int) $activity['group_id'] ), $activity['id'] ),
-                'The post'
+                __( 'Post', 'community-tour' )
             );
             wp_cache_delete( $activity['id'], 'bp_activity' );
         }

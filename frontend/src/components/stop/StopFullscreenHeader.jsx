@@ -10,28 +10,29 @@ import LinkCopyMenu from '../LinkCopyMenu';
 import ViewBar, { viewBarButton } from '../ui/ViewBar';
 import HeroImages from './HeroImages';
 import { getStopTextClass } from '../../utils/stopColor';
+import { __ } from '../../i18n';
 
 
 function CoverControls({ editing, hasCover }) {
     const { copyCoverTo, matchingStops, setMediaModalMode } = editing;
     const targets = [
-        ['Same name', matchingStops.name],
-        ['Same address', matchingStops.address],
+        [__('Same name'), matchingStops.name],
+        [__('Same address'), matchingStops.address],
     ].filter(([, stops]) => stops.length > 0);
 
     return (
         <div className="absolute left-1/2 top-20 z-50 flex w-full -translate-x-1/2 flex-col items-center gap-2 px-4 transition-opacity focus-within:opacity-100 group-hover/hero:opacity-100 [@media(hover:hover)]:opacity-0">
             <div className="flex flex-wrap items-center justify-center gap-2">
                 <button type="button" onClick={() => setMediaModalMode('cover')} className="flex min-h-11 items-center rounded-full border border-white/20 bg-black/60 px-4 text-sm font-bold text-white shadow-lg backdrop-blur-md hover:bg-black/80">
-                    <Icon name="camera" className="mr-2" /> Change cover
+                    <Icon name="camera" className="mr-2" /> {__('Change cover')}
                 </button>
                 <button type="button" onClick={() => setMediaModalMode('append')} className="flex min-h-11 items-center rounded-full border border-white/30 bg-white/90 px-4 text-sm font-bold text-slate-900 shadow-lg backdrop-blur-md hover:bg-white">
-                    <Icon name="images" className="mr-2" /> Add photos
+                    <Icon name="images" className="mr-2" /> {__('Add photos')}
                 </button>
             </div>
             {hasCover && targets.length > 0 && (
                 <div className="flex flex-col items-center gap-2 rounded-xl border border-white/20 bg-black/60 p-2.5 shadow-xl backdrop-blur-md">
-                    <span className="text-xs font-bold text-white/90">Use this cover for other stops</span>
+                    <span className="text-xs font-bold text-white/90">{__('Use this cover for other stops')}</span>
                     <div className="flex gap-2">
                         {targets.map(([label, stops]) => (
                             <button key={label} type="button" onClick={() => copyCoverTo(stops)} className="min-h-11 rounded-lg border border-white/10 bg-white/20 px-3 text-sm font-bold text-white transition-colors hover:bg-white/30">
@@ -68,7 +69,7 @@ export default function StopFullscreenHeader({
 
     return (
         <>
-            {[[previousStop, 'Previous stop', 'left-6', 'chevron-left'], [nextStop, 'Next stop', 'right-6', 'chevron-right']].map(([stop, label, side, icon]) => stop && (
+            {[[previousStop, __('Previous stop'), 'left-6', 'chevron-left'], [nextStop, __('Next stop'), 'right-6', 'chevron-right']].map(([stop, label, side, icon]) => stop && (
                 <button
                     key={label}
                     type="button"
@@ -81,7 +82,7 @@ export default function StopFullscreenHeader({
                 </button>
             ))}
 
-            <ViewBar onBack={onClose} backLabel={returnsToTour ? 'Back to the tour' : 'Back to the map'}>
+            <ViewBar onBack={onClose} backLabel={returnsToTour ? __('Back to the tour') : __('Back to the map')}>
                 <LinkCopyMenu
                     buttonClassName={viewBarButton}
                     iconClassName="text-lg"
@@ -99,9 +100,9 @@ export default function StopFullscreenHeader({
                         type="button"
                         onClick={toggleBookmark}
                         aria-pressed={isBookmarked}
-                        aria-label="Bookmark this stop"
+                        aria-label={__('Bookmark this stop')}
                         className={`${viewBarButton} ${isBookmarked ? 'text-indigo-700 lg:bg-indigo-600 lg:hover:bg-indigo-700' : ''}`}
-                        title={isBookmarked ? 'Remove bookmark' : 'Bookmark this stop'}
+                        title={isBookmarked ? __('Remove bookmark') : __('Bookmark this stop')}
                     >
                         <Icon name="bookmark" className={`text-lg ${isBookmarked ? 'fill-current' : ''}`} />
                     </button>
@@ -112,7 +113,7 @@ export default function StopFullscreenHeader({
                         onClick={() => setStoryModalItem({ ...item, openAddStory: true })}
                         className="flex h-11 shrink-0 items-center rounded-full bg-indigo-600 px-4 text-sm font-bold text-white transition-colors hover:bg-indigo-700 lg:shadow-xl"
                     >
-                        <Icon name="plus" className="mr-2" /> Add story
+                        <Icon name="plus" className="mr-2" /> {__('Add story')}
                     </button>
                 )}
             </ViewBar>
@@ -132,7 +133,7 @@ export default function StopFullscreenHeader({
                             {typeLabels?.[item.type] || archetype.defaultLabel}
                         </span>
                     </div>
-                    <InlineTitle canEdit={canEdit} edit={inlineEdit} name="Stop title" title={item.title} />
+                    <InlineTitle canEdit={canEdit} edit={inlineEdit} name={__('Stop title')} editLabel={__('Edit stop title')} title={item.title} />
                 </div>
             </div>
         </>

@@ -4,13 +4,14 @@ import Icon from '../../components/Icon';
 import { useToast } from '../../context/ToastContext';
 import { useTourStore } from '../../store/tourStore';
 import { isTourDateActive } from '../../utils/tourUtils';
+import { __ } from '../../i18n';
 
 const getGeolocationErrorMessage = (error) => {
-  if (!error) return 'Unable to get your GPS position.';
-  if (error.code === 1) return 'Location permission was denied.';
-  if (error.code === 2) return 'Your GPS position is currently unavailable.';
-  if (error.code === 3) return 'Timed out while getting your GPS position.';
-  return error.message || 'Unable to get your GPS position.';
+  if (!error) return __('Unable to get your GPS position.');
+  if (error.code === 1) return __('Location permission was denied.');
+  if (error.code === 2) return __('Your GPS position is currently unavailable.');
+  if (error.code === 3) return __('Timed out while getting your GPS position.');
+  return error.message || __('Unable to get your GPS position.');
 };
 
 export default function NativeGpsPositionControl({
@@ -48,7 +49,7 @@ export default function NativeGpsPositionControl({
   const handleLocate = (event) => {
     event.stopPropagation();
     if (!canRequestLocation) {
-      addToast('This browser cannot tell where you are.', 'info');
+      addToast(__('This browser cannot tell where you are.'), 'info');
       return;
     }
     setMapClickLocation(null);
@@ -63,7 +64,7 @@ export default function NativeGpsPositionControl({
         onPosition(position);
         setMapPanTarget({ lat: position.lat, lng: position.lng, zoom: 16, reason: 'gps' });
         setIsLocating(false);
-        addToast('The map shows where you are.', 'success');
+        addToast(__('The map shows where you are.'), 'success');
       },
       (error) => {
         setIsLocating(false);
@@ -81,14 +82,14 @@ export default function NativeGpsPositionControl({
         onClick={handleLocate}
         disabled={isLocating}
         className="pointer-events-auto flex h-12 min-w-12 items-center justify-center gap-2 rounded-full border border-indigo-100 bg-white/95 px-4 text-sm font-bold text-indigo-700 shadow-xl backdrop-blur-md transition-all hover:bg-indigo-50 active:scale-95 disabled:cursor-wait disabled:opacity-70"
-        aria-label="Show where I am"
-        title="Show where I am"
+        aria-label={__('Show where I am')}
+        title={__('Show where I am')}
       >
         <Icon
           name={isLocating ? 'circle-notch' : 'location-crosshairs'}
           className={`text-base ${isLocating ? 'animate-spin' : ''}`}
         />
-        <span className="hidden sm:inline">Where am I?</span>
+        <span className="hidden sm:inline">{__('Where am I?')}</span>
       </button>
     </div>
   );

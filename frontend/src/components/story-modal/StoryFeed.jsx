@@ -15,6 +15,7 @@ import { useLeaveForm } from '../../utils/unsavedChanges';
 import Attribution from '../Attribution';
 import Icon from '../Icon';
 import LinkCopyMenu from '../LinkCopyMenu';
+import { __, sprintf } from '../../i18n';
 
 function StoryGallery({ onOpenPhoto, story }) {
   const attributions = useTourStore((state) => state.attributions);
@@ -27,7 +28,7 @@ function StoryGallery({ onOpenPhoto, story }) {
       {shown.map((item, index) => (
         <div
           key={item.media_id || item.url}
-          {...pressable(() => onOpenPhoto(toLightboxData(story, index)), item.caption || `Open photo ${index + 1} of ${media.length}`)}
+          {...pressable(() => onOpenPhoto(toLightboxData(story, index)), item.caption || sprintf(__('Open photo %1$d of %2$d'), index + 1, media.length))}
           className={`group relative cursor-pointer overflow-hidden bg-slate-100 ${shown.length === 1 ? 'aspect-video' : shown.length === 3 && index === 0 ? 'col-span-2 aspect-[2/1]' : 'aspect-square'}`}
         >
           {item.type === 'video' ? (
@@ -84,14 +85,14 @@ function StoryCard({ actions, isReplying, onEditStory, onOpenPhoto, onReplied, o
         <div className="mb-2 flex items-center gap-4">
           {canComment && (
             <button type="button" onClick={onToggleReply} className="flex min-h-11 items-center text-sm font-bold text-indigo-700 hover:text-indigo-900">
-              <Icon name="reply" className="mr-1.5" /> Reply
+              <Icon name="reply" className="mr-1.5" /> {__('Reply')}
             </button>
           )}
           <button
             type="button"
             onClick={() => actions.toggleLike(story)}
             aria-pressed={Boolean(story.user_has_liked)}
-            aria-label={`Like (${story.likes_count || 0})`}
+            aria-label={sprintf(__('Like (%s)'), story.likes_count || 0)}
             className={`flex min-h-11 min-w-11 items-center text-sm font-bold transition-colors ${story.user_has_liked ? 'text-rose-700 hover:text-rose-900' : 'text-slate-600 hover:text-rose-700'}`}
           >
             <Icon name="heart" className={`mr-1.5 ${story.user_has_liked ? 'fill-current' : ''}`} /> {story.likes_count || 0}
@@ -159,15 +160,15 @@ export default function StoryFeed({ canPostStory, feed, onAddStory, onEditStory,
         <FeedStatus {...feed} isEmpty={stories.length === 0}>
           <div className="flex flex-col items-center justify-center py-16 text-center">
             <Icon name="images" className="mb-4 text-5xl text-indigo-500" />
-            <h3 className="mb-2 text-xl font-bold text-slate-700">No stories yet</h3>
-            <p className="max-w-md text-slate-600">Be the first to add one.</p>
+            <h3 className="mb-2 text-xl font-bold text-slate-700">{__('No stories yet')}</h3>
+            <p className="max-w-md text-slate-600">{__('Be the first to add one.')}</p>
           </div>
         </FeedStatus>
       </div>
       {canPostStory && (
         <div className="shrink-0 border-t border-slate-200 bg-white p-3 text-center sm:p-4">
           <button type="button" onClick={onAddStory} className="inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-indigo-600 px-8 text-base sm:w-auto font-bold text-white shadow-md transition-colors hover:bg-indigo-700">
-            <Icon name="plus" className="mr-2" /> Add story
+            <Icon name="plus" className="mr-2" /> {__('Add story')}
           </button>
         </div>
       )}

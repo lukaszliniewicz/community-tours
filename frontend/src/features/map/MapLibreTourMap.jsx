@@ -34,8 +34,10 @@ import {
   maplibreCssUrl,
   prewarmMapLibre,
 } from './mapLibreRuntime';
+import { MAP_TEXTS } from './mapLibreTexts';
 import { useStopPopup } from './useStopPopup';
 import { startVisibleTimeout } from './visibleTimeout';
+import { __, sprintf } from '../../i18n';
 
 let pmtilesProtocolPromise = null;
 
@@ -419,7 +421,7 @@ export default function MapLibreTourMap({
     const start = async () => {
       try {
         if (!hasWebGl2()) {
-          throw new Error('This device does not provide a usable WebGL2 context.');
+          throw new Error(__('This device does not provide a usable WebGL2 context.'));
         }
         const maplibregl = await loadMapLibre();
         if (cancelled || !containerRef.current) return;
@@ -436,7 +438,7 @@ export default function MapLibreTourMap({
         if (cancelled || !containerRef.current) return;
 
         stopReadyTimeout = startVisibleTimeout(() => {
-          failInitialization(new Error('The map did not become ready within 20 seconds.'));
+          failInitialization(new Error(__('The map did not become ready within 20 seconds.')));
         }, 20_000);
         appliedProviderSignatureRef.current = JSON.stringify(initialProvider);
         const initialStops = stopsRef.current;
@@ -457,6 +459,7 @@ export default function MapLibreTourMap({
           cancelPendingTileRequestsWhileZooming: true,
           maxTileCacheZoomLevels: 5,
           localIdeographFontFamily: 'system-ui, sans-serif',
+          locale: MAP_TEXTS,
           transformRequest: (url) => toMapRequest(getProviderRequestUrl(
             providerRef.current,
             url,
@@ -489,7 +492,7 @@ export default function MapLibreTourMap({
         // MapLibre rebuilds the map by itself when the browser gives the graphics back.
         const handleContextLost = () => {
           stopRestoreTimeout = startVisibleTimeout(() => {
-            failInitialization(new Error('The map graphics context was lost.'));
+            failInitialization(new Error(__('The map graphics context was lost.')));
           }, 10_000);
         };
         const handleContextRestored = () => stopRestoreTimeout();
@@ -606,7 +609,7 @@ export default function MapLibreTourMap({
         mapInstance.setStyle(style, { diff: false });
         stopStyleTimeout = startVisibleTimeout(() => {
           mapInstance.off('style.load', handleStyleReady);
-          const timeoutError = new Error(`${provider.label} did not become ready within 15 seconds.`);
+          const timeoutError = new Error(sprintf(__('%s did not become ready within 15 seconds.'), provider.label));
           setLoading(false);
           setError(timeoutError);
           onFatalError?.(timeoutError);

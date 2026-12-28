@@ -1,4 +1,5 @@
 import { formatDate } from '../../utils/dayDate.js';
+import { __, sprintf } from '../../i18n';
 
 export const MAX_LENGTH = 500;
 const HIDDEN_KEY = 'ct_hidden_announcements';
@@ -13,10 +14,10 @@ const endOfDay = (now, daysLater) => new Date(now.getFullYear(), now.getMonth(),
 export const getPinChoices = (now = new Date()) => {
   const day = (daysLater) => formatDate(endOfDay(now, daysLater));
   return [
-    { id: 'tonight', label: 'Tonight', until: endOfDay(now, 0) },
-    { id: 'tomorrow', label: `Tomorrow night, ${day(1)}`, until: endOfDay(now, 1) },
-    { id: 'week', label: `The end of ${day(7)}`, until: endOfDay(now, 7) },
-    { id: 'deleted', label: 'I delete it', until: null },
+    { id: 'tonight', label: __('Tonight'), until: endOfDay(now, 0) },
+    { id: 'tomorrow', label: sprintf(__('Tomorrow night, %s'), day(1)), until: endOfDay(now, 1) },
+    { id: 'week', label: sprintf(__('The end of %s'), day(7)), until: endOfDay(now, 7) },
+    { id: 'deleted', label: __('I delete it'), until: null },
   ];
 };
 

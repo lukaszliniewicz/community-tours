@@ -12,6 +12,7 @@ import { useToast } from '../../context/ToastContext';
 import { getOriginalUrl } from '../../utils/mediaUtils';
 import { createCaptionDraft } from './captionDraft';
 import { LIGHTBOX_ZOOM_SIZES } from './useMediaLightbox';
+import { __, sprintf } from '../../i18n';
 
 const SWIPE_DISTANCE = 50;
 
@@ -38,8 +39,8 @@ function LightboxToolbar({
           type="button"
           onClick={onShowPhotoLocation}
           className={`${onlyUnzoomed} ${button}`}
-          title="Show where the photo was taken"
-          aria-label="Show exact photo location"
+          title={__('Show where the photo was taken')}
+          aria-label={__('Show exact photo location')}
         >
           <Icon name="map-location-dot" />
         </button>
@@ -49,8 +50,8 @@ function LightboxToolbar({
         onClick={(event) => handleZoomControl(event, zoomLevel + 1)}
         disabled={zoomLevel >= LIGHTBOX_ZOOM_SIZES.length - 1}
         className={`flex ${button} disabled:opacity-35`}
-        title="Zoom in"
-        aria-label="Zoom in"
+        title={__('Zoom in')}
+        aria-label={__('Zoom in')}
       >
         <Icon name="magnifying-glass-plus" />
       </button>
@@ -59,8 +60,8 @@ function LightboxToolbar({
         onClick={(event) => handleZoomControl(event, zoomLevel - 1)}
         disabled={zoomLevel === 0}
         className={`${onlyZoomed} ${button} disabled:opacity-35`}
-        title="Zoom out"
-        aria-label="Zoom out"
+        title={__('Zoom out')}
+        aria-label={__('Zoom out')}
       >
         <Icon name="magnifying-glass-minus" />
       </button>
@@ -68,8 +69,8 @@ function LightboxToolbar({
         type="button"
         onClick={(event) => handleZoomControl(event, 0)}
         className={`${onlyZoomed} ${button}`}
-        title="Fit image"
-        aria-label="Fit image"
+        title={__('Fit image')}
+        aria-label={__('Fit image')}
       >
         <Icon name="compress" />
       </button>
@@ -79,8 +80,8 @@ function LightboxToolbar({
             type="button"
             onClick={(event) => onRotate(event, 270)}
             className={`${onlyUnzoomed} ${button}`}
-            title="Rotate left"
-            aria-label="Rotate left"
+            title={__('Rotate left')}
+            aria-label={__('Rotate left')}
           >
             <Icon name="rotate-left" />
           </button>
@@ -88,8 +89,8 @@ function LightboxToolbar({
             type="button"
             onClick={(event) => onRotate(event, 90)}
             className={`${onlyUnzoomed} ${button}`}
-            title="Rotate right"
-            aria-label="Rotate right"
+            title={__('Rotate right')}
+            aria-label={__('Rotate right')}
           >
             <Icon name="rotate-right" />
           </button>
@@ -145,7 +146,7 @@ function LightboxNavigation({ steps, zoomLevel }) {
     <>
       <button
         type="button"
-        aria-label="Previous photo"
+        aria-label={__('Previous photo')}
         className="absolute left-2 sm:left-8 top-1/2 -translate-y-1/2 flex h-12 w-12 items-center justify-center rounded-full bg-black/60 text-white hover:bg-black/80 text-2xl transition-colors z-50"
         onClick={(event) => { event.stopPropagation(); steps.goPrevious(); }}
       >
@@ -153,7 +154,7 @@ function LightboxNavigation({ steps, zoomLevel }) {
       </button>
       <button
         type="button"
-        aria-label="Next photo"
+        aria-label={__('Next photo')}
         className="absolute right-2 sm:right-8 top-1/2 -translate-y-1/2 flex h-12 w-12 items-center justify-center rounded-full bg-black/60 text-white hover:bg-black/80 text-2xl transition-colors z-50"
         onClick={(event) => { event.stopPropagation(); steps.goNext(); }}
       >
@@ -179,7 +180,7 @@ function LightboxCaption({
   useEffect(() => { saveRef.current = onSave; });
 
   const save = () => draft.flush(saveRef.current).catch((error) => {
-    addToast(`The caption was not saved. ${error?.message || 'Please try again.'}`, 'error');
+    addToast(sprintf(__('The caption was not saved. %s'), error?.message || __('Please try again.')), 'error');
   });
 
   // Closing or moving on removes the field without a blur event.
@@ -193,8 +194,8 @@ function LightboxCaption({
       <div className="absolute bottom-8 left-1/2 z-50 w-full max-w-2xl -translate-x-1/2 px-4">
         <MentionInput
           as="input"
-          placeholder="Add a caption..."
-          ariaLabel="Photo caption"
+          placeholder={__('Add a caption...')}
+          ariaLabel={__('Photo caption')}
           className="w-full rounded-full border border-white/20 bg-black/70 px-6 py-3 text-center text-sm text-white shadow-lg outline-none backdrop-blur-md transition-all placeholder:text-white/50 focus:border-white/50 focus:bg-black/90"
           value={currentItem.caption || ''}
           onChange={(event) => {
@@ -250,7 +251,7 @@ function LightboxStatus({ controller, data, hasActions }) {
       )}
       {currentHasAnnotations && (
         <span className="rounded-md bg-white/20 px-1.5 py-0.5 text-xs">
-          {showAnnotations ? 'Notes' : 'Original'}
+          {showAnnotations ? __('Notes') : __('Original')}
         </span>
       )}
     </div>
@@ -341,7 +342,7 @@ export default function MediaLightbox({
       ref={dialogRef}
       role="dialog"
       aria-modal="true"
-      aria-label="Media viewer"
+      aria-label={__('Media viewer')}
       tabIndex={-1}
       className={`fixed inset-0 ${zIndexClass} flex items-center justify-center bg-black/95 p-0 backdrop-blur-md outline-none sm:p-4`}
       onClick={handleLightboxBackdropClick}
@@ -353,7 +354,7 @@ export default function MediaLightbox({
         type="button"
         onClick={closeLightbox}
         className="absolute top-5 right-4 z-50 flex h-11 w-11 items-center justify-center text-4xl text-white/70 transition-colors hover:text-white sm:right-6"
-        aria-label="Close media viewer"
+        aria-label={__('Close media viewer')}
       >
         <Icon name="xmark" />
       </button>
@@ -422,7 +423,7 @@ export default function MediaLightbox({
             )}
             <img
               src={getLightboxImageSrc(currentItem)}
-              alt="Fullscreen view"
+              alt={__('Fullscreen view')}
               onClick={handleZoomClick}
               draggable={false}
               onDragStart={(event) => event.preventDefault()}

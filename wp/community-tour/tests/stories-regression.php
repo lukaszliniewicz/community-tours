@@ -6,6 +6,8 @@
  */
 declare(strict_types=1);
 
+require __DIR__ . '/support/translation-stubs.php';
+
 if ( ! in_array( 'sqlite', PDO::getAvailableDrivers(), true ) ) {
     fwrite( STDERR, "FAIL: this test needs the pdo_sqlite extension\n" );
     exit( 1 );

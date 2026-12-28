@@ -1,4 +1,5 @@
 import { getStoryMedia, isSameMedia, splitImageUrls, canonicalMediaKey, stripHtml } from '../../utils/mediaUtils.js';
+import { __, _n, sprintf } from '../../i18n';
 
 /** Mirrors the server: an empty editor still holds "<p></p>". */
 export const hasVisibleContent = (html) => (
@@ -7,11 +8,15 @@ export const hasVisibleContent = (html) => (
 );
 
 /** Without an answer from the site the story may be there already, so "try again" would double it. */
-export const explainFailedPost = (error, name = 'story') => (
-  error.code === 'network_error' || error.status >= 500 || error instanceof SyntaxError
-    ? `The site did not confirm your ${name}. Look at the tour before you try again, so it is not posted twice.`
-    : `Your ${name} was not posted. ${error.message}`
-);
+export const explainFailedPost = (error, name = 'story') => {
+  const reply = name === 'reply';
+  if (error.code === 'network_error' || error.status >= 500 || error instanceof SyntaxError) {
+    return reply
+      ? __('The site did not confirm your reply. Look at the tour before you try again, so it is not posted twice.')
+      : __('The site did not confirm your story. Look at the tour before you try again, so it is not posted twice.');
+  }
+  return sprintf(reply ? __('Your reply was not posted. %s') : __('Your story was not posted. %s'), error.message);
+};
 
 /**
  * Names a photo itself. Its position is not enough: the story may have been
@@ -26,7 +31,7 @@ export const getPhotoReference = (media) => ({
 export const withCaption = (story, photo) => {
   const media = getStoryMedia(story);
   if (!media.some((item) => isSameMedia(item, photo))) {
-    throw new Error('This photo is no longer in the story.');
+    throw new Error(__('This photo is no longer in the story.'));
   }
   return media.map((item) => (
     isSameMedia(item, photo) ? { ...item, caption: photo.caption } : item
@@ -41,9 +46,11 @@ export const getRemovedMediaIds = (before, after) => before
 /** Added to "it was deleted" when that is not true of every photo. */
 export const explainKeptPhotos = (count) => {
   if (!(count > 0)) return '';
-  return count === 1
-    ? ' One photo stays in the photo library of the tour, because it has a star, is used elsewhere or was sent by somebody else.'
-    : ` ${count} photos stay in the photo library of the tour, because they have a star, are used elsewhere or were sent by somebody else.`;
+  return ` ${sprintf(_n(
+    'One photo stays in the photo library of the tour, because it has a star, is used elsewhere or was sent by somebody else.',
+    '%d photos stay in the photo library of the tour, because they have a star, are used elsewhere or were sent by somebody else.',
+    count,
+  ), count)}`;
 };
 
 /** The stop's covers with this photo first. */

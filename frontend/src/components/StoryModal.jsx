@@ -11,6 +11,7 @@ import StoryComposerPanel from './story-modal/StoryComposerPanel';
 import StoryFeed from './story-modal/StoryFeed';
 import DialogHeader from './ui/DialogHeader';
 import { useDialog } from './ui/useDialog';
+import { __ } from '../i18n';
 
 const isSamePoint = (story, point) => {
   const coordinates = getStoryCoordinates(story);
@@ -52,7 +53,7 @@ function OpenStoryModal({ item }) {
   useDialog(dialogRef, () => { if (isTopDialog()) void close(); });
   useLinkedStoryPhoto(true, setLightboxData);
 
-  const title = isComposing ? 'Add story' : 'Stories';
+  const title = isComposing ? __('Add story') : __('Stories');
 
   return (
     <>

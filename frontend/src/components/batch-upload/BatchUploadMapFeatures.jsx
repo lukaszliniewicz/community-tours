@@ -18,6 +18,7 @@ import MapLibreCanvas, { hasValidMapCoordinates } from '../../features/map/MapLi
 import { safeStopColorClass } from '../../utils/htmlSafety';
 import { getFilePreviewUrl } from './batchUploadModel';
 import { getStopTextClass } from '../../utils/stopColor';
+import { __ } from '../../i18n';
 
 const RADIUS_SOURCE = 'ct-batch-stop-radii';
 const RADIUS_LAYERS = [
@@ -49,7 +50,7 @@ const createStopCell = (stop, count, compact = false) => {
         safeStopColorClass(stop.color),
         getStopTextClass(stop.color)
     ].join(' ');
-    cell.title = stop.title || 'Stop';
+    cell.title = stop.title || __('Stop');
     cell.setAttribute('aria-label', cell.title);
     const label = document.createElement('span');
     label.className = 'pointer-events-none';

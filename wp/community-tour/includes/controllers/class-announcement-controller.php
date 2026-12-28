@@ -42,7 +42,7 @@ class Community_Tour_Announcement_Controller {
     public function can_view( $request ) {
         return $this->get_access( $request )['can_view']
             ? true
-            : new WP_Error( 'forbidden', 'You do not have permission to view this tour.', array( 'status' => 403 ) );
+            : new WP_Error( 'forbidden', __( 'You do not have permission to view this tour.', 'community-tour' ), array( 'status' => 403 ) );
     }
 
     public function can_edit( $request ) {
@@ -79,7 +79,7 @@ class Community_Tour_Announcement_Controller {
     public function delete_announcement( $request ) {
         return Community_Tour_Announcement_Service::delete( (int) $request['id'], (int) $request['announcement_id'] )
             ? rest_ensure_response( array( 'success' => true ) )
-            : new WP_Error( 'announcement_not_deleted', 'The announcement could not be deleted. Please try again.', array( 'status' => 500 ) );
+            : new WP_Error( 'announcement_not_deleted', __( 'The announcement could not be deleted. Please try again.', 'community-tour' ), array( 'status' => 500 ) );
     }
 
     private function get_access( $request ) {

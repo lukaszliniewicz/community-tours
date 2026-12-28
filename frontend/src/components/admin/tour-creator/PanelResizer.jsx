@@ -1,4 +1,5 @@
 import React from 'react';
+import { __ } from '../../../i18n';
 
 const MIN_WIDTH = 360;
 const STEP = 40;
@@ -14,7 +15,7 @@ export default function PanelResizer({ onChange, width }) {
         <div
             role="separator"
             aria-orientation="vertical"
-            aria-label="Width of the panel"
+            aria-label={__('Width of the panel')}
             aria-valuemin={MIN_WIDTH}
             aria-valuemax={getMaxWidth()}
             aria-valuenow={width}

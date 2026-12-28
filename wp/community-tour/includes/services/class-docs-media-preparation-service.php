@@ -54,7 +54,7 @@ class Community_Tour_Docs_Media_Preparation_Service {
             }
             $target_dir = trailingslashit( $driver->get_root() ) . '.staging/docs/tour_' . (int) $tour_id;
             if ( ! file_exists( $target_dir ) && ! wp_mkdir_p( $target_dir ) ) {
-                return new WP_Error( 'private_docs_staging_failed', 'Protected documentation staging could not be created.', array( 'status' => 500 ) );
+                return new WP_Error( 'private_docs_staging_failed', __( 'Protected documentation staging could not be created.', 'community-tour' ), array( 'status' => 500 ) );
             }
             return array( $target_dir, '' );
         }
@@ -182,27 +182,27 @@ class Community_Tour_Docs_Media_Preparation_Service {
             return $filetype;
         }
         if ( ! is_file( $file_path ) || ! is_readable( $file_path ) || filesize( $file_path ) <= 0 ) {
-            return new WP_Error( 'invalid_file_content', 'The selected media file is missing or empty.', array( 'status' => 400 ) );
+            return new WP_Error( 'invalid_file_content', __( 'The selected media file is missing or empty.', 'community-tour' ), array( 'status' => 400 ) );
         }
         if ( filesize( $file_path ) > self::MAX_MEDIA_FILE_BYTES ) {
-            return new WP_Error( 'docs_media_too_large', 'Documentation media files may not exceed 32 MB.', array( 'status' => 413 ) );
+            return new WP_Error( 'docs_media_too_large', __( 'Documentation media files may not exceed 32 MB.', 'community-tour' ), array( 'status' => 413 ) );
         }
 
         $extension = strtolower( (string) $filetype['ext'] );
         if ( $this->file_looks_like_svg( $file_path ) ) {
-            return new WP_Error( 'unsafe_svg', 'SVG uploads are not accepted because active content cannot be served safely from docs media storage.', array( 'status' => 415 ) );
+            return new WP_Error( 'unsafe_svg', __( 'SVG uploads are not accepted because active content cannot be served safely from docs media storage.', 'community-tour' ), array( 'status' => 415 ) );
         }
 
         $allowed_mime_types = $this->docs_media_types_by_extension()[ $extension ];
         $fallback_mime_type = $this->normalize_docs_media_mime_type( $fallback_mime_type );
         if ( $this->is_heic_media_type( $fallback_mime_type ) ) {
-            return new WP_Error( 'unsupported_heic', 'HEIC/HEIF photos must be converted to JPEG before upload. Please retry from the app or export the photo as JPEG.', array( 'status' => 415 ) );
+            return new WP_Error( 'unsupported_heic', __( 'HEIC/HEIF photos must be converted to JPEG before upload. Please retry from the app or export the photo as JPEG.', 'community-tour' ), array( 'status' => 415 ) );
         }
         if ( 'image/svg+xml' === $fallback_mime_type ) {
-            return new WP_Error( 'unsafe_svg', 'SVG uploads are not accepted because active content cannot be served safely from docs media storage.', array( 'status' => 415 ) );
+            return new WP_Error( 'unsafe_svg', __( 'SVG uploads are not accepted because active content cannot be served safely from docs media storage.', 'community-tour' ), array( 'status' => 415 ) );
         }
         if ( '' !== $fallback_mime_type && ! in_array( $fallback_mime_type, $allowed_mime_types, true ) ) {
-            return new WP_Error( 'invalid_file_content', 'The selected media content does not match its file extension and type.', array( 'status' => 400 ) );
+            return new WP_Error( 'invalid_file_content', __( 'The selected media content does not match its file extension and type.', 'community-tour' ), array( 'status' => 400 ) );
         }
 
         $checked_filetype = function_exists( 'wp_check_filetype_and_ext' )
@@ -215,18 +215,18 @@ class Community_Tour_Docs_Media_Preparation_Service {
             || ! $this->docs_media_extensions_match( $extension, $checked_filetype['ext'] )
             || ! in_array( $this->normalize_docs_media_mime_type( $checked_filetype['type'] ), $allowed_mime_types, true )
         ) {
-            return new WP_Error( 'invalid_file_content', 'The selected media content does not match its file extension and type.', array( 'status' => 400 ) );
+            return new WP_Error( 'invalid_file_content', __( 'The selected media content does not match its file extension and type.', 'community-tour' ), array( 'status' => 400 ) );
         }
 
         $mime_type = $this->detect_docs_media_mime_type( $file_path );
         if ( $this->is_heic_media_type( $mime_type ) ) {
-            return new WP_Error( 'unsupported_heic', 'HEIC/HEIF photos must be converted to JPEG before upload. Please retry from the app or export the photo as JPEG.', array( 'status' => 415 ) );
+            return new WP_Error( 'unsupported_heic', __( 'HEIC/HEIF photos must be converted to JPEG before upload. Please retry from the app or export the photo as JPEG.', 'community-tour' ), array( 'status' => 415 ) );
         }
         if ( 'image/svg+xml' === $mime_type ) {
-            return new WP_Error( 'unsafe_svg', 'SVG uploads are not accepted because active content cannot be served safely from docs media storage.', array( 'status' => 415 ) );
+            return new WP_Error( 'unsafe_svg', __( 'SVG uploads are not accepted because active content cannot be served safely from docs media storage.', 'community-tour' ), array( 'status' => 415 ) );
         }
         if ( ! in_array( $mime_type, $allowed_mime_types, true ) ) {
-            return new WP_Error( 'invalid_file_content', 'The selected media content does not match its file extension and type.', array( 'status' => 400 ) );
+            return new WP_Error( 'invalid_file_content', __( 'The selected media content does not match its file extension and type.', 'community-tour' ), array( 'status' => 400 ) );
         }
         if ( 0 === strpos( $mime_type, 'image/' ) ) {
             $dimensions = @getimagesize( $file_path );
@@ -239,7 +239,7 @@ class Community_Tour_Docs_Media_Preparation_Service {
                 || $height > self::MAX_IMAGE_AXIS
                 || $width * $height > self::MAX_IMAGE_PIXELS
             ) {
-                return new WP_Error( 'docs_image_dimensions_invalid', 'The documentation image dimensions are invalid or too large.', array( 'status' => 413 ) );
+                return new WP_Error( 'docs_image_dimensions_invalid', __( 'The documentation image dimensions are invalid or too large.', 'community-tour' ), array( 'status' => 413 ) );
             }
         }
 
@@ -334,10 +334,10 @@ class Community_Tour_Docs_Media_Preparation_Service {
     public function validate_docs_media_file_type( $file_name ) {
         $extension = strtolower( pathinfo( $file_name, PATHINFO_EXTENSION ) );
         if ( in_array( $extension, array( 'heic', 'heif' ), true ) ) {
-            return new WP_Error( 'unsupported_heic', 'HEIC/HEIF photos must be converted to JPEG before upload. Please retry from the app or export the photo as JPEG.', array( 'status' => 415 ) );
+            return new WP_Error( 'unsupported_heic', __( 'HEIC/HEIF photos must be converted to JPEG before upload. Please retry from the app or export the photo as JPEG.', 'community-tour' ), array( 'status' => 415 ) );
         }
         if ( 'svg' === $extension ) {
-            return new WP_Error( 'unsafe_svg', 'SVG uploads are not accepted because active content cannot be served safely from docs media storage.', array( 'status' => 415 ) );
+            return new WP_Error( 'unsafe_svg', __( 'SVG uploads are not accepted because active content cannot be served safely from docs media storage.', 'community-tour' ), array( 'status' => 415 ) );
         }
 
         $filetype = wp_check_filetype( $file_name, null );
@@ -350,7 +350,7 @@ class Community_Tour_Docs_Media_Preparation_Service {
             || empty( $filetype_mime_type )
             || ! in_array( $filetype_mime_type, $types_by_extension[ $filetype_extension ], true )
         ) {
-            return new WP_Error( 'invalid_file_type', 'Only images and browser-friendly video clips are allowed.', array( 'status' => 400 ) );
+            return new WP_Error( 'invalid_file_type', __( 'Only images and browser-friendly video clips are allowed.', 'community-tour' ), array( 'status' => 400 ) );
         }
 
         $filetype['ext']  = $filetype_extension;

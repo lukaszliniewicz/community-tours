@@ -1,3 +1,5 @@
+import { __ } from '../i18n';
+
 export const slugify = (value = '') => {
     const slug = value
         .toString()
@@ -80,11 +82,11 @@ export const extractMediaPlaceholders = (markdown = '') => {
 export const extractMediaIds = (markdown = '') => extractMediaPlaceholders(markdown).map(item => item.id);
 
 // "Contact the organisers" is for everybody; only "For organisers" is a part of its own.
-const TRACK_TITLES = { viewer: 'For travellers', creator: 'For organisers' };
+const TRACK_TITLES = { viewer: __('For travellers'), creator: __('For organisers') };
 const classifyTrack = (heading = '') => {
     const text = heading.trim().toLowerCase();
-    if (/viewer|participant|^for travellers/.test(text)) return 'viewer';
-    if (/creator|admin|^for organisers/.test(text)) return 'creator';
+    if (/viewer|participant|^for travellers/.test(text) || text === TRACK_TITLES.viewer.toLowerCase()) return 'viewer';
+    if (/creator|admin|^for organisers/.test(text) || text === TRACK_TITLES.creator.toLowerCase()) return 'creator';
     return 'all';
 };
 

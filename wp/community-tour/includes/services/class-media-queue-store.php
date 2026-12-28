@@ -33,7 +33,7 @@ class Community_Tour_Media_Queue_Store {
      */
     public static function mutate( $option_name, $default, $mutator ) {
         if ( ! is_callable( $mutator ) ) {
-            return new WP_Error( 'community_tour_queue_mutator_invalid', 'The media queue mutator is invalid.' );
+            return new WP_Error( 'community_tour_queue_mutator_invalid', __( 'The media queue mutator is invalid.', 'community-tour' ) );
         }
 
         return self::with_lock(
@@ -58,7 +58,7 @@ class Community_Tour_Media_Queue_Store {
                     $result = array_key_exists( 'result', $mutation ) ? $mutation['result'] : true;
                 }
                 if ( ! is_array( $next ) ) {
-                    return new WP_Error( 'community_tour_queue_value_invalid', 'The media queue value must be an array.' );
+                    return new WP_Error( 'community_tour_queue_value_invalid', __( 'The media queue value must be an array.', 'community-tour' ) );
                 }
 
                 $persisted = self::persist( $option_name, $next );
@@ -80,10 +80,10 @@ class Community_Tour_Media_Queue_Store {
         global $wpdb;
 
         if ( ! is_object( $wpdb ) || ! method_exists( $wpdb, 'get_var' ) || ! method_exists( $wpdb, 'prepare' ) ) {
-            return new WP_Error( 'community_tour_queue_database_unavailable', 'The media queue database connection is unavailable.' );
+            return new WP_Error( 'community_tour_queue_database_unavailable', __( 'The media queue database connection is unavailable.', 'community-tour' ) );
         }
         if ( ! is_callable( $callback ) ) {
-            return new WP_Error( 'community_tour_queue_callback_invalid', 'The media queue lock callback is invalid.' );
+            return new WP_Error( 'community_tour_queue_callback_invalid', __( 'The media queue lock callback is invalid.', 'community-tour' ) );
         }
 
         $lock_name = self::normalize_lock_name( $lock_name );
@@ -100,7 +100,7 @@ class Community_Tour_Media_Queue_Store {
         }
 
         if ( '1' !== (string) $acquired && 1 !== $acquired ) {
-            return new WP_Error( 'community_tour_queue_lock_timeout', 'The media queue is busy.' );
+            return new WP_Error( 'community_tour_queue_lock_timeout', __( 'The media queue is busy.', 'community-tour' ) );
         }
 
         try {
@@ -168,6 +168,6 @@ class Community_Tour_Media_Queue_Store {
             return true;
         }
 
-        return new WP_Error( 'community_tour_queue_write_failed', 'The media queue could not be persisted.' );
+        return new WP_Error( 'community_tour_queue_write_failed', __( 'The media queue could not be persisted.', 'community-tour' ) );
     }
 }

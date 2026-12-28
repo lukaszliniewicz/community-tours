@@ -87,13 +87,13 @@ class Community_Tour_PWA_Controller {
         $keys = $request->get_param( 'keys' );
 
         if ( ! is_array( $keys ) || empty( $keys['p256dh'] ) || empty( $keys['auth'] ) ) {
-            return new WP_Error( 'missing_data', 'Endpoint and keys are required.', array( 'status' => 400 ) );
+            return new WP_Error( 'missing_data', __( 'Endpoint and keys are required.', 'community-tour' ), array( 'status' => 400 ) );
         }
 
         $p256dh = trim( sanitize_text_field( (string) $keys['p256dh'] ) );
         $auth = trim( sanitize_text_field( (string) $keys['auth'] ) );
         if ( ! Community_Tour_Push_Service::validate_keys( $p256dh, $auth ) ) {
-            return new WP_Error( 'invalid_push_keys', 'The push subscription keys are invalid.', array( 'status' => 400 ) );
+            return new WP_Error( 'invalid_push_keys', __( 'The push subscription keys are invalid.', 'community-tour' ), array( 'status' => 400 ) );
         }
 
         $table = $wpdb->prefix . 'ct_push_subscriptions';
@@ -117,7 +117,7 @@ class Community_Tour_PWA_Controller {
             if ( $subscription_count >= self::MAX_SUBSCRIPTIONS_PER_USER ) {
                 return new WP_Error(
                     'subscription_limit',
-                    'This account has reached its push-subscription limit.',
+                    __( 'This account has reached its push-subscription limit.', 'community-tour' ),
                     array( 'status' => 429 )
                 );
             }
@@ -152,7 +152,7 @@ class Community_Tour_PWA_Controller {
 
         $story = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$wpdb->prefix}ct_stories WHERE id = %d", $story_id ), ARRAY_A );
         if ( ! $story ) {
-            return new WP_Error( 'not_found', 'Story not found.', array( 'status' => 404 ) );
+            return new WP_Error( 'not_found', __( 'Story not found.', 'community-tour' ), array( 'status' => 404 ) );
         }
 
         require_once plugin_dir_path( dirname( __FILE__ ) ) . 'services/class-story-access-service.php';
@@ -161,7 +161,7 @@ class Community_Tour_PWA_Controller {
         $tour = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$wpdb->prefix}ct_tours WHERE id = %d", (int) $story['tour_id'] ), ARRAY_A );
         $access = $tour ? $tour_controller->get_tour_access_state( $tour, $request ) : array( 'can_view' => false );
         if ( empty( $access['can_view'] ) || ! Community_Tour_Story_Access_Service::can_view_story( $story, $access ) ) {
-            return new WP_Error( 'forbidden', 'You do not have permission to like this story.', array( 'status' => 403 ) );
+            return new WP_Error( 'forbidden', __( 'You do not have permission to like this story.', 'community-tour' ), array( 'status' => 403 ) );
         }
 
         $existing = $wpdb->get_var( $wpdb->prepare( "SELECT id FROM $table WHERE story_id = %d AND user_id = %d", $story_id, $user_id ) );
@@ -179,7 +179,7 @@ class Community_Tour_PWA_Controller {
                 'user_id'  => $user_id
             ) );
             if ( false === $inserted ) {
-                return new WP_Error( 'like_failed', 'Unable to save like.', array( 'status' => 500 ) );
+                return new WP_Error( 'like_failed', __( 'Unable to save like.', 'community-tour' ), array( 'status' => 500 ) );
             }
             $liked = true;
 

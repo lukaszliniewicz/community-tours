@@ -98,12 +98,12 @@ class Community_Tour_Docs_Media_Derivative_Service {
     public static function queue_media_by_id( $media_id, $reason = 'manual', $force = false ) {
         $media_id = (int) $media_id;
         if ( $media_id <= 0 ) {
-            return new WP_Error( 'community_tour_invalid_docs_media_id', 'A valid Community Tour docs media ID is required.' );
+            return new WP_Error( 'community_tour_invalid_docs_media_id', __( 'A valid Community Tour docs media ID is required.', 'community-tour' ) );
         }
 
         $row = self::get_docs_media_row( $media_id );
         if ( ! $row ) {
-            return new WP_Error( 'community_tour_missing_docs_media', 'The Community Tour docs media record no longer exists.' );
+            return new WP_Error( 'community_tour_missing_docs_media', __( 'The Community Tour docs media record no longer exists.', 'community-tour' ) );
         }
         $source_path = self::resolve_source_path( $row );
         if ( is_wp_error( $source_path ) ) {
@@ -114,7 +114,7 @@ class Community_Tour_Docs_Media_Derivative_Service {
         $mime_type = self::detect_mime_type( $source_path, isset( $row['mime_type'] ) ? $row['mime_type'] : '' );
         if ( ! self::supports_source_mime( $mime_type ) ) {
             self::update_derivative_state( $media_id, 'unsupported', '' );
-            return new WP_Error( 'community_tour_unsupported_docs_media', 'Only local JPEG, PNG, and WebP docs images can be queued for derivative processing.' );
+            return new WP_Error( 'community_tour_unsupported_docs_media', __( 'Only local JPEG, PNG, and WebP docs images can be queued for derivative processing.', 'community-tour' ) );
         }
 
         if ( ! $force && ! self::needs_refresh( $row, $source_path, false ) ) {
@@ -520,7 +520,7 @@ class Community_Tour_Docs_Media_Derivative_Service {
             return $dir;
         }
         if ( ! empty( $profiles ) && '' === $dir ) {
-            return new WP_Error( 'docs_media_derivative_cleanup_scope_unknown', 'The documentation derivative storage location could not be determined.' );
+            return new WP_Error( 'docs_media_derivative_cleanup_scope_unknown', __( 'The documentation derivative storage location could not be determined.', 'community-tour' ) );
         }
 
         foreach ( $profiles as $profile ) {
@@ -535,15 +535,15 @@ class Community_Tour_Docs_Media_Derivative_Service {
                         return $path;
                     }
                 } elseif ( ! self::path_belongs_to_derivative_dir( $path, $dir ) ) {
-                    return new WP_Error( 'unsafe_docs_media_derivative_path', 'A protected documentation derivative resolved outside its managed family.' );
+                    return new WP_Error( 'unsafe_docs_media_derivative_path', __( 'A protected documentation derivative resolved outside its managed family.', 'community-tour' ) );
                 } elseif ( ! @unlink( $path ) && file_exists( $path ) ) {
-                    return new WP_Error( 'docs_media_derivative_delete_failed', 'A protected documentation derivative could not be deleted.' );
+                    return new WP_Error( 'docs_media_derivative_delete_failed', __( 'A protected documentation derivative could not be deleted.', 'community-tour' ) );
                 }
             }
             if ( ! empty( $profile['path'] ) && file_exists( $profile['path'] ) ) {
                 $path = wp_normalize_path( (string) $profile['path'] );
                 if ( ! self::path_belongs_to_derivative_dir( $path, $dir ) ) {
-                    return new WP_Error( 'unsafe_docs_media_derivative_path', 'A documentation derivative resolved outside its managed family.' );
+                    return new WP_Error( 'unsafe_docs_media_derivative_path', __( 'A documentation derivative resolved outside its managed family.', 'community-tour' ) );
                 }
             }
         }
@@ -569,7 +569,7 @@ class Community_Tour_Docs_Media_Derivative_Service {
             array( '%d' )
         );
         if ( false === $updated ) {
-            return new WP_Error( 'docs_media_derivative_state_failed', 'The documentation derivative cleanup state could not be persisted.' );
+            return new WP_Error( 'docs_media_derivative_state_failed', __( 'The documentation derivative cleanup state could not be persisted.', 'community-tour' ) );
         }
 
         return true;
@@ -734,7 +734,7 @@ class Community_Tour_Docs_Media_Derivative_Service {
 
             if ( $is_protected ) {
                 if ( ! self::path_belongs_to_derivative_dir( $target_path, $dir ) || ! @chmod( $target_path, 0600 ) ) {
-                    $error = new WP_Error( 'unsafe_docs_media_derivative_path', 'A protected documentation derivative was written outside its managed family.' );
+                    $error = new WP_Error( 'unsafe_docs_media_derivative_path', __( 'A protected documentation derivative was written outside its managed family.', 'community-tour' ) );
                     self::update_derivative_state( $media_id, 'failed', $error->get_error_message() );
                     return array(
                         'status' => 'failed',
@@ -756,7 +756,7 @@ class Community_Tour_Docs_Media_Derivative_Service {
                 $driver = new Community_Tour_Protected_Local_Media_Storage();
                 $key = $driver->key_for_path( realpath( $target_path ) ?: $target_path );
                 if ( '' === $key ) {
-                    $error = new WP_Error( 'protected_docs_media_key_failed', 'A protected documentation derivative key could not be created.' );
+                    $error = new WP_Error( 'protected_docs_media_key_failed', __( 'A protected documentation derivative key could not be created.', 'community-tour' ) );
                     self::update_derivative_state( $media_id, 'failed', $error->get_error_message() );
                     return array(
                         'status' => 'failed',
@@ -854,11 +854,11 @@ class Community_Tour_Docs_Media_Derivative_Service {
         if ( 0 === $updated && is_array( $expected_row ) ) {
             $current = self::get_docs_media_row( $media_id );
             if ( ! $current || ( $current['derivative_registry'] ?? '' ) !== ( $data['derivative_registry'] ?? '' ) || ( $current['derivative_status'] ?? '' ) !== $status ) {
-                return new WP_Error( 'docs_media_source_changed', 'The documentation source changed before derivative publication.' );
+                return new WP_Error( 'docs_media_source_changed', __( 'The documentation source changed before derivative publication.', 'community-tour' ) );
             }
         }
         if ( false === $updated ) {
-            return new WP_Error( 'docs_media_state_failed', 'The documentation derivative state could not be persisted.' );
+            return new WP_Error( 'docs_media_state_failed', __( 'The documentation derivative state could not be persisted.', 'community-tour' ) );
         }
         return true;
     }
@@ -993,11 +993,11 @@ class Community_Tour_Docs_Media_Derivative_Service {
         }
         $root = realpath( $driver->get_root() );
         if ( ! $root || ! is_dir( $root ) || is_link( $driver->get_root() ) ) {
-            return new WP_Error( 'unsafe_docs_media_derivative_path', 'The protected documentation derivative root is invalid.' );
+            return new WP_Error( 'unsafe_docs_media_derivative_path', __( 'The protected documentation derivative root is invalid.', 'community-tour' ) );
         }
         $base_dir = wp_normalize_path( trailingslashit( $root ) . 'docs-derivatives/tour_' . max( 0, (int) ( $row['tour_id'] ?? 0 ) ) . '/' . (int) $row['id'] );
         if ( ! self::path_is_within( $base_dir, $root ) ) {
-            return new WP_Error( 'unsafe_docs_media_derivative_path', 'The protected documentation derivative path escaped its root.' );
+            return new WP_Error( 'unsafe_docs_media_derivative_path', __( 'The protected documentation derivative path escaped its root.', 'community-tour' ) );
         }
         if ( ! $create ) {
             return $base_dir;
@@ -1009,33 +1009,33 @@ class Community_Tour_Docs_Media_Derivative_Service {
         $directory = wp_normalize_path( rtrim( (string) $directory, '/\\' ) );
         $root = '' !== $root ? wp_normalize_path( rtrim( (string) $root, '/\\' ) ) : wp_normalize_path( dirname( dirname( $directory ) ) );
         if ( '' === $directory || '' === $root || ! self::path_is_within( $directory, $root ) ) {
-            return new WP_Error( 'unsafe_docs_media_derivative_path', 'The protected documentation derivative path is invalid.' );
+            return new WP_Error( 'unsafe_docs_media_derivative_path', __( 'The protected documentation derivative path is invalid.', 'community-tour' ) );
         }
         $relative = ltrim( substr( $directory, strlen( trailingslashit( $root ) ) ), '/' );
         $cursor = $root;
         foreach ( array_filter( explode( '/', $relative ), static fn( $part ) => '' !== $part ) as $part ) {
             $cursor = trailingslashit( $cursor ) . $part;
             if ( is_link( $cursor ) ) {
-                return new WP_Error( 'unsafe_docs_media_derivative_path', 'A protected documentation derivative directory is unsafe.' );
+                return new WP_Error( 'unsafe_docs_media_derivative_path', __( 'A protected documentation derivative directory is unsafe.', 'community-tour' ) );
             }
             if ( file_exists( $cursor ) ) {
                 if ( ! is_dir( $cursor ) ) {
-                    return new WP_Error( 'unsafe_docs_media_derivative_path', 'A protected documentation derivative directory is unsafe.' );
+                    return new WP_Error( 'unsafe_docs_media_derivative_path', __( 'A protected documentation derivative directory is unsafe.', 'community-tour' ) );
                 }
             } elseif ( ! wp_mkdir_p( $cursor ) ) {
-                return new WP_Error( 'docs_media_derivative_mkdir_failed', 'The protected documentation derivative directory could not be created.' );
+                return new WP_Error( 'docs_media_derivative_mkdir_failed', __( 'The protected documentation derivative directory could not be created.', 'community-tour' ) );
             }
             if ( ! @chmod( $cursor, 0700 ) ) {
-                return new WP_Error( 'unsafe_docs_media_derivative_path', 'A protected derivative directory could not be secured.' );
+                return new WP_Error( 'unsafe_docs_media_derivative_path', __( 'A protected derivative directory could not be secured.', 'community-tour' ) );
             }
             clearstatcache( true, $cursor );
             if ( DIRECTORY_SEPARATOR !== '\\' && ( fileperms( $cursor ) & 0777 ) !== 0700 ) {
-                return new WP_Error( 'unsafe_docs_media_derivative_path', 'A protected derivative directory has unsafe permissions.' );
+                return new WP_Error( 'unsafe_docs_media_derivative_path', __( 'A protected derivative directory has unsafe permissions.', 'community-tour' ) );
             }
         }
         $real = realpath( $directory );
         if ( ! $real || ! is_dir( $real ) || is_link( $directory ) || ! self::path_is_within( $real, $root ) ) {
-            return new WP_Error( 'unsafe_docs_media_derivative_path', 'The protected documentation derivative directory is unsafe.' );
+            return new WP_Error( 'unsafe_docs_media_derivative_path', __( 'The protected documentation derivative directory is unsafe.', 'community-tour' ) );
         }
         return wp_normalize_path( $real );
     }
@@ -1082,13 +1082,13 @@ class Community_Tour_Docs_Media_Derivative_Service {
             return true;
         }
         if ( is_link( $directory ) ) {
-            return new WP_Error( 'unsafe_docs_media_derivative_path', 'The documentation derivative path is a symlink.' );
+            return new WP_Error( 'unsafe_docs_media_derivative_path', __( 'The documentation derivative path is a symlink.', 'community-tour' ) );
         }
         if ( ! file_exists( $directory ) ) {
             return true;
         }
         if ( ! is_dir( $directory ) ) {
-            return new WP_Error( 'unsafe_docs_media_derivative_path', 'The documentation derivative path is not a safe directory.' );
+            return new WP_Error( 'unsafe_docs_media_derivative_path', __( 'The documentation derivative path is not a safe directory.', 'community-tour' ) );
         }
 
         $real_dir = realpath( $directory );
@@ -1104,12 +1104,12 @@ class Community_Tour_Docs_Media_Derivative_Service {
             $root = ! empty( $uploads['error'] ) ? false : realpath( trailingslashit( $uploads['basedir'] ) . 'community-tour/docs-derivatives' );
         }
         if ( ! $root || ! self::path_is_within( $real_dir, $root ) || self::has_symlink_component( $directory, $root ) ) {
-            return new WP_Error( 'unsafe_docs_media_derivative_path', 'The documentation derivative directory is outside managed storage.' );
+            return new WP_Error( 'unsafe_docs_media_derivative_path', __( 'The documentation derivative directory is outside managed storage.', 'community-tour' ) );
         }
 
         $items = scandir( $real_dir );
         if ( false === $items ) {
-            return new WP_Error( 'docs_media_derivative_cleanup_failed', 'The documentation derivative family could not be inspected.' );
+            return new WP_Error( 'docs_media_derivative_cleanup_failed', __( 'The documentation derivative family could not be inspected.', 'community-tour' ) );
         }
         foreach ( $items as $item_name ) {
             if ( '.' === $item_name || '..' === $item_name ) {
@@ -1117,7 +1117,7 @@ class Community_Tour_Docs_Media_Derivative_Service {
             }
             $item_path = wp_normalize_path( trailingslashit( $real_dir ) . $item_name );
             if ( is_link( $item_path ) ) {
-                return new WP_Error( 'unsafe_docs_media_derivative_path', 'The documentation derivative family contains a symlink.' );
+                return new WP_Error( 'unsafe_docs_media_derivative_path', __( 'The documentation derivative family contains a symlink.', 'community-tour' ) );
             }
             if ( is_dir( $item_path ) ) {
                 $removed = self::remove_derivative_directory( $item_path, $protected );
@@ -1130,11 +1130,11 @@ class Community_Tour_Docs_Media_Derivative_Service {
                 continue;
             }
             if ( ! @unlink( $item_path ) && file_exists( $item_path ) ) {
-                return new WP_Error( 'docs_media_derivative_delete_failed', 'A documentation derivative could not be deleted.' );
+                return new WP_Error( 'docs_media_derivative_delete_failed', __( 'A documentation derivative could not be deleted.', 'community-tour' ) );
             }
         }
         if ( ! @rmdir( $real_dir ) && is_dir( $real_dir ) ) {
-            return new WP_Error( 'docs_media_derivative_cleanup_failed', 'The documentation derivative directory could not be removed.' );
+            return new WP_Error( 'docs_media_derivative_cleanup_failed', __( 'The documentation derivative directory could not be removed.', 'community-tour' ) );
         }
         return true;
     }
@@ -1149,7 +1149,7 @@ class Community_Tour_Docs_Media_Derivative_Service {
         }
         $items = scandir( $row_dir );
         if ( false === $items ) {
-            return new WP_Error( 'docs_media_derivative_cleanup_failed', 'The retired protected derivative families could not be inspected.' );
+            return new WP_Error( 'docs_media_derivative_cleanup_failed', __( 'The retired protected derivative families could not be inspected.', 'community-tour' ) );
         }
         $current_real = realpath( $current_dir );
         foreach ( $items as $item_name ) {
@@ -1161,10 +1161,10 @@ class Community_Tour_Docs_Media_Derivative_Service {
                 continue;
             }
             if ( is_link( $item_path ) ) {
-                return new WP_Error( 'unsafe_docs_media_derivative_path', 'The retired protected derivative family contains a symlink.' );
+                return new WP_Error( 'unsafe_docs_media_derivative_path', __( 'The retired protected derivative family contains a symlink.', 'community-tour' ) );
             }
             if ( is_dir( $item_path ) || is_file( $item_path ) ) {
-                $removed = is_dir( $item_path ) ? self::remove_derivative_directory( $item_path, true ) : ( @unlink( $item_path ) ? true : new WP_Error( 'docs_media_derivative_delete_failed', 'A retired protected derivative could not be deleted.' ) );
+                $removed = is_dir( $item_path ) ? self::remove_derivative_directory( $item_path, true ) : ( @unlink( $item_path ) ? true : new WP_Error( 'docs_media_derivative_delete_failed', __( 'A retired protected derivative could not be deleted.', 'community-tour' ) ) );
                 if ( is_wp_error( $removed ) ) {
                     return $removed;
                 }
@@ -1176,13 +1176,13 @@ class Community_Tour_Docs_Media_Derivative_Service {
     private static function inspect_source( $source_path, $fallback_mime = '' ) {
         $source_path = wp_normalize_path( $source_path );
         if ( '' === $source_path || ! file_exists( $source_path ) || ! is_readable( $source_path ) ) {
-            return new WP_Error( 'missing_local_file', 'The Community Tour docs source image is missing or unreadable.' );
+            return new WP_Error( 'missing_local_file', __( 'The Community Tour docs source image is missing or unreadable.', 'community-tour' ) );
         }
 
         $image = @getimagesize( $source_path );
         $mime_type = ! empty( $image['mime'] ) ? $image['mime'] : self::detect_mime_type( $source_path, $fallback_mime );
         if ( ! self::supports_source_mime( $mime_type ) ) {
-            return new WP_Error( 'community_tour_unsupported_docs_media', 'Only JPEG, PNG, and WebP docs images can generate derivatives.' );
+            return new WP_Error( 'community_tour_unsupported_docs_media', __( 'Only JPEG, PNG, and WebP docs images can generate derivatives.', 'community-tour' ) );
         }
 
         return array(
@@ -1206,11 +1206,11 @@ class Community_Tour_Docs_Media_Derivative_Service {
         }
 
         if ( 'webp' === $extension ) {
-            return new WP_Error( 'community_tour_docs_webp_unavailable', 'WebP derivatives require cwebp or WordPress WebP support on this host.' );
+            return new WP_Error( 'community_tour_docs_webp_unavailable', __( 'WebP derivatives require cwebp or WordPress WebP support on this host.', 'community-tour' ) );
         }
 
         if ( '' === $mime_type ) {
-            return new WP_Error( 'community_tour_docs_output_unsupported', 'Could not determine an output format for Community Tour docs derivatives.' );
+            return new WP_Error( 'community_tour_docs_output_unsupported', __( 'Could not determine an output format for Community Tour docs derivatives.', 'community-tour' ) );
         }
 
         return array(
@@ -1221,7 +1221,7 @@ class Community_Tour_Docs_Media_Derivative_Service {
 
     private static function create_derivative( $source, $target_path, $definition, $output_format ) {
         if ( ! wp_mkdir_p( dirname( $target_path ) ) ) {
-            return new WP_Error( 'mkdir_failed', 'Could not create the Community Tour docs derivative directory.' );
+            return new WP_Error( 'mkdir_failed', __( 'Could not create the Community Tour docs derivative directory.', 'community-tour' ) );
         }
 
         $result = null;
@@ -1281,7 +1281,7 @@ class Community_Tour_Docs_Media_Derivative_Service {
 
         if ( ! @rename( $tmp_path, $target_path ) ) {
             @unlink( $tmp_path );
-            return new WP_Error( 'rename_failed', 'Could not move the Community Tour docs derivative into place.' );
+            return new WP_Error( 'rename_failed', __( 'Could not move the Community Tour docs derivative into place.', 'community-tour' ) );
         }
 
         $image = @getimagesize( $target_path );
@@ -1325,7 +1325,7 @@ class Community_Tour_Docs_Media_Derivative_Service {
 
         if ( ! @rename( $saved['path'], $target_path ) ) {
             @unlink( $saved['path'] );
-            return new WP_Error( 'rename_failed', 'Could not move the generated Community Tour docs derivative into place.' );
+            return new WP_Error( 'rename_failed', __( 'Could not move the generated Community Tour docs derivative into place.', 'community-tour' ) );
         }
 
         return array(
@@ -1428,7 +1428,7 @@ class Community_Tour_Docs_Media_Derivative_Service {
             );
             $process = @proc_open( $command, $descriptors, $pipes );
             if ( ! is_resource( $process ) ) {
-                return new WP_Error( 'command_failed', 'Could not start the Community Tour docs derivative command.' );
+                return new WP_Error( 'command_failed', __( 'Could not start the Community Tour docs derivative command.', 'community-tour' ) );
             }
 
             $output = stream_get_contents( $pipes[1] ) . stream_get_contents( $pipes[2] );
@@ -1441,7 +1441,7 @@ class Community_Tour_Docs_Media_Derivative_Service {
             );
         }
 
-        return new WP_Error( 'shell_disabled', 'Neither exec nor proc_open is available for cwebp conversion.' );
+        return new WP_Error( 'shell_disabled', __( 'Neither exec nor proc_open is available for cwebp conversion.', 'community-tour' ) );
     }
 
     private static function summarize_command_output( $output ) {
@@ -1517,7 +1517,7 @@ class Community_Tour_Docs_Media_Derivative_Service {
 
     private static function resolve_source_path( $row ) {
         if ( ! is_array( $row ) ) {
-            return new WP_Error( 'missing_local_file', 'The Community Tour docs media source record is missing.' );
+            return new WP_Error( 'missing_local_file', __( 'The Community Tour docs media source record is missing.', 'community-tour' ) );
         }
         if ( class_exists( 'Community_Tour_Docs_Media_Delivery_Service' ) ) {
             $delivery = new Community_Tour_Docs_Media_Delivery_Service(
@@ -1537,14 +1537,14 @@ class Community_Tour_Docs_Media_Derivative_Service {
 
         $clean_url = strtok( (string) $url, '?#' );
         if ( 0 !== strpos( $clean_url, $dirs['baseurl'] . '/' ) ) {
-            return new WP_Error( 'external_media', 'Only local uploads can be processed as Community Tour docs derivatives.' );
+            return new WP_Error( 'external_media', __( 'Only local uploads can be processed as Community Tour docs derivatives.', 'community-tour' ) );
         }
 
         $relative = ltrim( substr( $clean_url, strlen( $dirs['baseurl'] ) ), '/' );
         $path = wp_normalize_path( $dirs['basedir'] . '/' . $relative );
         $real = file_exists( $path ) ? wp_normalize_path( realpath( $path ) ) : '';
         if ( ! $real || 0 !== strpos( $real, $dirs['basedir'] ) ) {
-            return new WP_Error( 'missing_local_file', 'The local Community Tour docs media file is missing or outside uploads.' );
+            return new WP_Error( 'missing_local_file', __( 'The local Community Tour docs media file is missing or outside uploads.', 'community-tour' ) );
         }
 
         return $real;

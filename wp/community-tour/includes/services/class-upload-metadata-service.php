@@ -225,18 +225,18 @@ class Community_Tour_Upload_Metadata_Service {
 
     public function validate_media_file( $file_path ) {
         if ( ! file_exists( $file_path ) || filesize( $file_path ) === 0 ) {
-            return new WP_Error( 'invalid_file', 'Media file is missing or empty.', array( 'status' => 400 ) );
+            return new WP_Error( 'invalid_file', __( 'Media file is missing or empty.', 'community-tour' ), array( 'status' => 400 ) );
         }
 
         $mime_type = strtolower( (string) $this->detect_mime_type( $file_path ) );
         if ( $mime_type === '' ) {
-            return new WP_Error( 'invalid_file_type', 'Could not detect media file type.', array( 'status' => 400 ) );
+            return new WP_Error( 'invalid_file_type', __( 'Could not detect media file type.', 'community-tour' ), array( 'status' => 400 ) );
         }
         if ( in_array( $mime_type, array( 'image/heic', 'image/heif', 'image/heic-sequence', 'image/heif-sequence' ), true ) ) {
-            return new WP_Error( 'unsupported_heic', 'HEIC/HEIF photos must be converted to JPEG before upload. Please retry from the app or export the photo as JPEG.', array( 'status' => 415 ) );
+            return new WP_Error( 'unsupported_heic', __( 'HEIC/HEIF photos must be converted to JPEG before upload. Please retry from the app or export the photo as JPEG.', 'community-tour' ), array( 'status' => 415 ) );
         }
         if ( 'image/svg+xml' === $mime_type ) {
-            return new WP_Error( 'unsafe_svg', 'SVG uploads are not accepted because active content cannot be served safely from media storage.', array( 'status' => 415 ) );
+            return new WP_Error( 'unsafe_svg', __( 'SVG uploads are not accepted because active content cannot be served safely from media storage.', 'community-tour' ), array( 'status' => 415 ) );
         }
 
         $allowed = array(
@@ -254,14 +254,14 @@ class Community_Tour_Upload_Metadata_Service {
             'video/ogg'       => 'ogv',
         );
         if ( ! isset( $allowed[ $mime_type ] ) ) {
-            return new WP_Error( 'invalid_file_type', 'Only supported image and video formats may be uploaded.', array( 'status' => 415 ) );
+            return new WP_Error( 'invalid_file_type', __( 'Only supported image and video formats may be uploaded.', 'community-tour' ), array( 'status' => 415 ) );
         }
         if ( 0 === strpos( $mime_type, 'image/' ) ) {
             $dimensions = @getimagesize( $file_path );
             $width = is_array( $dimensions ) ? (int) $dimensions[0] : 0;
             $height = is_array( $dimensions ) ? (int) $dimensions[1] : 0;
             if ( $width <= 0 || $height <= 0 ) {
-                return new WP_Error( 'unreadable_image', 'This photo is damaged and could not be read. Please choose another copy of it.', array( 'status' => 415 ) );
+                return new WP_Error( 'unreadable_image', __( 'This photo is damaged and could not be read. Please choose another copy of it.', 'community-tour' ), array( 'status' => 415 ) );
             }
             $max_pixels = self::max_image_pixels();
             if ( max( $width, $height ) > self::MAX_IMAGE_DIMENSION || $width * $height > $max_pixels ) {

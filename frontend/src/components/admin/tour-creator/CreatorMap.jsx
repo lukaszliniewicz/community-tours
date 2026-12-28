@@ -28,6 +28,7 @@ import {
 } from './CreatorMapControls';
 import { getShapes, isTextDrawing, replaceShapes } from './drawingModel';
 import { needsGeneration } from './tourCreatorModel';
+import { __, sprintf } from '../../../i18n';
 
 const ROUTE_SOURCE = 'ct-creator-route-preview';
 const ROUTE_LAYER_IDS = [
@@ -214,7 +215,9 @@ const useStopMarkers = ({
             const [latitude, longitude] = stop.coords.map(Number);
 
             const { element, inner } = createMarkerButton(
-                `Edit stop ${stop.marker_label}, ${stop.title || 'without a name'}`,
+                stop.title
+                    ? sprintf(__('Edit stop %1$s, %2$s'), stop.marker_label, stop.title)
+                    : sprintf(__('Edit stop %s, without a name'), stop.marker_label),
                 [
                     safeStopColorClass(stop.color),
                     getStopTextClass(stop.color),
@@ -270,7 +273,7 @@ const useGhostMediaMarkers = ({
             const longitude = Number(ghost.lng);
             if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) return [];
             const { element, inner } = createMarkerButton(
-                `Photo ${ghost.file.name}`,
+                sprintf(__('Photo %s'), ghost.file.name),
                 [
                     'block h-11 w-11 overflow-hidden rounded-full',
                     'border-2 bg-slate-200 opacity-80 shadow-xl transition-all hover:opacity-100',
@@ -318,7 +321,7 @@ const useTextMarkers = ({ drawings, isEditable, mapRuntime, moveText, setEditedT
             element.textContent = text;
             if (isEditable) {
                 element.type = 'button';
-                element.setAttribute('aria-label', `Change the text “${text}”`);
+                element.setAttribute('aria-label', sprintf(__('Change the text “%s”'), text));
                 element.addEventListener('click', (event) => {
                     event.stopPropagation();
                     setEditedText({ index });
@@ -450,7 +453,7 @@ export default function CreatorMap({
 
     return (
         <section
-            aria-label="Map of the tour"
+            aria-label={__('Map of the tour')}
             className={`relative z-0 col-start-1 row-start-2 min-h-0 min-w-0 md:row-span-2 md:row-start-1 ${isShown ? '' : 'invisible'}`}
             data-creator-map-editor={drawingStatus}
             onDragOver={(event) => event.preventDefault()}
@@ -492,7 +495,7 @@ export default function CreatorMap({
 
             {!isWide && (
                 <button type="button" data-map-back onClick={showList} className="absolute left-3 top-3 z-20 flex min-h-11 items-center rounded-full bg-slate-900 px-4 text-sm font-bold text-white shadow-lg">
-                    <Icon name="arrow-left" className="mr-2" /> {selection && activeTab === 'stops' ? 'Back' : tabLabel}
+                    <Icon name="arrow-left" className="mr-2" /> {selection && activeTab === 'stops' ? __('Back') : tabLabel}
                 </button>
             )}
 

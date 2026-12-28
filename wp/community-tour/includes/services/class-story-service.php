@@ -287,7 +287,7 @@ class Community_Tour_Story_Service {
             array( '%d', '%d', '%d', '%d', '%s', '%s', '%s', '%s', '%f', '%f', '%d' )
         );
         if ( ! $inserted ) {
-            return new WP_Error( 'story_not_saved', 'Your story could not be saved. Please try again.', array( 'status' => 500 ) );
+            return new WP_Error( 'story_not_saved', __( 'Your story could not be saved. Please try again.', 'community-tour' ), array( 'status' => 500 ) );
         }
         $story_id = (int) $wpdb->insert_id;
 
@@ -358,7 +358,7 @@ class Community_Tour_Story_Service {
         // Otherwise a photo that somebody has just deleted could come back into the story.
         if ( ! $old_story || ( isset( $data['media'] ) && $old_story->media !== $known_media ) ) {
             $wpdb->query( 'ROLLBACK' );
-            return new WP_Error( 'story_changed', 'Somebody else changed this story at the same moment, so nothing was saved. Please try again.', array( 'status' => 409 ) );
+            return new WP_Error( 'story_changed', __( 'Somebody else changed this story at the same moment, so nothing was saved. Please try again.', 'community-tour' ), array( 'status' => 409 ) );
         }
         $saved = false !== $wpdb->update( $wpdb->prefix . 'ct_stories', $data, array( 'id' => $story_id ) );
         if ( $saved && array_key_exists( 'stop_id', $data ) ) {
@@ -371,7 +371,7 @@ class Community_Tour_Story_Service {
         // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- one of two fixed statements
         $wpdb->query( $saved ? 'COMMIT' : 'ROLLBACK' );
         if ( ! $saved ) {
-            return new WP_Error( 'story_not_saved', 'Your changes could not be saved. Please try again.', array( 'status' => 500 ) );
+            return new WP_Error( 'story_not_saved', __( 'Your changes could not be saved. Please try again.', 'community-tour' ), array( 'status' => 500 ) );
         }
 
         $old_mentions = $this->extract_mentions( $old_story->content, $old_story->media );

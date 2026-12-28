@@ -1,5 +1,6 @@
 <?php
 /** libcurl really uses every checked address, and nothing else, when it connects. */
+require __DIR__ . '/support/translation-stubs.php';
 define( 'ABSPATH', __DIR__ );
 define( 'COMMUNITY_TOUR_VERSION', '1.3.0' );
 function home_url( $path = '' ) { return 'https://example.test' . $path; }

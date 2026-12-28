@@ -6,6 +6,7 @@ import ImageAnnotator from '../../components/ImageAnnotator';
 import MentionInput from '../../components/MentionInput';
 import ResponsiveSelect from '../../components/ResponsiveSelect';
 import { getLargeUrl, getThumbUrl, isSameMedia } from '../../utils/mediaUtils';
+import { __, sprintf } from '../../i18n';
 
 const DROP_TARGET = ['ring-2', 'ring-indigo-500', 'shadow-md'];
 
@@ -39,7 +40,8 @@ export default function StoryPhotoList({
       <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">
         {media.map((item, index) => {
           const isAnnotated = hasAnnotations(item.annotations);
-          const name = `photo ${index + 1}`;
+          /* translators: %d: number of the photo in the list; used in labels such as "Move up: photo 2" */
+          const name = sprintf(__('photo %d'), index + 1);
           return (
             <li
               key={item.media_id || item.url}
@@ -70,8 +72,8 @@ export default function StoryPhotoList({
                       type="button"
                       onClick={() => setAnnotated(item)}
                       className={`absolute right-0 top-0 flex h-11 w-11 items-center justify-center rounded-bl-lg text-white ${isAnnotated ? 'bg-indigo-600' : 'bg-black/60 hover:bg-black/80'}`}
-                      title={isAnnotated ? 'Change the drawing' : 'Draw or write on it'}
-                      aria-label={`${isAnnotated ? 'Change the drawing' : 'Draw or write on it'}: ${name}`}
+                      title={isAnnotated ? __('Change the drawing') : __('Draw or write on it')}
+                      aria-label={sprintf(isAnnotated ? __('Change the drawing: %s') : __('Draw or write on it: %s'), name)}
                     >
                       <Icon name="pen-nib" />
                     </button>
@@ -82,8 +84,8 @@ export default function StoryPhotoList({
               <div className="flex min-w-0 flex-1 flex-col justify-center gap-2">
                 <MentionInput
                   as="input"
-                  placeholder="Caption"
-                  ariaLabel={`Caption: ${name}`}
+                  placeholder={__('Caption')}
+                  ariaLabel={sprintf(__('Caption: %s'), name)}
                   className="w-full rounded-lg border border-slate-300 bg-white p-2.5 text-base outline-none transition-colors focus:ring-1 focus:ring-indigo-500"
                   value={item.caption || ''}
                   onChange={(event) => update(item, { caption: event.target.value })}
@@ -95,9 +97,9 @@ export default function StoryPhotoList({
                       className="min-w-0 flex-1"
                       value=""
                       options={moveOptions}
-                      title="Move the photo to a stop"
-                      searchPlaceholder="Search stops"
-                      buttonLabel="Move to..."
+                      title={__('Move the photo to a stop')}
+                      searchPlaceholder={__('Search stops')}
+                      buttonLabel={__('Move to...')}
                       buttonClassName="w-full rounded-lg border border-slate-200 bg-white min-h-11 px-2 text-left text-sm font-bold text-slate-700 outline-none transition-colors hover:border-indigo-300"
                       onChange={(stopId) => onMove(item, stopId)}
                     />
@@ -107,8 +109,8 @@ export default function StoryPhotoList({
                     onClick={() => setMedia((current) => reorder(current, index, index - 1))}
                     disabled={index === 0}
                     className="ml-auto flex h-11 w-11 items-center justify-center rounded-lg text-slate-700 hover:bg-slate-100 disabled:text-slate-400"
-                    title="Move up"
-                    aria-label={`Move up: ${name}`}
+                    title={__('Move up')}
+                    aria-label={sprintf(__('Move up: %s'), name)}
                   >
                     <Icon name="chevron-up" />
                   </button>
@@ -117,8 +119,8 @@ export default function StoryPhotoList({
                     onClick={() => setMedia((current) => reorder(current, index, index + 1))}
                     disabled={index === media.length - 1}
                     className="flex h-11 w-11 items-center justify-center rounded-lg text-slate-700 hover:bg-slate-100 disabled:text-slate-400"
-                    title="Move down"
-                    aria-label={`Move down: ${name}`}
+                    title={__('Move down')}
+                    aria-label={sprintf(__('Move down: %s'), name)}
                   >
                     <Icon name="chevron-down" />
                   </button>
@@ -126,8 +128,8 @@ export default function StoryPhotoList({
                     type="button"
                     onClick={() => setMedia((current) => current.filter((other) => !isSameMedia(other, item)))}
                     className="flex h-11 w-11 items-center justify-center rounded-lg text-red-700 hover:bg-red-50"
-                    title="Delete"
-                    aria-label={`Delete: ${name}`}
+                    title={__('Delete')}
+                    aria-label={sprintf(__('Delete: %s'), name)}
                   >
                     <Icon name="trash" />
                   </button>

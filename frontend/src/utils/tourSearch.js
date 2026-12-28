@@ -1,5 +1,6 @@
 import { htmlToPlainText } from './htmlSafety.js';
 import { getMediaDisplayUrl, getStopPrimaryImageUrl, getStoryMedia } from './mediaUtils.js';
+import { __, sprintf } from '../i18n';
 
 // Accents are ignored; Japanese voicing marks are not in this range and stay.
 export const foldText = (value = '') => String(value)
@@ -83,7 +84,7 @@ export function searchTour(query, allStops, allTourStories, itinerary) {
                 score,
                 stop,
                 title: stop.title,
-                subtitle: [detail, stop.location].filter(Boolean).join(' · ') || day?.title || 'Tour stop',
+                subtitle: [detail, stop.location].filter(Boolean).join(' · ') || day?.title || __('Tour stop'),
                 snippet: makeSnippet(`${stop.desc || ''} ${sections}`, query),
                 image: getStopPrimaryImageUrl(stop, 'thumb')
             };
@@ -110,8 +111,8 @@ export function searchTour(query, allStops, allTourStories, itinerary) {
                 id: `story-${story.id}`,
                 score,
                 story,
-                title: stop?.title || 'Tour Story',
-                subtitle: `By ${story.author_name || 'Anonymous'}`,
+                title: stop?.title || __('Tour Story'),
+                subtitle: story.author_name ? sprintf(__('By %s'), story.author_name) : __('By Anonymous'),
                 snippet: makeSnippet(`${story.content || ''} ${captions}`, query),
                 image: thumbnail(media[0])
             };

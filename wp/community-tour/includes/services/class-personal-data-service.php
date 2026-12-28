@@ -450,7 +450,7 @@ class Community_Tour_Personal_Data_Service {
     private static function write( $sql, ...$values ) {
         global $wpdb;
         // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- the callers pass fixed text, prepared here
-        return (int) Community_Tour_Tour_Write_Service::query( $wpdb->prepare( $sql, ...$values ), 'The personal data' );
+        return (int) Community_Tour_Tour_Write_Service::query( $wpdb->prepare( $sql, ...$values ), __( 'Personal data', 'community-tour' ) );
     }
 
     public static function warn_before_deleting_accounts( $current_user, $user_ids ) {

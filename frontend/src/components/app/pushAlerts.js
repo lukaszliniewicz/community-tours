@@ -1,4 +1,5 @@
 import { apiPost } from '../../api/client';
+import { __ } from '../../i18n';
 
 // Whose alerts this browser receives, as "user id:subscription address".
 const OWNER_KEY = 'community-tour-push-owner';
@@ -22,7 +23,7 @@ const decodeKey = (value) => {
 const getRegistration = async () => {
   const scope = window.communityTourData?.pwaScope || window.communityTourData?.homeUrl;
   const registration = await navigator.serviceWorker.getRegistration(scope);
-  if (!registration) throw new Error('Alerts are not ready yet. Reload the page and try again.');
+  if (!registration) throw new Error(__('Alerts are not ready yet. Reload the page and try again.'));
   return registration.active ? registration : navigator.serviceWorker.ready;
 };
 
@@ -44,7 +45,7 @@ export async function getPushSubscription() {
 export async function enablePush() {
   // Asked first, while the browser still counts this as the user's tap.
   if (await window.Notification.requestPermission() !== 'granted') {
-    throw new Error('Notifications are blocked for this site. Allow them in your browser settings, then try again.');
+    throw new Error(__('Notifications are blocked for this site. Allow them in your browser settings, then try again.'));
   }
   const subscription = await subscribe(await getRegistration());
   try {

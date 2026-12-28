@@ -57,7 +57,7 @@ class Community_Tour_Stop_Controller {
     public function bulk_edit_day_stops( $request ) {
         $stops = $request->get_param( 'stops' );
         if ( ! is_array( $stops ) ) {
-            return new WP_Error( 'invalid_data', 'Stops must be an array.', array( 'status' => 400 ) );
+            return new WP_Error( 'invalid_data', __( 'Stops must be an array.', 'community-tour' ), array( 'status' => 400 ) );
         }
         $allowed = $this->check_mutation( $request, 'bulk_edit', 20 );
         if ( is_wp_error( $allowed ) ) {
@@ -82,7 +82,7 @@ class Community_Tour_Stop_Controller {
         if ( empty( $access['can_view'] ) ) {
             return new WP_Error(
                 'forbidden',
-                'You do not have permission to view this tour.',
+                __( 'You do not have permission to view this tour.', 'community-tour' ),
                 array( 'status' => 403 )
             );
         }
@@ -120,7 +120,7 @@ class Community_Tour_Stop_Controller {
         if ( ! is_string( $encoded ) || strlen( $encoded ) > self::MAX_READ_RESPONSE_BYTES ) {
             return new WP_Error(
                 'stop_response_too_large',
-                'This stop page exceeds the supported response size. Reduce rich media or request a smaller page.',
+                __( 'This stop page exceeds the supported response size. Reduce rich media or request a smaller page.', 'community-tour' ),
                 array( 'status' => 413 )
             );
         }
@@ -138,7 +138,7 @@ class Community_Tour_Stop_Controller {
         $tour_id = (int) $request['id'];
         $day_id = $this->requested_day( $request, $tour_id );
         if ( ! $day_id ) {
-            return new WP_Error( 'invalid_day', 'You must provide a valid day_id or day_number.', array( 'status' => 400 ) );
+            return new WP_Error( 'invalid_day', __( 'You must provide a valid day_id or day_number.', 'community-tour' ), array( 'status' => 400 ) );
         }
 
         return self::respond( $this->itinerary_service->create_stop( $tour_id, $day_id, $request->get_params(), self::revision( $request ) ) );
@@ -189,7 +189,7 @@ class Community_Tour_Stop_Controller {
 
     private function check_mutation( $request, $action, $limit ) {
         if ( strlen( (string) $request->get_body() ) > Community_Tour_Tour_Limits::BODY_BYTES ) {
-            return new WP_Error( 'request_too_large', 'This is larger than 8 MB, so it was not saved. Please shorten some texts.', array( 'status' => 413 ) );
+            return new WP_Error( 'request_too_large', __( 'This is larger than 8 MB, so it was not saved. Please shorten some texts.', 'community-tour' ), array( 'status' => 413 ) );
         }
         $limited = community_tour_rate_limit_request( 'stop_' . $action, $limit, 10 * MINUTE_IN_SECONDS );
 

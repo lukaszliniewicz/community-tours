@@ -12,6 +12,7 @@ import {
   savedPhotoKey,
 } from './savedKeys';
 import { canWorkOffline, startTourWorker, stopTourWorkers, whenWorkerIsReady } from './tourWorker';
+import { __, sprintf } from '../i18n';
 
 const DOWNLOADS_AT_ONCE = 4;
 // The site limits what one address may ask for, and a hotel's Wi-Fi is one address for the whole group.
@@ -22,7 +23,7 @@ const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
 const MAX_FILE_BYTES = 30 * 1024 * 1024;
 
 /** What a page needs to start, without the login key, the log-out link or the site's own keys. */
-const PAGE_SETTINGS = ['apiUrl', 'baseSlug', 'docsPageUrl', 'homeUrl', 'isLoggedIn', 'loginUrl', 'pwaEnabled', 'pwaScope', 'userId', 'userName'];
+const PAGE_SETTINGS = ['apiUrl', 'baseSlug', 'docsPageUrl', 'homeUrl', 'isLoggedIn', 'language', 'loginUrl', 'pwaEnabled', 'pwaScope', 'translations', 'userId', 'userName'];
 /** Access links and the map's settings, which may hold a key, stay out. The lines are read again from the short form. */
 const LEFT_OUT = new Set(['share_token', 'map_provider_config', 'map_tile_url', 'parsed_route_legs']);
 
@@ -126,9 +127,9 @@ const download = async (url, maxBytes) => {
     if (response.ok) {
       if (Number(response.headers.get('Content-Length')) <= maxBytes) return response;
       await response.body?.cancel();
-      throw new Error('Too large to keep.');
+      throw new Error(__('Too large to keep.'));
     }
-    if (![429, 503].includes(response.status) || attempt === MAX_ATTEMPTS) throw new Error(`Status ${response.status}`);
+    if (![429, 503].includes(response.status) || attempt === MAX_ATTEMPTS) throw new Error(sprintf(__('Status %s'), response.status));
     await pause(attempt * 2000);
   }
 };
@@ -147,7 +148,7 @@ const downloadFile = async (cache, key, url) => {
   const type = response.headers.get('Content-Type') || '';
   if (/html/i.test(type)) {
     await response.body?.cancel();
-    throw new Error('A page of the site, not a document.');
+    throw new Error(__('A page of the site, not a document.'));
   }
   const blob = await response.blob();
   const name = decodeURIComponent(new URL(url).pathname.split('/').pop() || 'document').replace(/[^\w.-]+/g, '-');
@@ -269,8 +270,8 @@ export const forgetIfClosed = async (tourId, error) => {
 };
 
 const describeFailure = (error) => (isFull(error)
-  ? 'There is no more room on this device. The days and stops are saved, some pictures are not.'
-  : error.message || 'The tour could not be saved. Please try again.');
+  ? __('There is no more room on this device. The days and stops are saved, some pictures are not.')
+  : error.message || __('The tour could not be saved. Please try again.'));
 
 const keepBusy = async (tourId, work) => {
   if (useSavedCopy.getState().isSaving) return;
@@ -340,7 +341,7 @@ const fetchInTime = async (tourId) => {
   if (!(await isSaved(tourId))) return answer;
   let timer;
   const deadline = new Promise((resolve, reject) => {
-    timer = setTimeout(() => reject(new ApiError('The server takes too long to answer. Please try again.', { code: 'network_error' })), SITE_PATIENCE_MS);
+    timer = setTimeout(() => reject(new ApiError(__('The server takes too long to answer. Please try again.'), { code: 'network_error' })), SITE_PATIENCE_MS);
   });
   return Promise.race([answer, deadline]).finally(() => clearTimeout(timer));
 };
@@ -349,7 +350,7 @@ const cannotAnswer = ({ code, status }) => code === 'network_error' || status ==
 
 /** The tour from the site or, when that cannot answer, as this device keeps it. That one has `saved_at`. */
 export const openTour = async (tourId) => {
-  let failure = new ApiError('This tour is not saved on this device. Connect to the internet and try again.', { code: 'network_error' });
+  let failure = new ApiError(__('This tour is not saved on this device. Connect to the internet and try again.'), { code: 'network_error' });
   if (!pageData().isSavedCopy) {
     try {
       return await fetchInTime(tourId);

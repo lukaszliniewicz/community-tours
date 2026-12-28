@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 
 import { htmlToPlainLines, plainLinesToHtml } from '../utils/htmlSafety';
+import { __ } from '../i18n';
 
 const RichTextEditor = React.lazy(() => import('./RichTextEditor'));
 
@@ -10,7 +11,7 @@ function PlainTextEditor({ minHeight, onChange, value }) {
     return (
         <div>
             <textarea
-                aria-label="Text"
+                aria-label={__('Text')}
                 className="w-full rounded-xl border border-slate-300 bg-white p-3 text-base outline-none focus:ring-2 focus:ring-indigo-500"
                 style={{ minHeight }}
                 value={text}
@@ -20,8 +21,8 @@ function PlainTextEditor({ minHeight, onChange, value }) {
                 }}
             />
             <p className="mt-1 text-xs text-slate-600">
-                The full editor could not be loaded, so this is plain text.
-                {isFormatted && ' If you change it, its formatting and links are lost.'}
+                {__('The full editor could not be loaded, so this is plain text.')}
+                {isFormatted && ` ${__('If you change it, its formatting and links are lost.')}`}
             </p>
         </div>
     );
@@ -54,7 +55,7 @@ export default function DeferredRichTextEditor({ minHeight = '120px', ...props }
                         style={{ minHeight }}
                         role="status"
                     >
-                        Loading editor…
+                        {__('Loading editor…')}
                     </div>
                 )}
             >

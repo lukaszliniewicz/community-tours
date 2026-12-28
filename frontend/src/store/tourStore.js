@@ -19,6 +19,7 @@ import {
     refreshFirstPage,
     replaceThreads,
 } from './storyThreads';
+import { __ } from '../i18n';
 
 let loadingStartedAt = Date.now();
 let loadingFinishTimer = null;
@@ -420,7 +421,7 @@ export const useTourStore = create((set, get) => ({
             void forgetIfClosed(tourId, error).catch(() => {});
             set({
                 loading: false,
-                error: error.message || 'The tour could not be loaded. Please try again.',
+                error: error.message || __('The tour could not be loaded. Please try again.'),
                 errorStatus: error.status || 0,
             });
         }

@@ -155,7 +155,7 @@ $changed[0]['stops'][] = itinerary_stop( 'Refused' );
 $error = itinerary_rest( 'PUT', "/tours/{$tour_id}/itinerary", array( 'days' => $changed ), $status );
 $wpdb->suppress_errors( false );
 $wpdb->query( 'DROP TRIGGER refuse' );
-itinerary_same( array( 503, true ), array( $status, str_contains( $error['message'], '"Refused" on day 1' ) ), 'the failure is reported with the stop: ' . $error['message'] );
+itinerary_same( array( 503, true ), array( $status, str_contains( $error['message'], 'Day 1, stop “Refused”' ) ), 'the failure is reported with the stop: ' . $error['message'] );
 itinerary_same( $before, itinerary_titles( $tour_id ), 'nothing of it is saved' );
 
 // More than fifty participants, a long year and many editors.

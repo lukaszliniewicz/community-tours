@@ -59,7 +59,7 @@ class Community_Tour_Tour_Itinerary_Service {
      */
     public function replace( $tour_id, $days, $revision = null, $confirm_empty = false ) {
         if ( ! is_array( $days ) || array_filter( $days, static fn( $day ) => ! is_array( $day ) || ! is_array( $day['stops'] ?? array() ) ) ) {
-            return new WP_Error( 'invalid_data', 'The itinerary could not be read, so nothing was saved.', array( 'status' => 400 ) );
+            return new WP_Error( 'invalid_data', __( 'The itinerary could not be read, so nothing was saved.', 'community-tour' ), array( 'status' => 400 ) );
         }
 
         $mentions = new Community_Tour_Tour_Mention_Queue();
@@ -72,7 +72,7 @@ class Community_Tour_Tour_Itinerary_Service {
                 if ( ! $confirm_empty ) {
                     $this->refuse_to_empty( $days, $old_days, $old_stops );
                 }
-                Community_Tour_Stop_Payload_Service::limit( $days, Community_Tour_Tour_Limits::DAYS, 'days in this itinerary' );
+                Community_Tour_Stop_Payload_Service::limit( $days, Community_Tour_Tour_Limits::DAYS, __( 'Days of the itinerary', 'community-tour' ) );
                 $used_media = $this->payload->used_media( $old_days, $old_stops );
 
                 $saved = array();
@@ -140,7 +140,7 @@ class Community_Tour_Tour_Itinerary_Service {
             function( $new_revision ) use ( $tour_id, $day ) {
                 $old_days = $this->days( $tour_id );
                 if ( count( $old_days ) >= Community_Tour_Tour_Limits::DAYS ) {
-                    Community_Tour_Tour_Write_Service::fail( 'too_many_days', 'This tour already has 100 days, which is the limit.', 413 );
+                    Community_Tour_Tour_Write_Service::fail( 'too_many_days', __( 'This tour already has 100 days, which is the limit.', 'community-tour' ), 413 );
                 }
                 $position = (int) ( $day['day_number'] ?? 0 );
                 $day_id = $this->save_day( $tour_id, $day, count( $old_days ) + 1, null, array(), $this->payload->used_media( $old_days, $this->stops( $tour_id ) ), new Community_Tour_Tour_Mention_Queue() );
@@ -208,13 +208,18 @@ class Community_Tour_Tour_Itinerary_Service {
                 $old_stops = $this->stops( $tour_id );
                 $old_stop = $old_stops[ $stop_id ] ?? null;
                 if ( ! $old_stop ) {
-                    Community_Tour_Tour_Write_Service::fail( 'invalid_stop', 'This stop no longer exists, so nothing was saved.', 404 );
+                    Community_Tour_Tour_Write_Service::fail( 'invalid_stop', __( 'This stop no longer exists, so nothing was saved.', 'community-tour' ), 404 );
                 }
-                foreach ( array( 'media', 'documents', 'content_sections' ) as $list ) {
+                $lists = array(
+                    'media'            => __( 'Photos and videos', 'community-tour' ),
+                    'documents'        => __( 'Documents', 'community-tour' ),
+                    'content_sections' => __( 'Additional information', 'community-tour' ),
+                );
+                foreach ( $lists as $list => $label ) {
                     if ( isset( $stop[ "append_{$list}" ] ) ) {
                         $stop[ $list ] = array_merge(
-                            Community_Tour_Stop_Payload_Service::read_list( $stop[ $list ] ?? $old_stop[ $list ], PHP_INT_MAX, $list ),
-                            Community_Tour_Stop_Payload_Service::read_list( $stop[ "append_{$list}" ], PHP_INT_MAX, $list )
+                            Community_Tour_Stop_Payload_Service::read_list( $stop[ $list ] ?? $old_stop[ $list ], PHP_INT_MAX, $label ),
+                            Community_Tour_Stop_Payload_Service::read_list( $stop[ "append_{$list}" ], PHP_INT_MAX, $label )
                         );
                     }
                 }
@@ -256,7 +261,7 @@ class Community_Tour_Tour_Itinerary_Service {
                 $days = $this->days( $tour_id );
                 $stops = $this->stops( $tour_id );
                 if ( array_diff( $day_ids, array_keys( $days ) ) || array_diff( $stop_ids, array_keys( $stops ) ) ) {
-                    Community_Tour_Tour_Write_Service::fail( 'not_found', 'Some of these days or stops are not part of this tour any more, so nothing was deleted. Please reload the page.', 404 );
+                    Community_Tour_Tour_Write_Service::fail( 'not_found', __( 'Some of these days or stops are not part of this tour any more, so nothing was deleted. Please reload the page.', 'community-tour' ), 404 );
                 }
                 Community_Tour_Tour_Write_Service::delete_stops( $stop_ids );
                 Community_Tour_Tour_Write_Service::delete_days( $day_ids );
@@ -283,7 +288,8 @@ class Community_Tour_Tour_Itinerary_Service {
         if ( ( $old_days && ! $keeps( $days, $old_days ) ) || ( $placed_stops && $all_stops_sent && ! $keeps( $sent_stops, $placed_stops ) ) ) {
             Community_Tour_Tour_Write_Service::fail(
                 'itinerary_would_be_emptied',
-                sprintf( 'This would delete everything saved in this itinerary (%1$d days and %2$d stops), so nothing was saved. If your screen shows an empty itinerary, please reload the page.', count( $old_days ), count( $placed_stops ) ),
+                /* translators: 1: number of days, 2: number of stops */
+                sprintf( __( 'This would delete everything saved in this itinerary (%1$d days and %2$d stops), so nothing was saved. If your screen shows an empty itinerary, please reload the page.', 'community-tour' ), count( $old_days ), count( $placed_stops ) ),
                 409
             );
         }
@@ -296,7 +302,12 @@ class Community_Tour_Tour_Itinerary_Service {
             $columns['image_url'] = $cover;
         }
         $columns['day_number'] = $number;
-        $subject = '' !== ( $columns['title'] ?? $old_day['title'] ?? '' ) ? sprintf( 'Day %d ("%s")', $number, mb_substr( $columns['title'] ?? $old_day['title'], 0, 80 ) ) : "Day {$number}";
+        $title = $columns['title'] ?? $old_day['title'] ?? '';
+        $subject = '' !== $title
+            /* translators: 1: number of the day, 2: its title */
+            ? sprintf( __( 'Day %1$s, “%2$s”', 'community-tour' ), $number, mb_substr( $title, 0, 80 ) )
+            /* translators: %s: number of the day */
+            : sprintf( __( 'Day %s', 'community-tour' ), $number );
 
         if ( $old_day ) {
             $day_id = (int) $old_day['id'];
@@ -331,11 +342,21 @@ class Community_Tour_Tour_Itinerary_Service {
      * @return int[] The ids of the stops, in the order in which they were sent.
      */
     private function save_stops( $tour_id, $day_id, $stops, $day_number, $old_stops, $used_media, $mentions ) {
-        Community_Tour_Stop_Payload_Service::limit( $stops, Community_Tour_Tour_Limits::STOPS_PER_DAY, "stops on day {$day_number}" );
+        Community_Tour_Stop_Payload_Service::limit(
+            $stops,
+            Community_Tour_Tour_Limits::STOPS_PER_DAY,
+            /* translators: %s: number of the day */
+            sprintf( __( 'Stops of day %s', 'community-tour' ), $day_number )
+        );
         $ids = array();
         foreach ( array_values( $stops ) as $index => $stop ) {
             if ( ! is_array( $stop ) ) {
-                Community_Tour_Tour_Write_Service::fail( 'invalid_stop', sprintf( 'Stop %1$d of day %2$d could not be read, so nothing was saved.', $index + 1, $day_number ), 400 );
+                Community_Tour_Tour_Write_Service::fail( 'invalid_stop', sprintf(
+                    /* translators: 1: position of the stop in its day, 2: number of the day */
+                    __( 'Stop %1$d of day %2$d could not be read, so nothing was saved.', 'community-tour' ),
+                    $index + 1,
+                    $day_number
+                ), 400 );
             }
             $id = self::known_id( $stop );
             $ids[] = $this->save_stop( $tour_id, $day_id, $stop, $day_number, $index + 1, in_array( $id, $ids, true ) ? null : ( $old_stops[ $id ] ?? null ), $used_media, $mentions );
@@ -356,7 +377,11 @@ class Community_Tour_Tour_Itinerary_Service {
         $columns['day_id'] = $day_id;
         $columns['sort_order'] = $position;
         $title = $columns['title'] ?? $old_stop['title'] ?? '';
-        $subject = sprintf( '"%1$s" on day %2$d', '' !== $title ? mb_substr( $title, 0, 80 ) : 'Stop ' . $position, $day_number );
+        $subject = '' !== $title
+            /* translators: 1: number of the day, 2: title of the stop */
+            ? sprintf( __( 'Day %1$s, stop “%2$s”', 'community-tour' ), $day_number, mb_substr( $title, 0, 80 ) )
+            /* translators: 1: number of the day, 2: position of the stop in it */
+            : sprintf( __( 'Day %1$s, stop %2$s', 'community-tour' ), $day_number, $position );
 
         if ( $old_stop ) {
             $stop_id = (int) $old_stop['id'];
@@ -366,7 +391,12 @@ class Community_Tour_Tour_Itinerary_Service {
             }
         } else {
             if ( ! isset( $columns['latitude'], $columns['longitude'] ) ) {
-                Community_Tour_Tour_Write_Service::fail( 'missing_coordinates', $subject . ' has no position on the map, so nothing was saved. Please place it on the map and save again.', 400 );
+                Community_Tour_Tour_Write_Service::fail(
+                    'missing_coordinates',
+                    /* translators: %s: name of the stop, for example "Day 2, stop 3" */
+                    sprintf( __( '%s: there is no position on the map, so nothing was saved. Please place it on the map and save again.', 'community-tour' ), $subject ),
+                    400
+                );
             }
             $stop_id = Community_Tour_Tour_Write_Service::insert( 'ct_tour_stops', array_merge( self::NEW_STOP, $columns, array( 'tour_id' => $tour_id ) ), $subject );
         }
@@ -385,12 +415,12 @@ class Community_Tour_Tour_Itinerary_Service {
         Community_Tour_Tour_Write_Service::query(
             // phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- the placeholders are in the interpolated clause
             $wpdb->prepare( "DELETE FROM {$wpdb->prefix}ct_route_legs WHERE ({$legs}) AND mode NOT IN ('custom_draw', 'file_import')", $stop_id ),
-            'The itinerary'
+            __( 'Itinerary', 'community-tour' )
         );
     }
 
     private static function transport_mode( $transport ) {
-        return Community_Tour_Stop_Payload_Service::read_list( $transport, PHP_INT_MAX, 'transport details' )['mode'] ?? '';
+        return Community_Tour_Stop_Payload_Service::read_list( $transport, PHP_INT_MAX, __( 'Transport details', 'community-tour' ) )['mode'] ?? '';
     }
 
     private function update_changed( $table, $old_row, $columns, $subject ) {
@@ -413,7 +443,7 @@ class Community_Tour_Tour_Itinerary_Service {
         );
         $counts = array_map( 'intval', array_column( $counts, 'stops' ) );
         if ( array_sum( $counts ) > Community_Tour_Tour_Limits::STOPS || max( array( 0, ...$counts ) ) > Community_Tour_Tour_Limits::STOPS_PER_DAY ) {
-            Community_Tour_Tour_Write_Service::fail( 'too_many_stops', 'A tour can have 1,000 stops, and up to 200 on one day. This would be more, so nothing was saved.', 413 );
+            Community_Tour_Tour_Write_Service::fail( 'too_many_stops', __( 'A tour can have 1,000 stops, and up to 200 on one day. This would be more, so nothing was saved.', 'community-tour' ), 413 );
         }
     }
 
@@ -438,7 +468,7 @@ class Community_Tour_Tour_Itinerary_Service {
     private function day( $tour_id, $day_id ) {
         $day = $this->days( $tour_id )[ $day_id ] ?? null;
         if ( ! $day ) {
-            Community_Tour_Tour_Write_Service::fail( 'invalid_day', 'This day is not part of the tour any more, so nothing was saved.', 404 );
+            Community_Tour_Tour_Write_Service::fail( 'invalid_day', __( 'This day is not part of the tour any more, so nothing was saved.', 'community-tour' ), 404 );
         }
 
         return $day;

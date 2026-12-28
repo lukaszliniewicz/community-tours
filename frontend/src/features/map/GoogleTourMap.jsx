@@ -18,6 +18,7 @@ import {
 import MapEngineStatus from './MapEngineStatus';
 import { useStopPopup } from './useStopPopup';
 import { startVisibleTimeout } from './visibleTimeout';
+import { __, _n, sprintf } from '../../i18n';
 
 const createHtmlOverlayClass = (googleMaps) => class HtmlOverlay extends googleMaps.OverlayView {
   constructor({ position, element, zIndex = 1, anchor = 'bottom' }) {
@@ -90,8 +91,8 @@ const createStopElement = (properties, activeStep, onSelect) => {
   element.style.setProperty('--ct-marker-color', properties.color || '#4f46e5');
   element.style.setProperty('--ct-marker-text', properties.textColor || '#fff');
   element.textContent = String(properties.label || '').slice(0, 5);
-  element.title = properties.title || 'Tour stop';
-  element.setAttribute('aria-label', `Open ${properties.title || 'tour stop'}`);
+  element.title = properties.title || __('Tour stop');
+  element.setAttribute('aria-label', properties.title ? sprintf(__('Open %s'), properties.title) : __('Open tour stop'));
   element.dataset.ctStopIds = stopIds.join(',');
   bindOverlayActivation(element, 'stop', () => onSelect(stopIds));
   return element;
@@ -102,8 +103,8 @@ const createClusterElement = (count, active, onExpand) => {
   element.type = 'button';
   element.className = `ct-google-cluster-marker${active ? ' is-active' : ''}`;
   element.textContent = String(count);
-  element.title = `Zoom to ${count} tour stops`;
-  element.setAttribute('aria-label', `Zoom to cluster containing ${count} tour stops`);
+  element.title = sprintf(_n('Zoom to %d tour stop', 'Zoom to %d tour stops', count), count);
+  element.setAttribute('aria-label', sprintf(_n('Zoom to cluster containing %d tour stop', 'Zoom to cluster containing %d tour stops', count), count));
   bindOverlayActivation(element, 'cluster', onExpand);
   return element;
 };
@@ -116,8 +117,8 @@ const createLocationElement = (properties, onSelect) => {
   element.textContent = properties.kind === 'bookmark'
     ? '★'
     : (properties.kind === 'story' ? 'S' : (properties.kind === 'photo' ? '●' : '•'));
-  element.title = properties.title || 'Map location';
-  element.setAttribute('aria-label', properties.title || 'Map location');
+  element.title = properties.title || __('Map location');
+  element.setAttribute('aria-label', properties.title || __('Map location'));
   bindOverlayActivation(element, 'location', () => onSelect(properties));
   return element;
 };
@@ -267,7 +268,7 @@ export default function GoogleTourMap({
         });
 
         stopReadyTimeout = startVisibleTimeout(() => {
-          failInitialization(new Error('The map did not become ready within 20 seconds.'));
+          failInitialization(new Error(__('The map did not become ready within 20 seconds.')));
         }, 20_000);
         overlayClickContainer = containerRef.current;
         overlayClickHandler = (event) => {

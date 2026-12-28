@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import Icon from './Icon';
 import { useDialog } from './ui/useDialog';
+import { __ } from '../i18n';
 
 const DEFAULT_BUTTON_CLASS = 'min-h-12 w-full rounded-xl border border-slate-300 bg-white px-4 py-2 text-left text-sm font-bold text-slate-800 outline-none transition-colors hover:border-indigo-400 focus:ring-2 focus:ring-indigo-500 disabled:cursor-not-allowed disabled:opacity-50';
 
@@ -52,10 +53,10 @@ export default function ResponsiveSelect({
     options = [],
     onChange,
     label = '',
-    placeholder = 'Select...',
-    title = 'Choose an option',
-    searchPlaceholder = 'Search...',
-    emptyMessage = 'No options found.',
+    placeholder = __('Select...'),
+    title = __('Choose an option'),
+    searchPlaceholder = __('Search...'),
+    emptyMessage = __('No options found.'),
     disabled = false,
     className = '',
     buttonClassName = '',
@@ -142,7 +143,7 @@ export default function ResponsiveSelect({
                         <div className="min-w-0">
                             <h2 className="truncate text-lg font-bold text-slate-800">{title}</h2>
                         </div>
-                        <button type="button" onClick={close} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-600 transition-colors hover:bg-slate-200 hover:text-slate-800" aria-label="Close" title="Close">
+                        <button type="button" onClick={close} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-600 transition-colors hover:bg-slate-200 hover:text-slate-800" aria-label={__('Close')} title={__('Close')}>
                             <Icon name="xmark" />
                         </button>
                     </div>

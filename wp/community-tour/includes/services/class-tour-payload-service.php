@@ -105,24 +105,24 @@ class Community_Tour_Tour_Payload_Service {
         }
         if ( is_string( $raw_config ) ) {
             if ( strlen( $raw_config ) > self::MAX_MAP_PROVIDER_CONFIG_BYTES ) {
-                return new WP_Error( 'map_provider_config_too_large', 'Map provider configuration may not exceed 64 KiB.', array( 'status' => 413 ) );
+                return new WP_Error( 'map_provider_config_too_large', __( 'Map provider configuration may not exceed 64 KiB.', 'community-tour' ), array( 'status' => 413 ) );
             }
             $config = json_decode( $raw_config, true, 16 );
         } else {
             $config = $raw_config;
         }
         if ( ! is_array( $config ) || 1 !== (int) ( $config['version'] ?? 0 ) || ! is_array( $config['providers'] ?? null ) ) {
-            return new WP_Error( 'invalid_map_provider_config', 'Map provider configuration must be a version 1 JSON object.', array( 'status' => 400 ) );
+            return new WP_Error( 'invalid_map_provider_config', __( 'Map provider configuration must be a version 1 JSON object.', 'community-tour' ), array( 'status' => 400 ) );
         }
         if ( count( $config['providers'] ) < 1 || count( $config['providers'] ) > self::MAX_MAP_PROVIDERS ) {
-            return new WP_Error( 'invalid_map_provider_count', 'Configure between 1 and 24 map providers.', array( 'status' => 400 ) );
+            return new WP_Error( 'invalid_map_provider_count', __( 'Configure between 1 and 24 map providers.', 'community-tour' ), array( 'status' => 400 ) );
         }
 
         $providers = array();
         $provider_ids = array();
         foreach ( $config['providers'] as $raw_provider ) {
             if ( ! is_array( $raw_provider ) ) {
-                return new WP_Error( 'invalid_map_provider', 'Each map provider must be an object.', array( 'status' => 400 ) );
+                return new WP_Error( 'invalid_map_provider', __( 'Each map provider must be an object.', 'community-tour' ), array( 'status' => 400 ) );
             }
             $id = sanitize_key( $raw_provider['id'] ?? '' );
             $label = substr( sanitize_text_field( $raw_provider['label'] ?? '' ), 0, 120 );
@@ -131,7 +131,7 @@ class Community_Tour_Tour_Payload_Service {
                 || '' === $label
                 || isset( $provider_ids[ $id ] )
             ) {
-                return new WP_Error( 'invalid_map_provider_identity', 'Map provider IDs must be unique lowercase identifiers and each provider needs a label.', array( 'status' => 400 ) );
+                return new WP_Error( 'invalid_map_provider_identity', __( 'Map provider IDs must be unique lowercase identifiers and each provider needs a label.', 'community-tour' ), array( 'status' => 400 ) );
             }
             $provider_ids[ $id ] = true;
             $renderer = sanitize_key( $raw_provider['renderer'] ?? '' );
@@ -154,7 +154,7 @@ class Community_Tour_Tour_Payload_Service {
             if ( 'google' === $renderer ) {
                 $map_type = sanitize_key( $raw_provider['mapType'] ?? '' );
                 if ( ! in_array( $map_type, array( 'roadmap', 'satellite', 'hybrid', 'terrain' ), true ) ) {
-                    return new WP_Error( 'invalid_google_map_type', 'Google providers require roadmap, satellite, hybrid, or terrain mapType.', array( 'status' => 400 ) );
+                    return new WP_Error( 'invalid_google_map_type', __( 'Google providers require roadmap, satellite, hybrid, or terrain mapType.', 'community-tour' ), array( 'status' => 400 ) );
                 }
                 $clean['mapType'] = $map_type;
                 $clean['renderingType'] = 'raster' === ( $raw_provider['renderingType'] ?? '' ) ? 'raster' : 'vector';
@@ -168,14 +168,14 @@ class Community_Tour_Tour_Payload_Service {
             }
 
             if ( 'maplibre' !== $renderer || ! is_array( $raw_provider['source'] ?? null ) ) {
-                return new WP_Error( 'invalid_map_renderer', 'Map providers must use the google or maplibre renderer.', array( 'status' => 400 ) );
+                return new WP_Error( 'invalid_map_renderer', __( 'Map providers must use the google or maplibre renderer.', 'community-tour' ), array( 'status' => 400 ) );
             }
             $raw_source = $raw_provider['source'];
             $source_kind = sanitize_key( $raw_source['kind'] ?? '' );
             if ( 'style' === $source_kind ) {
                 $style_url = $this->sanitize_map_provider_url( $raw_source['styleUrl'] ?? '' );
                 if ( '' === $style_url ) {
-                    return new WP_Error( 'invalid_map_style_url', 'MapLibre style providers require an HTTPS or same-origin styleUrl.', array( 'status' => 400 ) );
+                    return new WP_Error( 'invalid_map_style_url', __( 'MapLibre style providers require an HTTPS or same-origin styleUrl.', 'community-tour' ), array( 'status' => 400 ) );
                 }
                 $clean['source'] = array( 'kind' => 'style', 'styleUrl' => $style_url );
             } elseif ( 'raster-xyz' === $source_kind ) {
@@ -183,12 +183,12 @@ class Community_Tour_Tour_Payload_Service {
                 foreach ( array_slice( is_array( $raw_source['tiles'] ?? null ) ? $raw_source['tiles'] : array(), 0, 8 ) as $tile_url ) {
                     $tile_url = $this->sanitize_map_provider_url( $tile_url );
                     if ( '' === $tile_url ) {
-                        return new WP_Error( 'invalid_map_tile_url', 'Raster tile templates must use HTTPS or a same-origin path.', array( 'status' => 400 ) );
+                        return new WP_Error( 'invalid_map_tile_url', __( 'Raster tile templates must use HTTPS or a same-origin path.', 'community-tour' ), array( 'status' => 400 ) );
                     }
                     $tiles[] = $tile_url;
                 }
                 if ( empty( $tiles ) ) {
-                    return new WP_Error( 'missing_map_tile_url', 'Raster providers require at least one tile template.', array( 'status' => 400 ) );
+                    return new WP_Error( 'missing_map_tile_url', __( 'Raster providers require at least one tile template.', 'community-tour' ), array( 'status' => 400 ) );
                 }
                 $clean['source'] = array(
                     'kind'     => 'raster-xyz',
@@ -203,7 +203,7 @@ class Community_Tour_Tour_Payload_Service {
                 $tile_type = 'vector' === ( $raw_source['tileType'] ?? '' ) ? 'vector' : 'raster';
                 $style_url = $this->sanitize_map_provider_url( $raw_source['styleUrl'] ?? '' );
                 if ( '' === $archive_url || ( 'vector' === $tile_type && '' === $style_url ) ) {
-                    return new WP_Error( 'invalid_pmtiles_source', 'PMTiles providers require an archive URL; vector archives also require a style URL.', array( 'status' => 400 ) );
+                    return new WP_Error( 'invalid_pmtiles_source', __( 'PMTiles providers require an archive URL; vector archives also require a style URL.', 'community-tour' ), array( 'status' => 400 ) );
                 }
                 $clean['source'] = array(
                     'kind'     => 'pmtiles',
@@ -215,7 +215,7 @@ class Community_Tour_Tour_Payload_Service {
                     $clean['source']['styleUrl'] = $style_url;
                 }
             } else {
-                return new WP_Error( 'invalid_map_source', 'MapLibre providers require style, raster-xyz, or pmtiles source data.', array( 'status' => 400 ) );
+                return new WP_Error( 'invalid_map_source', __( 'MapLibre providers require style, raster-xyz, or pmtiles source data.', 'community-tour' ), array( 'status' => 400 ) );
             }
 
             $cache_policy = sanitize_key( $raw_provider['cachePolicy'] ?? 'http-only' );
@@ -259,7 +259,7 @@ class Community_Tour_Tour_Payload_Service {
 
         $default_provider_id = sanitize_key( $config['defaultProviderId'] ?? '' );
         if ( '' !== $default_provider_id && ! isset( $provider_ids[ $default_provider_id ] ) ) {
-            return new WP_Error( 'invalid_default_map_provider', 'defaultProviderId must reference a configured provider.', array( 'status' => 400 ) );
+            return new WP_Error( 'invalid_default_map_provider', __( 'defaultProviderId must reference a configured provider.', 'community-tour' ), array( 'status' => 400 ) );
         }
         $clean_config = array(
             'version'   => 1,
@@ -270,7 +270,7 @@ class Community_Tour_Tour_Payload_Service {
         }
         $encoded = wp_json_encode( $clean_config );
         if ( ! is_string( $encoded ) || strlen( $encoded ) > self::MAX_MAP_PROVIDER_CONFIG_BYTES ) {
-            return new WP_Error( 'map_provider_config_too_large', 'Map provider configuration may not exceed 64 KiB.', array( 'status' => 413 ) );
+            return new WP_Error( 'map_provider_config_too_large', __( 'Map provider configuration may not exceed 64 KiB.', 'community-tour' ), array( 'status' => 413 ) );
         }
         return $encoded;
     }
@@ -332,7 +332,7 @@ class Community_Tour_Tour_Payload_Service {
             $annotations = json_decode( $annotations, true, 16 );
         }
         if ( ! is_array( $annotations ) || 'FeatureCollection' !== ( $annotations['type'] ?? '' ) || ! is_array( $annotations['features'] ?? null ) ) {
-            return new WP_Error( 'invalid_map_annotations', 'The markings on the map could not be read, so nothing was saved.', array( 'status' => 400 ) );
+            return new WP_Error( 'invalid_map_annotations', __( 'The markings on the map could not be read, so nothing was saved.', 'community-tour' ), array( 'status' => 400 ) );
         }
         if ( count( $annotations['features'] ) > self::MAX_MAP_ANNOTATION_FEATURES ) {
             return $this->map_annotations_too_large();
@@ -388,14 +388,15 @@ class Community_Tour_Tour_Payload_Service {
     private function map_annotations_too_large() {
         return new WP_Error(
             'map_annotations_too_large',
-            sprintf( 'There is too much drawn on the map, so nothing was saved. The limit is %1$d drawings with %2$s points in total. Please remove or simplify some.', self::MAX_MAP_ANNOTATION_FEATURES, number_format( self::MAX_MAP_COORDINATE_VALUES / 2 ) ),
+            /* translators: 1: number of drawings, 2: number of points */
+            sprintf( __( 'There is too much drawn on the map, so nothing was saved. The limit is %1$d drawings with %2$s points in total. Please remove or simplify some.', 'community-tour' ), self::MAX_MAP_ANNOTATION_FEATURES, number_format( self::MAX_MAP_COORDINATE_VALUES / 2 ) ),
             array( 'status' => 413 )
         );
     }
 
     public function sanitize_tour_custom_fields( $custom_fields_raw ) {
         $custom_fields = array();
-        foreach ( Community_Tour_Stop_Payload_Service::read_list( $custom_fields_raw, Community_Tour_Tour_Limits::CUSTOM_FIELDS, 'custom fields' ) as $field ) {
+        foreach ( Community_Tour_Stop_Payload_Service::read_list( $custom_fields_raw, Community_Tour_Tour_Limits::CUSTOM_FIELDS, __( 'Custom fields', 'community-tour' ) ) as $field ) {
             if ( ! is_array( $field ) ) {
                 continue;
             }
@@ -415,7 +416,7 @@ class Community_Tour_Tour_Payload_Service {
      */
     public function sanitize_stop_type_labels( $labels_raw ) {
         $labels = array();
-        foreach ( Community_Tour_Stop_Payload_Service::read_list( $labels_raw, self::MAX_STOP_TYPE_LABELS, 'stop type labels' ) as $key => $label ) {
+        foreach ( Community_Tour_Stop_Payload_Service::read_list( $labels_raw, self::MAX_STOP_TYPE_LABELS, __( 'Stop type labels', 'community-tour' ) ) as $key => $label ) {
             if ( is_scalar( $label ) && '' !== sanitize_key( $key ) ) {
                 $labels[ sanitize_key( $key ) ] = sanitize_text_field( (string) $label );
             }
@@ -460,7 +461,7 @@ class Community_Tour_Tour_Payload_Service {
                 return '';
             }
             if ( strlen( $geometry ) > self::MAX_ENCODED_ROUTE_BYTES || preg_match( '/[\x00-\x08\x0B\x0C\x0E-\x1F]/', $geometry ) ) {
-                return new WP_Error( 'route_geometry_too_large', 'Route geometry is invalid or exceeds 1 MiB.', array( 'status' => 413 ) );
+                return new WP_Error( 'route_geometry_too_large', __( 'Route geometry is invalid or exceeds 1 MiB.', 'community-tour' ), array( 'status' => 413 ) );
             }
             if ( ! in_array( $geometry[0], array( '{', '[' ), true ) ) {
                 return $geometry;
@@ -474,11 +475,11 @@ class Community_Tour_Tour_Payload_Service {
         }
         $scalar_count = 0;
         if ( ! $this->validate_bounded_route_value( $decoded, $scalar_count ) ) {
-            return new WP_Error( 'invalid_route_geometry', 'Route geometry is too complex or contains invalid values.', array( 'status' => 413 ) );
+            return new WP_Error( 'invalid_route_geometry', __( 'Route geometry is too complex or contains invalid values.', 'community-tour' ), array( 'status' => 413 ) );
         }
         $encoded = wp_json_encode( $decoded );
         if ( ! is_string( $encoded ) || strlen( $encoded ) > self::MAX_ENCODED_ROUTE_BYTES ) {
-            return new WP_Error( 'route_geometry_too_large', 'Route geometry exceeds 1 MiB.', array( 'status' => 413 ) );
+            return new WP_Error( 'route_geometry_too_large', __( 'Route geometry exceeds 1 MiB.', 'community-tour' ), array( 'status' => 413 ) );
         }
         return $encoded;
     }
@@ -507,7 +508,7 @@ class Community_Tour_Tour_Payload_Service {
             $route_legs = json_decode( $route_legs, true, 16 );
         }
         if ( ! is_array( $route_legs ) ) {
-            return new WP_Error( 'invalid_route_legs', 'The route lines could not be read, so nothing was saved.', array( 'status' => 400 ) );
+            return new WP_Error( 'invalid_route_legs', __( 'The route lines could not be read, so nothing was saved.', 'community-tour' ), array( 'status' => 400 ) );
         }
         if ( count( $route_legs ) > Community_Tour_Tour_Limits::ROUTE_LEGS ) {
             return $this->route_legs_too_large();
@@ -543,7 +544,8 @@ class Community_Tour_Tour_Payload_Service {
     private function route_legs_too_large() {
         return new WP_Error(
             'route_legs_too_large',
-            sprintf( 'The route lines are too large, so nothing was saved. The limit is %s lines and 8 MB in total. Please replace some detailed lines with simpler ones.', number_format( Community_Tour_Tour_Limits::ROUTE_LEGS ) ),
+            /* translators: %s: number of lines */
+            sprintf( __( 'The route lines are too large, so nothing was saved. The limit is %s lines and 8 MB in total. Please replace some detailed lines with simpler ones.', 'community-tour' ), number_format( Community_Tour_Tour_Limits::ROUTE_LEGS ) ),
             array( 'status' => 413 )
         );
     }
@@ -584,9 +586,9 @@ class Community_Tour_Tour_Payload_Service {
             'disable_loading_screen'         => 0,
             'loading_min_time'               => 0,
             'ack_enable'                     => 0,
-            'ack_title'                      => 'Please Note',
+            'ack_title'                      => __( 'Please Note', 'community-tour' ),
             'ack_message'                    => '',
-            'ack_button_text'                => 'I Understand',
+            'ack_button_text'                => __( 'I Understand', 'community-tour' ),
             'enabled_views'                  => 'timeline,stories,map-only',
             'default_view'                   => 'timeline',
             'mobile_default_view'            => 'map-only',

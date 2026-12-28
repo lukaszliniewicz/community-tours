@@ -12,7 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 $this->register_asset_preloads( 'src/main.jsx' );
 /* translators: 1: name of a traveller, 2: name of a tour */
 $page_title = sprintf( __( '%1$s: stories from %2$s', 'community-tour' ), $journey['name'], $journey['tourName'] );
-$config = array( 'homeUrl' => home_url( '/' ), 'cssUrl' => $this->get_asset_url( 'src/style.css', 'style.css' ), 'journey' => $journey );
+$config = array( 'homeUrl' => home_url( '/' ), 'cssUrl' => $this->get_asset_url( 'src/style.css', 'style.css' ), 'journey' => $journey ) + Community_Tour_Translation_Service::get_app_data();
 ?>
 <!DOCTYPE html>
 <html lang="<?php echo esc_attr( get_bloginfo( 'language' ) ); ?>">

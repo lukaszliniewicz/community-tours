@@ -8,11 +8,12 @@ import DialogHeader from '../ui/DialogHeader';
 import { useDialog } from '../ui/useDialog';
 import { getLargeUrl, getThumbUrl } from '../../utils/mediaUtils';
 import { htmlToPlainText } from '../../utils/htmlSafety';
+import { __, _n, sprintf } from '../../i18n';
 
 const LIBRARY_FOLDERS = [
-    { id: 'current', label: 'This tour', empty: 'There are no photos or videos in this tour yet.' },
-    { id: 'starred', label: 'With a star', empty: 'Nothing has a star yet. A photo with a star is kept even if no tour uses it.' },
-    { id: 'unassigned', label: 'Not in any tour', empty: 'There is nothing here.' }
+    { id: 'current', label: __('This tour'), empty: __('There are no photos or videos in this tour yet.') },
+    { id: 'starred', label: __('With a star'), empty: __('Nothing has a star yet. A photo with a star is kept even if no tour uses it.') },
+    { id: 'unassigned', label: __('Not in any tour'), empty: __('There is nothing here.') }
 ];
 
 const Spinner = ({ children }) => (
@@ -25,8 +26,10 @@ const primaryButton = 'min-h-11 rounded-lg bg-indigo-600 px-5 text-sm font-bold 
 
 /** What a photo is called for people who cannot see it. */
 const describeItem = (item, index) => {
-    const kind = item.mime_type.startsWith('video') ? 'Video' : 'Photo';
-    return item.caption ? `${kind}: ${item.caption}` : `${kind} ${index + 1}`;
+    if (item.mime_type.startsWith('video')) {
+        return item.caption ? sprintf(__('Video: %s'), item.caption) : sprintf(__('Video %d'), index + 1);
+    }
+    return item.caption ? sprintf(__('Photo: %s'), item.caption) : sprintf(__('Photo %d'), index + 1);
 };
 
 export default function MediaLibraryModal({ onSelect, onClose, multiple = false }) {
@@ -84,7 +87,7 @@ export default function MediaLibraryModal({ onSelect, onClose, multiple = false 
             setMediaHasMore(response.headers.get('X-Community-Tour-Has-More') === '1');
         } catch (error) {
             if (request !== latestLibraryRequest.current) return;
-            setLibraryError(error.message || 'Your media could not be loaded.');
+            setLibraryError(error.message || __('Your media could not be loaded.'));
         }
         setLoading(false);
     }, [tourId, activeFolder]);
@@ -104,7 +107,7 @@ export default function MediaLibraryModal({ onSelect, onClose, multiple = false 
             const data = await apiGet(`media/openverse?q=${encodeURIComponent(openverseQuery)}&tour_id=${encodeURIComponent(tourId)}`);
             setOpenverseResults(data?.results || []);
         } catch (error) {
-            addToast(error.message || 'The search did not work. Please try again later.', 'error');
+            addToast(error.message || __('The search did not work. Please try again later.'), 'error');
         }
         setLoading(false);
     };
@@ -130,37 +133,41 @@ export default function MediaLibraryModal({ onSelect, onClose, multiple = false 
             const res = await apiPost(`media/${item.id}/toggle-protect`);
             setMediaItems(prev => prev.map(m => m.id === item.id ? { ...m, is_protected: res.is_protected } : m));
         } catch (err) {
-            addToast(err.message || 'The star could not be changed. Please try again.', 'error');
+            addToast(err.message || __('The star could not be changed. Please try again.'), 'error');
         }
     };
 
     const deleteItem = async (item) => {
-        const kind = item.mime_type.startsWith('video') ? 'video' : 'photo';
-        if (!(await confirmAction(`Permanently delete this ${kind}?`, `Delete ${kind}`, 'Delete'))) return;
+        const isVideo = item.mime_type.startsWith('video');
+        if (!(await confirmAction(
+            isVideo ? __('Permanently delete this video?') : __('Permanently delete this photo?'),
+            isVideo ? __('Delete video') : __('Delete photo'),
+            __('Delete')
+        ))) return;
         try {
             await apiDelete(`media/${item.id}`);
         } catch (error) {
             if (error.status !== 404) {
-                addToast(error.message || `The ${kind} was not deleted. Please try again.`, 'error');
+                addToast(error.message || (isVideo ? __('The video was not deleted. Please try again.') : __('The photo was not deleted. Please try again.')), 'error');
                 return;
             }
         }
         setMediaItems(previous => previous.filter(other => other.id !== item.id));
         setSelected(previous => previous.filter(other => other.id !== item.id));
-        addToast(`The ${kind} was deleted.`, 'success');
+        addToast(isVideo ? __('The video was deleted.') : __('The photo was deleted.'), 'success');
     };
 
     const openWPGallery = () => {
         if (!window.wp || !window.wp.media) {
-            addToast('The library of the site is not available here.', 'error');
+            addToast(__('The library of the site is not available here.'), 'error');
             return;
         }
 
         const mediaFrame = window.wp.media({
-            title: 'Choose photos or videos',
+            title: __('Choose photos or videos'),
             multiple: multiple ? 'add' : false,
             library: { type: ['image', 'video'] },
-            button: { text: 'Use in the tour' }
+            button: { text: __('Use in the tour') }
         });
 
         mediaFrame.on('select', async () => {
@@ -186,7 +193,12 @@ export default function MediaLibraryModal({ onSelect, onClose, multiple = false 
 
             if (lastError) {
                 addToast(
-                    `${selection.length - results.length} of ${selection.length} files could not be used. ${lastError.message || ''}`,
+                    sprintf(
+                        _n('%1$d of %2$d file could not be used. %3$s', '%1$d of %2$d files could not be used. %3$s', selection.length),
+                        selection.length - results.length,
+                        selection.length,
+                        lastError.message || ''
+                    ),
                     'error'
                 );
             }
@@ -203,7 +215,8 @@ export default function MediaLibraryModal({ onSelect, onClose, multiple = false 
         if (isOpenverse) {
             setProcessing(true);
             try {
-                const attribution = item.html_attribution || item.attribution || `Photo by ${item.creator || 'Unknown'}`;
+                const attribution = item.html_attribution || item.attribution
+                    || (item.creator ? sprintf(__('Photo by %s'), item.creator) : __('Photo by Unknown'));
                 const response = await apiPost('media/sideload', {
                     url: item.url,
                     attribution: attribution,
@@ -223,7 +236,7 @@ export default function MediaLibraryModal({ onSelect, onClose, multiple = false 
                 }
                 onClose();
             } catch (e) {
-                addToast(e.message || 'This picture could not be used.', 'error');
+                addToast(e.message || __('This picture could not be used.'), 'error');
             }
             setProcessing(false);
         } else {
@@ -247,15 +260,15 @@ export default function MediaLibraryModal({ onSelect, onClose, multiple = false 
     };
 
     const tabs = [
-        { id: 'upload', label: 'Upload' },
-        { id: 'library', label: 'Uploaded before' },
-        { id: 'openverse', label: 'Free photos' }
+        { id: 'upload', label: __('Upload') },
+        { id: 'library', label: __('Uploaded before') },
+        { id: 'openverse', label: __('Free photos') }
     ];
 
     return (
         <div className="fixed inset-0 z-[1000005] flex items-center justify-center bg-slate-900/80 sm:p-4">
             <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="ct-media-library-title" tabIndex={-1} className="flex h-dvh w-full max-w-4xl flex-col overflow-hidden bg-white shadow-2xl outline-none sm:h-[80dvh] sm:rounded-2xl">
-                <DialogHeader id="ct-media-library-title" onClose={onClose}>Photos and videos</DialogHeader>
+                <DialogHeader id="ct-media-library-title" onClose={onClose}>{__('Photos and videos')}</DialogHeader>
 
                 <div className="flex shrink-0 flex-wrap border-b border-slate-200 px-2">
                     {tabs.map(({ id, label }) => (
@@ -271,7 +284,7 @@ export default function MediaLibraryModal({ onSelect, onClose, multiple = false 
                     ))}
                     {isAdmin && (
                         <button type="button" onClick={openWPGallery} className="min-h-11 border-b-2 border-transparent px-3 text-sm font-bold text-slate-700 hover:text-slate-950">
-                            Library of the site
+                            {__('Library of the site')}
                         </button>
                     )}
                 </div>
@@ -279,14 +292,14 @@ export default function MediaLibraryModal({ onSelect, onClose, multiple = false 
                 <div className="relative min-h-0 flex-1 overflow-y-auto p-4 sm:p-6">
                     {processing && (
                         <div className="absolute inset-0 z-10 flex items-center justify-center bg-white/90">
-                            <Spinner>Adding…</Spinner>
+                            <Spinner>{__('Adding…')}</Spinner>
                         </div>
                     )}
 
                     {tab === 'upload' && (
                         <div className="mx-auto max-w-xl pt-4 sm:pt-10">
                             <p className="mb-4 text-sm leading-6 text-slate-700">
-                                {multiple ? 'Choose photos or videos on this device.' : 'Choose a photo or video on this device.'}
+                                {multiple ? __('Choose photos or videos on this device.') : __('Choose a photo or video on this device.')}
                             </p>
                             <ChunkedUploader
                                 multiple={multiple}
@@ -298,7 +311,7 @@ export default function MediaLibraryModal({ onSelect, onClose, multiple = false 
 
                     {tab === 'library' && (
                         <>
-                            <div role="group" aria-label="Show" className="mb-4 flex flex-wrap gap-2">
+                            <div role="group" aria-label={__('Show')} className="mb-4 flex flex-wrap gap-2">
                                 {LIBRARY_FOLDERS.map(({ id, label }) => (
                                     <button
                                         key={id}
@@ -312,7 +325,7 @@ export default function MediaLibraryModal({ onSelect, onClose, multiple = false 
                                 ))}
                             </div>
 
-                            {loading && mediaItems.length === 0 && <Spinner>Loading…</Spinner>}
+                            {loading && mediaItems.length === 0 && <Spinner>{__('Loading…')}</Spinner>}
                             {!loading && !libraryError && mediaItems.length === 0 && (
                                 <p className="py-10 text-center text-sm text-slate-700">{LIBRARY_FOLDERS.find(({ id }) => id === activeFolder).empty}</p>
                             )}
@@ -342,8 +355,8 @@ export default function MediaLibraryModal({ onSelect, onClose, multiple = false 
                                             <button
                                                 type="button"
                                                 aria-pressed={isStarred}
-                                                aria-label={`Star for ${name}`}
-                                                title={isStarred ? 'Kept even if no tour uses it' : 'Keep it even if no tour uses it'}
+                                                aria-label={sprintf(__('Star for %s'), name)}
+                                                title={isStarred ? __('Kept even if no tour uses it') : __('Keep it even if no tour uses it')}
                                                 onClick={() => toggleProtect(item)}
                                                 className="absolute bottom-1 left-1 flex h-11 w-11 items-center justify-center"
                                             >
@@ -354,8 +367,8 @@ export default function MediaLibraryModal({ onSelect, onClose, multiple = false 
                                             {item.can_delete && (
                                                 <button
                                                     type="button"
-                                                    aria-label={`Delete ${name}`}
-                                                    title="Delete"
+                                                    aria-label={sprintf(__('Delete %s'), name)}
+                                                    title={__('Delete')}
                                                     onClick={() => deleteItem(item)}
                                                     className="absolute bottom-1 right-1 flex h-11 w-11 items-center justify-center"
                                                 >
@@ -370,7 +383,7 @@ export default function MediaLibraryModal({ onSelect, onClose, multiple = false 
                             {libraryError && (
                                 <div role="alert" className="flex flex-wrap items-center justify-center gap-3 py-4 text-sm text-red-700">
                                     {libraryError}
-                                    <button type="button" onClick={() => fetchLibrary(mediaItems.length > 0 ? mediaPage + 1 : 1)} className="min-h-11 px-2 font-bold underline">Try again</button>
+                                    <button type="button" onClick={() => fetchLibrary(mediaItems.length > 0 ? mediaPage + 1 : 1)} className="min-h-11 px-2 font-bold underline">{__('Try again')}</button>
                                 </div>
                             )}
 
@@ -382,7 +395,7 @@ export default function MediaLibraryModal({ onSelect, onClose, multiple = false 
                                         disabled={loading}
                                         className="min-h-11 rounded-lg border border-slate-300 bg-white px-4 text-sm font-bold text-slate-700 hover:bg-slate-100"
                                     >
-                                        {loading ? 'Loading…' : 'Show more'}
+                                        {loading ? __('Loading…') : __('Show more')}
                                     </button>
                                 </div>
                             )}
@@ -392,12 +405,12 @@ export default function MediaLibraryModal({ onSelect, onClose, multiple = false 
                     {tab === 'openverse' && (
                         <>
                             <form onSubmit={searchOpenverse} className="mb-2 flex gap-2">
-                                <input type="text" aria-label="Search for free photos" value={openverseQuery} onChange={e => setOpenverseQuery(e.target.value)} placeholder="For example, Kyoto temple" className="h-11 min-w-0 flex-1 rounded-lg border border-slate-300 px-3 text-sm text-slate-900 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500" />
-                                <button type="submit" className={primaryButton}>Search</button>
+                                <input type="text" aria-label={__('Search for free photos')} value={openverseQuery} onChange={e => setOpenverseQuery(e.target.value)} placeholder={__('For example, Kyoto temple')} className="h-11 min-w-0 flex-1 rounded-lg border border-slate-300 px-3 text-sm text-slate-900 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500" />
+                                <button type="submit" className={primaryButton}>{__('Search')}</button>
                             </form>
-                            <p className="mb-5 text-xs leading-5 text-slate-600">The photos come from openverse.org. That site and the sites that keep the pictures can see your internet address. The name of the photographer is added to the picture.</p>
+                            <p className="mb-5 text-xs leading-5 text-slate-600">{__('The photos come from openverse.org. That site and the sites that keep the pictures can see your internet address. The name of the photographer is added to the picture.')}</p>
 
-                            {loading ? <Spinner>Searching…</Spinner> : (
+                            {loading ? <Spinner>{__('Searching…')}</Spinner> : (
                                 <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4">
                                     {openverseResults.map(item => {
                                         const errorState = openverseImageErrors[item.id];
@@ -405,13 +418,13 @@ export default function MediaLibraryModal({ onSelect, onClose, multiple = false 
                                         const attributionText = htmlToPlainText(
                                             item.html_attribution
                                             || item.attribution
-                                            || `Photo by ${item.creator || 'Unknown'}`
+                                            || (item.creator ? sprintf(__('Photo by %s'), item.creator) : __('Photo by Unknown'))
                                         );
                                         return (
                                             <li key={item.id}>
-                                                <button type="button" aria-label={`Use ${item.title || 'this photo'}`} onClick={() => handleSelectImage(item, true)} className="flex aspect-square w-full items-center justify-center overflow-hidden rounded-lg border-4 border-transparent bg-slate-200 hover:border-indigo-300">
+                                                <button type="button" aria-label={item.title ? sprintf(__('Use %s'), item.title) : __('Use this photo')} onClick={() => handleSelectImage(item, true)} className="flex aspect-square w-full items-center justify-center overflow-hidden rounded-lg border-4 border-transparent bg-slate-200 hover:border-indigo-300">
                                                     {errorState === 'broken' ? (
-                                                        <span className="p-3 text-center text-sm text-slate-700">The picture cannot be shown here</span>
+                                                        <span className="p-3 text-center text-sm text-slate-700">{__('The picture cannot be shown here')}</span>
                                                     ) : (
                                                         <img
                                                             src={previewSrc}
@@ -431,7 +444,7 @@ export default function MediaLibraryModal({ onSelect, onClose, multiple = false 
                                                     )}
                                                 </button>
                                                 <p className="line-clamp-2 text-xs leading-5 text-slate-600">{attributionText}</p>
-                                                <a href={item.foreign_landing_url || item.url} target="_blank" rel="noopener noreferrer" aria-label={`Where ${item.title || 'this photo'} comes from`} className="flex min-h-11 items-center text-sm font-bold text-indigo-700 underline">Where it comes from</a>
+                                                <a href={item.foreign_landing_url || item.url} target="_blank" rel="noopener noreferrer" aria-label={item.title ? sprintf(__('Where %s comes from'), item.title) : __('Where this photo comes from')} className="flex min-h-11 items-center text-sm font-bold text-indigo-700 underline">{__('Where it comes from')}</a>
                                             </li>
                                         );
                                     })}
@@ -443,8 +456,8 @@ export default function MediaLibraryModal({ onSelect, onClose, multiple = false 
 
                 {tab === 'library' && selected.length > 0 && (
                     <div className="flex shrink-0 items-center justify-between gap-3 border-t border-slate-200 px-4 py-3">
-                        <p role="status" className="text-sm font-bold text-slate-800">{selected.length} chosen</p>
-                        <button type="button" onClick={confirmMultiple} className={primaryButton}>Use {selected.length === 1 ? 'it' : 'them'}</button>
+                        <p role="status" className="text-sm font-bold text-slate-800">{sprintf(_n('%d chosen', '%d chosen', selected.length), selected.length)}</p>
+                        <button type="button" onClick={confirmMultiple} className={primaryButton}>{_n('Use it', 'Use them', selected.length)}</button>
                     </div>
                 )}
             </div>

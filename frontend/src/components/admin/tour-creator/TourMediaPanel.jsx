@@ -2,33 +2,34 @@ import React, { useRef } from 'react';
 import { HEIC_ACCEPT } from '../../../utils/heicUtils';
 import Icon from '../../Icon';
 import { ChoiceField, EditorHeader, dangerButton, primaryButton, secondaryButton } from './fields';
+import { __, sprintf } from '../../../i18n';
 
 const describePlace = ({ lat }) => (
-    lat === undefined ? 'Does not say where it was taken' : 'Says where it was taken'
+    lat === undefined ? __('Does not say where it was taken') : __('Says where it was taken')
 );
 
 function PhotoEditor({ addPhotoToStop, convertGhostToStop, flatStops, openPhoto, removePhoto, selectedGhost: photo, selectedStop }) {
     const isLocated = photo.lat !== undefined;
     return (
         <div>
-            <EditorHeader onBack={() => openPhoto(null)}>Photo</EditorHeader>
+            <EditorHeader onBack={() => openPhoto(null)}>{__('Photo')}</EditorHeader>
             <img src={photo.url} className="max-h-72 w-full rounded-lg bg-slate-100 object-contain" alt={photo.file.name} />
             <p className="mt-2 break-all text-sm text-slate-600">
-                {photo.file.name}. {isLocated ? 'It says where it was taken.' : 'It does not say where it was taken.'}
+                {photo.file.name}. {isLocated ? __('It says where it was taken.') : __('It does not say where it was taken.')}
             </p>
 
             <section className="mt-5">
-                <h3 className="mb-2 text-base font-bold text-slate-900">Make a new stop</h3>
+                <h3 className="mb-2 text-base font-bold text-slate-900">{__('Make a new stop')}</h3>
                 <div className="flex flex-col gap-2">
                     <button type="button" onClick={() => convertGhostToStop(photo, 'cover')} className={primaryButton}>
-                        With this photo as its cover picture
+                        {__('With this photo as its cover picture')}
                     </button>
                     <button type="button" onClick={() => convertGhostToStop(photo, 'gallery')} className={secondaryButton}>
-                        With this photo among its photos
+                        {__('With this photo among its photos')}
                     </button>
                     {isLocated && (
                         <button type="button" onClick={() => convertGhostToStop(photo, 'location')} className={secondaryButton}>
-                            Where the photo was taken, without the photo
+                            {__('Where the photo was taken, without the photo')}
                         </button>
                     )}
                 </div>
@@ -36,24 +37,24 @@ function PhotoEditor({ addPhotoToStop, convertGhostToStop, flatStops, openPhoto,
 
             {flatStops.length > 0 && (
                 <section className="mt-6">
-                    <h3 className="mb-2 text-base font-bold text-slate-900">Add it to a stop there is</h3>
+                    <h3 className="mb-2 text-base font-bold text-slate-900">{__('Add it to a stop there is')}</h3>
                     {selectedStop && (
                         <button type="button" onClick={() => addPhotoToStop(photo, selectedStop.id)} className={`${secondaryButton} mb-3 w-full`}>
-                            Add to “{selectedStop.title}”
+                            {sprintf(__('Add to “%s”'), selectedStop.title)}
                         </button>
                     )}
                     <ChoiceField
-                        label={selectedStop ? 'Another stop' : 'Stop'}
-                        title="Add the photo to"
-                        placeholder="Choose a stop"
-                        options={flatStops.map(stop => ({ value: stop.id, label: `${stop.marker_label} ${stop.title || 'Stop without a name'}` }))}
+                        label={selectedStop ? __('Another stop') : __('Stop')}
+                        title={__('Add the photo to')}
+                        placeholder={__('Choose a stop')}
+                        options={flatStops.map(stop => ({ value: stop.id, label: `${stop.marker_label} ${stop.title || __('Stop without a name')}` }))}
                         onChange={stopId => addPhotoToStop(photo, stopId)}
                     />
                 </section>
             )}
 
             <button type="button" onClick={() => removePhoto(photo)} className={`${dangerButton} mt-6`}>
-                <Icon name="trash" /> Remove this photo
+                <Icon name="trash" /> {__('Remove this photo')}
             </button>
         </div>
     );
@@ -67,10 +68,9 @@ export default function TourMediaPanel(props) {
 
     return (
         <div>
-            <h2 data-view-heading tabIndex={-1} className="mb-2 text-lg font-bold text-slate-900 outline-none">Photos</h2>
+            <h2 data-view-heading tabIndex={-1} className="mb-2 text-lg font-bold text-slate-900 outline-none">{__('Photos')}</h2>
             <p className="mb-4 text-sm leading-6 text-slate-600">
-                Make stops from photos, or add photos to the stops there are. A photo that says where it was taken also appears on the map.
-                Photos you do not use are gone when you close the editor.
+                {__('Make stops from photos, or add photos to the stops there are. A photo that says where it was taken also appears on the map. Photos you do not use are gone when you close the editor.')}
             </p>
             <input
                 ref={inputRef}
@@ -84,9 +84,9 @@ export default function TourMediaPanel(props) {
                 }}
             />
             <button type="button" onClick={() => inputRef.current.click()} className={`${primaryButton} w-full`}>
-                <Icon name="images" /> Choose photos
+                <Icon name="images" /> {__('Choose photos')}
             </button>
-            {isWide && <p className="mt-2 text-sm text-slate-600">You can also drop them on the map.</p>}
+            {isWide && <p className="mt-2 text-sm text-slate-600">{__('You can also drop them on the map.')}</p>}
 
             <ul className="mt-5">
                 {ghostMedia.map(photo => (

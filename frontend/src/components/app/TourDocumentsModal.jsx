@@ -5,6 +5,7 @@ import Icon from '../Icon';
 import DialogHeader from '../ui/DialogHeader';
 import { useDialog } from '../ui/useDialog';
 import { getVisibleDocuments } from './appViewModel';
+import { __ } from '../../i18n';
 
 export default function TourDocumentsModal() {
   const showTourDocs = useTourStore((state) => state.showTourDocs);
@@ -25,8 +26,8 @@ export default function TourDocumentsModal() {
         className="absolute inset-0 bg-slate-900/80 backdrop-blur-md"
         onClick={() => setShowTourDocs(false)}
       />
-      <div ref={panelRef} role="dialog" aria-modal="true" aria-label="Documents" tabIndex={-1} className="outline-none bg-white rounded-2xl shadow-2xl w-full max-w-md relative z-10 overflow-hidden flex flex-col">
-        <DialogHeader onClose={() => setShowTourDocs(false)}>Documents</DialogHeader>
+      <div ref={panelRef} role="dialog" aria-modal="true" aria-label={__('Documents')} tabIndex={-1} className="outline-none bg-white rounded-2xl shadow-2xl w-full max-w-md relative z-10 overflow-hidden flex flex-col">
+        <DialogHeader onClose={() => setShowTourDocs(false)}>{__('Documents')}</DialogHeader>
         <div className="p-5 overflow-y-auto max-h-[60dvh] custom-scrollbar bg-slate-50">
           <div className="space-y-3">
             {visibleDocuments.map((document, index) => (

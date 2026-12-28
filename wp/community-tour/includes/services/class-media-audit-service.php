@@ -105,12 +105,12 @@ class Community_Tour_Media_Audit_Service {
         if ( '' !== $media ) {
             $items = json_decode( $media, true );
             if ( ! is_array( $items ) ) {
-                return new WP_Error( 'unreadable_media', 'The list of media cannot be read.' );
+                return new WP_Error( 'unreadable_media', __( 'The list of media cannot be read.', 'community-tour' ) );
             }
             $canonical_media = $upload_service->canonicalize_media_payload_for_storage( $items, (int) $row['tour_id'], true );
             $canonical_items = (array) json_decode( $canonical_media, true );
             if ( count( $canonical_items ) !== count( $items ) ) {
-                return new WP_Error( 'media_would_be_lost', 'An item in the list of media would be lost.' );
+                return new WP_Error( 'media_would_be_lost', __( 'An item in the list of media would be lost.', 'community-tour' ) );
             }
             if ( $canonical_items !== $items ) {
                 $updates[ $record['media'] ] = $canonical_media;
@@ -118,7 +118,7 @@ class Community_Tour_Media_Audit_Service {
         }
 
         return $upload_service->take_rejected_media()
-            ? new WP_Error( 'media_would_be_lost', 'A photo is no longer registered and would be lost.' )
+            ? new WP_Error( 'media_would_be_lost', __( 'A photo is no longer registered and would be lost.', 'community-tour' ) )
             : $updates;
     }
 

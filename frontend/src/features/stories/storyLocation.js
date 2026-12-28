@@ -8,16 +8,17 @@ import {
   getBestTemporalDistanceMinutes,
   getDateOrdinal,
 } from '../../utils/mediaMetadata.js';
+import { __, sprintf } from '../../i18n';
 
 export const AUTO_STOP_RADIUS_KM = 0.5;
 
 /** Where a story belongs, in words. */
 export function getStoryPlace(story, allStops) {
   if (!Number(story.stop_id)) {
-    return getStoryCoordinates(story) ? 'A place on the map' : 'The whole tour';
+    return getStoryCoordinates(story) ? __('A place on the map') : __('The whole tour');
   }
   const stop = allStops.find((item) => Number(item.id) === Number(story.stop_id));
-  return stop ? `Stop ${stop.marker_label}: ${stop.title}` : 'Unknown stop';
+  return stop ? sprintf(__('Stop %1$s: %2$s'), stop.marker_label, stop.title) : __('Unknown stop');
 }
 
 export function parseTimeToMinutes(value) {
@@ -112,7 +113,10 @@ export function getAutoStoryPlacement({
       return {
         type: 'stop',
         stop: match.stop,
-        reason: `A photo was taken ${Math.round(match.distanceKm * 1000)} m from this stop${usedTime ? ' and at about its time' : ''}.`,
+        reason: sprintf(
+          usedTime ? __('A photo was taken %d m from this stop and at about its time.') : __('A photo was taken %d m from this stop.'),
+          Math.round(match.distanceKm * 1000),
+        ),
       };
     }
 
@@ -120,7 +124,7 @@ export function getAutoStoryPlacement({
       type: 'map',
       lat: gpsCoordinates.lat,
       lng: gpsCoordinates.lng,
-      reason: 'No stop is near the place where the photo was taken.',
+      reason: __('No stop is near the place where the photo was taken.'),
     };
   }
 
@@ -174,7 +178,7 @@ export function getAutoStoryPlacement({
       return {
         type: 'stop',
         stop: candidates[0].stop,
-        reason: 'This stop fits the time when the photo was taken best.',
+        reason: __('This stop fits the time when the photo was taken best.'),
       };
     }
   }
@@ -182,8 +186,8 @@ export function getAutoStoryPlacement({
   return {
     type: 'tour',
     reason: storyMedia.length > 0
-      ? 'The photos do not say where or when they were taken.'
-      : 'There are no photos yet.',
+      ? __('The photos do not say where or when they were taken.')
+      : __('There are no photos yet.'),
   };
 }
 
@@ -208,19 +212,19 @@ export function buildStoryLocationOptions(stops = [], includeNoStop = false, has
     options.push(hasMapPoint
       ? {
         value: '0',
-        label: 'A place on the map',
-        description: 'Show the story at its own point on the map.',
+        label: __('A place on the map'),
+        description: __('Show the story at its own point on the map.'),
         icon: 'map-pin',
       }
       : {
         value: '0',
-        label: 'The whole tour',
-        description: 'The story belongs to no stop.',
+        label: __('The whole tour'),
+        description: __('The story belongs to no stop.'),
         icon: 'map-pin',
       });
   }
   options.push({
-    label: 'Stops',
+    label: __('Stops'),
     options: buildStopSelectOptions(stops),
   });
   return options;
@@ -228,16 +232,16 @@ export function buildStoryLocationOptions(stops = [], includeNoStop = false, has
 
 /** The place chosen for a new story, in words. */
 export function describePlacement({ allStops, auto, hasPhotos, placement }) {
-  const nameStop = (stop) => (stop.marker_label ? `Stop ${stop.marker_label}: ${stop.title}` : stop.title);
+  const nameStop = (stop) => (stop.marker_label ? sprintf(__('Stop %1$s: %2$s'), stop.marker_label, stop.title) : stop.title);
   if (placement.mode === 'stop') {
     const stop = allStops.find((item) => Number(item.id) === Number(placement.stopId));
-    return stop ? nameStop(stop) : 'Choose a place';
+    return stop ? nameStop(stop) : __('Choose a place');
   }
-  if (placement.mode === 'map') return placement.point?.name || 'A place on the map';
-  if (placement.mode === 'auto' && !hasPhotos) return 'Where the photos were taken';
+  if (placement.mode === 'map') return placement.point?.name || __('A place on the map');
+  if (placement.mode === 'auto' && !hasPhotos) return __('Where the photos were taken');
   if (placement.mode === 'auto' && auto.type === 'stop') return nameStop(auto.stop);
-  if (placement.mode === 'auto' && auto.type === 'map') return 'Where the photo was taken';
-  return 'The whole tour';
+  if (placement.mode === 'auto' && auto.type === 'map') return __('Where the photo was taken');
+  return __('The whole tour');
 }
 
 /**
@@ -258,11 +262,11 @@ export function getStoryDestination({ auto, item, placement, tourId }) {
   if (!item.generalTourStory) return toStop(item.id);
 
   if (placement.mode === 'stop') {
-    if (!(Number(placement.stopId) > 0)) throw new Error('Choose a place for the story first.');
+    if (!(Number(placement.stopId) > 0)) throw new Error(__('Choose a place for the story first.'));
     return toStop(placement.stopId);
   }
   if (placement.mode === 'map') {
-    if (!placement.point) throw new Error('Choose a place on the map first.');
+    if (!placement.point) throw new Error(__('Choose a place on the map first.'));
     return toMap(placement.point);
   }
   if (placement.mode === 'auto' && auto.type === 'stop') return toStop(auto.stop.id);

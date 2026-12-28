@@ -1,4 +1,5 @@
 <?php
+require __DIR__ . '/support/translation-stubs.php';
 $fixture = sys_get_temp_dir().'/ct-docs-private-'.bin2hex(random_bytes(8));
 mkdir($fixture,0700);
 define('ABSPATH', $fixture.'/public/wordpress/');

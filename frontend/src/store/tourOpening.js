@@ -1,4 +1,5 @@
 import { ApiError, apiGet } from '../api/client';
+import { __ } from '../i18n';
 
 /** The tour, with what its other routes would answer to the same person in `opening`. */
 export const fetchOpening = (tourId) => apiGet(`tours/${tourId}?opening=1`);
@@ -11,7 +12,7 @@ export const fetchOpening = (tourId) => apiGet(`tours/${tourId}?opening=1`);
 export const readOpeningPart = (tour, name) => {
     const { body, status = 0, headers = {} } = tour?.opening?.[name] || {};
     if (status < 200 || status >= 300 || !body) {
-        throw new ApiError(body?.message || 'A part of the tour could not be loaded. Please try again.', {
+        throw new ApiError(body?.message || __('A part of the tour could not be loaded. Please try again.'), {
             status,
             code: body?.code || '',
             data: body?.data ?? null,

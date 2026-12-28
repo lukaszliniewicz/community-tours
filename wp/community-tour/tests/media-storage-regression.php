@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+require __DIR__ . '/support/translation-stubs.php';
+
 $test_root = sys_get_temp_dir() . '/community-tour-media-' . bin2hex( random_bytes( 5 ) );
 $test_private_root = $test_root . '-private';
 define( 'ABSPATH', $test_root . '/public/' );

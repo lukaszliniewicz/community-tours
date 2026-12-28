@@ -1,4 +1,5 @@
 import { formatDayDate } from './dayDate.js';
+import { __, sprintf } from '../i18n';
 
 export const calculateDistance = (coord1, coord2) => {
     if (!coord1 || !coord2 || (coord1[0] === 0 && coord1[1] === 0) || (coord2[0] === 0 && coord2[1] === 0)) return 0;
@@ -47,21 +48,21 @@ export const calculateFilteredStops = (baseStops, routeLegs, isUnfiltered) => {
 export const formatDistance = (dist, isEstimate = false) => {
     if (!dist || dist === 0) return '';
     const prefix = isEstimate ? '~ ' : '';
-    if (dist < 1) return `${prefix}${Math.round(dist * 1000)} m`;
-    return `${prefix}${dist.toFixed(1)} km`;
+    if (dist < 1) return prefix + sprintf(__('%s m'), Math.round(dist * 1000));
+    return prefix + sprintf(__('%s km'), dist.toFixed(1));
 };
 
 export const TRANSIT_MODES = {
-    walk: { label: 'Walk', icon: 'person-walking' },
-    taxi: { label: 'Taxi / Rideshare', icon: 'taxi' },
-    bus: { label: 'Bus / Coach', icon: 'bus' },
-    train: { label: 'Train', icon: 'train' },
-    subway: { label: 'Subway / Metro', icon: 'train-subway' },
-    tram: { label: 'Tram / Light Rail', icon: 'train-tram' },
-    ferry: { label: 'Ferry', icon: 'ship' },
-    flight: { label: 'Flight', icon: 'plane' },
-    car: { label: 'Private Car', icon: 'car' },
-    other: { label: 'Other', icon: 'arrow-right-long' }
+    walk: { label: __('Walk'), icon: 'person-walking' },
+    taxi: { label: __('Taxi / Rideshare'), icon: 'taxi' },
+    bus: { label: __('Bus / Coach'), icon: 'bus' },
+    train: { label: __('Train'), icon: 'train' },
+    subway: { label: __('Subway / Metro'), icon: 'train-subway' },
+    tram: { label: __('Tram / Light Rail'), icon: 'train-tram' },
+    ferry: { label: __('Ferry'), icon: 'ship' },
+    flight: { label: __('Flight'), icon: 'plane' },
+    car: { label: __('Private Car'), icon: 'car' },
+    other: { label: __('Other'), icon: 'arrow-right-long' }
 };
 
 export const formatStopTime = (start, end, custom) => {
@@ -117,7 +118,7 @@ const normalizeAccommodationKey = (value) => String(value || '').trim().toLowerC
 
 const isIsoDate = (value) => /^\d{4}-\d{2}-\d{2}$/.test(String(value || ''));
 
-const getDayDisplayLabel = (day = {}) => formatDayDate(day) || (day.day_number ? `Day ${day.day_number}` : 'Tour day');
+const getDayDisplayLabel = (day = {}) => formatDayDate(day) || (day.day_number ? sprintf(__('Day %s'), day.day_number) : __('Tour day'));
 
 const getRangeLabel = (startLabel, endLabel) => {
     if (!startLabel && !endLabel) return '';
@@ -476,9 +477,9 @@ export const isTourDateActive = (itinerary = [], tourDetails = {}, now = new Dat
 };
 
 export const STOP_ARCHETYPES = {
-    landmark: { defaultLabel: 'Landmark', icon: 'camera', color: 'bg-purple-100 text-purple-700 border-purple-200' },
-    activity: { defaultLabel: 'Activity', icon: 'star', color: 'bg-emerald-100 text-emerald-700 border-emerald-200' },
-    accommodation: { defaultLabel: 'Accommodation', icon: 'bed', color: 'bg-blue-100 text-blue-700 border-blue-200' },
-    meal: { defaultLabel: 'Meal', icon: 'utensils', color: 'bg-orange-100 text-orange-700 border-orange-200' },
-    transit: { defaultLabel: 'Transit', icon: 'train', color: 'bg-slate-100 text-slate-700 border-slate-200' }
+    landmark: { defaultLabel: __('Landmark'), icon: 'camera', color: 'bg-purple-100 text-purple-700 border-purple-200' },
+    activity: { defaultLabel: __('Activity'), icon: 'star', color: 'bg-emerald-100 text-emerald-700 border-emerald-200' },
+    accommodation: { defaultLabel: __('Accommodation'), icon: 'bed', color: 'bg-blue-100 text-blue-700 border-blue-200' },
+    meal: { defaultLabel: __('Meal'), icon: 'utensils', color: 'bg-orange-100 text-orange-700 border-orange-200' },
+    transit: { defaultLabel: __('Transit'), icon: 'train', color: 'bg-slate-100 text-slate-700 border-slate-200' }
 };

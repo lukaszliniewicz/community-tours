@@ -30,12 +30,13 @@ class Community_Tour_Tour_Routing_Service {
         }
         $queries = $request->get_param( 'queries' );
         if ( ! is_array($queries) ) {
-            return new WP_Error( 'invalid_format', 'Queries must be an array', array( 'status' => 400 ) );
+            return new WP_Error( 'invalid_format', __( 'Queries must be an array', 'community-tour' ), array( 'status' => 400 ) );
         }
         if ( empty( $queries ) || count( $queries ) > self::MAX_BULK_LOCATION_QUERIES ) {
             return new WP_Error(
                 'invalid_query_count',
-                sprintf( 'Provide between 1 and %d location queries.', self::MAX_BULK_LOCATION_QUERIES ),
+                /* translators: %d: the largest number allowed */
+                sprintf( __( 'Provide between 1 and %d location queries.', 'community-tour' ), self::MAX_BULK_LOCATION_QUERIES ),
                 array( 'status' => 400 )
             );
         }
@@ -43,13 +44,14 @@ class Community_Tour_Tour_Routing_Service {
         $validated_queries = array();
         foreach ( $queries as $query ) {
             if ( ! is_string( $query ) ) {
-                return new WP_Error( 'invalid_query', 'Each location query must be a string.', array( 'status' => 400 ) );
+                return new WP_Error( 'invalid_query', __( 'Each location query must be a string.', 'community-tour' ), array( 'status' => 400 ) );
             }
             $query = trim( sanitize_text_field( $query ) );
             if ( '' === $query || strlen( $query ) > self::MAX_LOCATION_QUERY_BYTES ) {
                 return new WP_Error(
                     'invalid_query',
-                    sprintf( 'Each location query must contain between 1 and %d bytes.', self::MAX_LOCATION_QUERY_BYTES ),
+                    /* translators: %d: the largest size allowed */
+                    sprintf( __( 'Each location query must contain between 1 and %d bytes.', 'community-tour' ), self::MAX_LOCATION_QUERY_BYTES ),
                     array( 'status' => 400 )
                 );
             }
@@ -77,13 +79,14 @@ class Community_Tour_Tour_Routing_Service {
         if ( '' === $query || strlen( $query ) > self::MAX_LOCATION_QUERY_BYTES ) {
             return new WP_Error(
                 'invalid_query',
-                sprintf( 'The location query must contain between 1 and %d bytes.', self::MAX_LOCATION_QUERY_BYTES ),
+                /* translators: %d: the largest size allowed */
+                sprintf( __( 'The location query must contain between 1 and %d bytes.', 'community-tour' ), self::MAX_LOCATION_QUERY_BYTES ),
                 array( 'status' => 400 )
             );
         }
         $provider = sanitize_key( (string) $request->get_param( 'provider' ) );
         if ( ! in_array( $provider, array( '', 'google', 'osm' ), true ) ) {
-            return new WP_Error( 'invalid_provider', 'The location provider is invalid.', array( 'status' => 400 ) );
+            return new WP_Error( 'invalid_provider', __( 'The location provider is invalid.', 'community-tour' ), array( 'status' => 400 ) );
         }
         $google_key = get_option( 'ct_google_maps_server_api_key', '' );
         $cache_key = 'ct_location_' . md5( strtolower( $provider . '|' . $query . '|' . get_locale() . '|' . ( empty( $google_key ) ? 'no-google' : 'google' ) ) );
@@ -119,7 +122,7 @@ class Community_Tour_Tour_Routing_Service {
             $results = $this->search_openstreetmap( $query ) ?? $results;
         }
         if ( null === $results ) {
-            return new WP_Error( 'location_search_failed', 'The place search did not answer. Please try again in a minute, or place the pin on the map yourself.', array( 'status' => 502 ) );
+            return new WP_Error( 'location_search_failed', __( 'The place search did not answer. Please try again in a minute, or place the pin on the map yourself.', 'community-tour' ), array( 'status' => 502 ) );
         }
 
         set_transient( $cache_key, $results, empty( $results ) ? 10 * MINUTE_IN_SECONDS : DAY_IN_SECONDS );
@@ -144,7 +147,7 @@ class Community_Tour_Tour_Routing_Service {
             $address = $place['formatted_address'] ?? '';
             $name = $place['name'] ?? '';
             $results[] = array(
-                'name' => sanitize_text_field( implode( ' - ', array_filter( array( str_contains( $address, $name ) ? '' : $name, $address ) ) ) ?: 'Unknown Location' ),
+                'name' => sanitize_text_field( implode( ' - ', array_filter( array( str_contains( $address, $name ) ? '' : $name, $address ) ) ) ?: __( 'Unknown Location', 'community-tour' ) ),
                 'lat'  => (float) $place['geometry']['location']['lat'],
                 'lng'  => (float) $place['geometry']['location']['lng'],
             );
@@ -227,13 +230,13 @@ class Community_Tour_Tour_Routing_Service {
 
     private function normalize_route_coordinate_pair( $value, $label ) {
         if ( ! is_array( $value ) || 2 !== count( $value ) || ! is_numeric( $value[0] ) || ! is_numeric( $value[1] ) ) {
-            return new WP_Error( 'invalid_coordinates', sprintf( '%s must contain exactly one latitude and longitude.', $label ), array( 'status' => 400 ) );
+            return new WP_Error( 'invalid_coordinates', 'Origin' === $label ? __( 'Origin must contain exactly one latitude and longitude.', 'community-tour' ) : __( 'Destination must contain exactly one latitude and longitude.', 'community-tour' ), array( 'status' => 400 ) );
         }
 
         $lat = (float) $value[0];
         $lng = (float) $value[1];
         if ( ! is_finite( $lat ) || ! is_finite( $lng ) || $lat < -90 || $lat > 90 || $lng < -180 || $lng > 180 ) {
-            return new WP_Error( 'invalid_coordinates', sprintf( '%s is outside the valid latitude/longitude range.', $label ), array( 'status' => 400 ) );
+            return new WP_Error( 'invalid_coordinates', 'Origin' === $label ? __( 'Origin is outside the valid latitude/longitude range.', 'community-tour' ) : __( 'Destination is outside the valid latitude/longitude range.', 'community-tour' ), array( 'status' => 400 ) );
         }
 
         return array( $lat, $lng );
@@ -245,7 +248,7 @@ class Community_Tour_Tour_Routing_Service {
             || count( $coordinates ) < 2
             || count( $coordinates ) > self::MAX_ROUTE_GEOMETRY_COORDINATES
         ) {
-            return new WP_Error( 'invalid_route_geometry', 'The routing provider returned an invalid or oversized path.', array( 'status' => 502 ) );
+            return new WP_Error( 'invalid_route_geometry', __( 'The routing provider returned an invalid or oversized path.', 'community-tour' ), array( 'status' => 502 ) );
         }
 
         $normalized = array();
@@ -256,12 +259,12 @@ class Community_Tour_Tour_Routing_Service {
                 || ! is_numeric( $coordinate[0] )
                 || ! is_numeric( $coordinate[1] )
             ) {
-                return new WP_Error( 'invalid_route_geometry', 'The routing provider returned malformed coordinates.', array( 'status' => 502 ) );
+                return new WP_Error( 'invalid_route_geometry', __( 'The routing provider returned malformed coordinates.', 'community-tour' ), array( 'status' => 502 ) );
             }
             $lng = (float) $coordinate[0];
             $lat = (float) $coordinate[1];
             if ( ! is_finite( $lat ) || ! is_finite( $lng ) || $lat < -90 || $lat > 90 || $lng < -180 || $lng > 180 ) {
-                return new WP_Error( 'invalid_route_geometry', 'The routing provider returned out-of-range coordinates.', array( 'status' => 502 ) );
+                return new WP_Error( 'invalid_route_geometry', __( 'The routing provider returned out-of-range coordinates.', 'community-tour' ), array( 'status' => 502 ) );
             }
             $normalized[] = array( $lng, $lat );
         }
@@ -305,7 +308,7 @@ class Community_Tour_Tour_Routing_Service {
         }
         $tour = $this->tour_service->get_tour( $tour_id );
         if ( ! $tour ) {
-            return new WP_Error( 'not_found', 'Tour not found.', array( 'status' => 404 ) );
+            return new WP_Error( 'not_found', __( 'Tour not found.', 'community-tour' ), array( 'status' => 404 ) );
         }
 
         $bulk_limited = community_tour_rate_limit_request( 'route_bulk_generation', 5, 10 * MINUTE_IN_SECONDS );
@@ -335,19 +338,20 @@ class Community_Tour_Tour_Routing_Service {
         }
 
         if ( count($stops) < 2 ) {
-            return new WP_Error( 'not_enough_stops', 'Need at least 2 valid stops.', array('status'=>400) );
+            return new WP_Error( 'not_enough_stops', __( 'Need at least 2 valid stops.', 'community-tour' ), array('status'=>400) );
         }
         if ( count( $stops ) > self::MAX_ROUTE_STOPS ) {
             return new WP_Error(
                 'too_many_route_stops',
-                sprintf( 'A route may contain at most %d stops for one generation request.', self::MAX_ROUTE_STOPS ),
+                /* translators: %d: the largest number allowed */
+                sprintf( __( 'A route may contain at most %d stops for one generation request.', 'community-tour' ), self::MAX_ROUTE_STOPS ),
                 array( 'status' => 413 )
             );
         }
 
         $force_mode = $request->get_param('mode') ? sanitize_text_field($request->get_param('mode')) : null;
         if ( $force_mode && 'straight' !== $force_mode && ! in_array( $force_mode, $this->get_generated_route_modes(), true ) ) {
-            return new WP_Error( 'invalid_route_mode', 'Unsupported route generation mode.', array( 'status' => 400 ) );
+            return new WP_Error( 'invalid_route_mode', __( 'Unsupported route generation mode.', 'community-tour' ), array( 'status' => 400 ) );
         }
 
         $legs = json_decode( $tour['route_legs'], true ) ?: array();
@@ -374,7 +378,7 @@ class Community_Tour_Tour_Routing_Service {
             } else {
                 $generated = microtime( true ) < $deadline
                     ? $this->request_leg( $tour_id, $s1['coords'], $s2['coords'], $mode )
-                    : new WP_Error( 'route_generation_timeout', 'There was no time left for this line. Please generate it again.' );
+                    : new WP_Error( 'route_generation_timeout', __( 'There was no time left for this line. Please generate it again.', 'community-tour' ) );
                 if ( is_wp_error( $generated ) ) {
                     $failed[] = array( 'leg' => $key, 'message' => $generated->get_error_message() );
                 } else {
@@ -390,7 +394,7 @@ class Community_Tour_Tour_Routing_Service {
             null,
             static function( $revision ) use ( $tour_id, $new_legs, $total_dist ) {
                 Community_Tour_Tour_Write_Service::save_route_legs( $tour_id, $new_legs );
-                Community_Tour_Tour_Write_Service::update( 'ct_tours', $tour_id, array( 'route_distance' => $total_dist ), 'The tour' );
+                Community_Tour_Tour_Write_Service::update( 'ct_tours', $tour_id, array( 'route_distance' => $total_dist ), __( 'Tour', 'community-tour' ) );
 
                 return $revision;
             }
@@ -431,10 +435,10 @@ class Community_Tour_Tour_Routing_Service {
         $mode = sanitize_text_field( $request->get_param( 'mode' ) );
 
         if ( $tour_id <= 0 || empty( $mode ) ) {
-            return new WP_Error( 'missing_params', 'Tour, origin, destination, and mode are required.', array( 'status' => 400 ) );
+            return new WP_Error( 'missing_params', __( 'Tour, origin, destination, and mode are required.', 'community-tour' ), array( 'status' => 400 ) );
         }
         if ( ! in_array( $mode, $this->get_generated_route_modes(), true ) ) {
-            return new WP_Error( 'invalid_route_mode', 'Unsupported route generation mode.', array( 'status' => 400 ) );
+            return new WP_Error( 'invalid_route_mode', __( 'Unsupported route generation mode.', 'community-tour' ), array( 'status' => 400 ) );
         }
 
         $origin_pair = $this->normalize_route_coordinate_pair( $origin, 'Origin' );
@@ -456,7 +460,7 @@ class Community_Tour_Tour_Routing_Service {
         if ( 0 === strpos( $mode, 'google_' ) ) {
             $api_key = get_option( 'ct_google_maps_server_api_key', '' );
             if ( empty( $api_key ) ) {
-                return new WP_Error( 'missing_key', 'Google routes are not set up on this site. Please choose another kind of line, or ask the site administrator to add a Google server key.', array( 'status' => 400 ) );
+                return new WP_Error( 'missing_key', __( 'Google routes are not set up on this site. Please choose another kind of line, or ask the site administrator to add a Google server key.', 'community-tour' ), array( 'status' => 400 ) );
             }
 
             $travel_mode = 'DRIVE';
@@ -499,7 +503,7 @@ class Community_Tour_Tour_Routing_Service {
                     $provider_message = substr( $provider_message, 0, 300 );
                     return new WP_Error(
                         'google_routes_error',
-                        $provider_message ? 'Google Routes: ' . $provider_message : 'Google Routes rejected the request.',
+                        $provider_message ? 'Google Routes: ' . $provider_message : __( 'Google Routes rejected the request.', 'community-tour' ),
                         array( 'status' => 502 )
                     );
                 }
@@ -512,7 +516,7 @@ class Community_Tour_Tour_Routing_Service {
                         || $distance < 0
                         || strlen( $geometry ) > self::MAX_ENCODED_ROUTE_BYTES
                     ) {
-                        return new WP_Error( 'invalid_route_geometry', 'Google Routes returned an invalid or oversized route.', array( 'status' => 502 ) );
+                        return new WP_Error( 'invalid_route_geometry', __( 'Google Routes returned an invalid or oversized route.', 'community-tour' ), array( 'status' => 502 ) );
                     }
                     return rest_ensure_response( array(
                         'success'  => true,
@@ -524,7 +528,7 @@ class Community_Tour_Tour_Routing_Service {
         } elseif ( 0 === strpos( $mode, 'stadia_' ) ) {
             $api_key = get_option( 'ct_stadia_server_api_key', '' );
             if ( empty( $api_key ) ) {
-                return new WP_Error( 'missing_key', 'Stadia Maps routes are not set up on this site. Please choose another kind of line, or ask the site administrator to add a Stadia server key.', array( 'status' => 400 ) );
+                return new WP_Error( 'missing_key', __( 'Stadia Maps routes are not set up on this site. Please choose another kind of line, or ask the site administrator to add a Stadia server key.', 'community-tour' ), array( 'status' => 400 ) );
             }
             $costing = str_replace( 'stadia_', '', $mode );
 
@@ -548,7 +552,7 @@ class Community_Tour_Tour_Routing_Service {
 
             if ( ! is_wp_error( $response ) ) {
                 if ( 200 !== (int) wp_remote_retrieve_response_code( $response ) ) {
-                    return new WP_Error( 'stadia_routes_error', 'Stadia Maps rejected the route request.', array( 'status' => 502 ) );
+                    return new WP_Error( 'stadia_routes_error', __( 'Stadia Maps rejected the route request.', 'community-tour' ), array( 'status' => 502 ) );
                 }
                 $data = json_decode( wp_remote_retrieve_body( $response ), true );
                 if ( isset( $data['trip']['legs'][0]['shape'] ) ) {
@@ -559,7 +563,7 @@ class Community_Tour_Tour_Routing_Service {
                         || $distance < 0
                         || strlen( $geometry ) > self::MAX_ENCODED_ROUTE_BYTES
                     ) {
-                        return new WP_Error( 'invalid_route_geometry', 'Stadia Maps returned an invalid or oversized route.', array( 'status' => 502 ) );
+                        return new WP_Error( 'invalid_route_geometry', __( 'Stadia Maps returned an invalid or oversized route.', 'community-tour' ), array( 'status' => 502 ) );
                     }
                     return rest_ensure_response( array(
                         'success'  => true,
@@ -587,7 +591,7 @@ class Community_Tour_Tour_Routing_Service {
             ) );
 
             if ( is_wp_error( $response ) ) {
-                return new WP_Error( 'routing_failed', 'The rail route service could not be reached. Please try again in a few minutes.', array( 'status' => 502 ) );
+                return new WP_Error( 'routing_failed', __( 'The rail route service could not be reached. Please try again in a few minutes.', 'community-tour' ), array( 'status' => 502 ) );
             }
 
             $code = wp_remote_retrieve_response_code( $response );
@@ -605,7 +609,7 @@ class Community_Tour_Tour_Routing_Service {
                     // BRouter returns track length in meters
                     $distance = isset( $data['features'][0]['properties']['track-length'] ) ? ( (float) $data['features'][0]['properties']['track-length'] / 1000 ) : 0;
                     if ( ! is_finite( $distance ) || $distance < 0 ) {
-                        return new WP_Error( 'invalid_route_geometry', 'BRouter returned an invalid route distance.', array( 'status' => 502 ) );
+                        return new WP_Error( 'invalid_route_geometry', __( 'BRouter returned an invalid route distance.', 'community-tour' ), array( 'status' => 502 ) );
                     }
                     $safe_geometry = wp_json_encode(
                         array(
@@ -623,7 +627,7 @@ class Community_Tour_Tour_Routing_Service {
                         )
                     );
                     if ( false === $safe_geometry || strlen( $safe_geometry ) > self::MAX_ROUTE_RESPONSE_BYTES ) {
-                        return new WP_Error( 'invalid_route_geometry', 'BRouter returned an oversized route.', array( 'status' => 502 ) );
+                        return new WP_Error( 'invalid_route_geometry', __( 'BRouter returned an oversized route.', 'community-tour' ), array( 'status' => 502 ) );
                     }
                     return rest_ensure_response( array(
                         'success'  => true,
@@ -631,12 +635,15 @@ class Community_Tour_Tour_Routing_Service {
                         'geometry' => $safe_geometry,
                     ) );
                 }
-                return new WP_Error( 'routing_failed', 'BRouter returned an invalid GeoJSON response.', array( 'status' => 502 ) );
+                return new WP_Error( 'routing_failed', __( 'BRouter returned an invalid GeoJSON response.', 'community-tour' ), array( 'status' => 502 ) );
             }
             
-            return new WP_Error( 'routing_failed', 'The rail route service found no route between these stops (HTTP ' . $code . ').', array( 'status' => 502 ) );
+            /* translators: %d: HTTP status code */
+            $message = sprintf( __( 'The rail route service found no route between these stops (HTTP %d).', 'community-tour' ), $code );
+
+            return new WP_Error( 'routing_failed', $message, array( 'status' => 502 ) );
         }
 
-        return new WP_Error( 'routing_failed', 'The route service found no route between these stops, or did not answer. Please try again in a few minutes.', array( 'status' => 502 ) );
+        return new WP_Error( 'routing_failed', __( 'The route service found no route between these stops, or did not answer. Please try again in a few minutes.', 'community-tour' ), array( 'status' => 502 ) );
     }
 }

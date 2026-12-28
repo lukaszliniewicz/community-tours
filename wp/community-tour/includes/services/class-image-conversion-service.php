@@ -14,7 +14,7 @@ class Community_Tour_Image_Conversion_Service {
     public static function inspect_source( $source_path, $fallback_mime = '' ) {
         $source_path = wp_normalize_path( $source_path );
         if ( '' === $source_path || ! file_exists( $source_path ) || ! is_readable( $source_path ) ) {
-            return new WP_Error( 'missing_file', 'The Community Tour source image is missing or unreadable.' );
+            return new WP_Error( 'missing_file', __( 'The Community Tour source image is missing or unreadable.', 'community-tour' ) );
         }
 
         $image = @getimagesize( $source_path );
@@ -22,7 +22,7 @@ class Community_Tour_Image_Conversion_Service {
             ? $image['mime']
             : self::detect_mime_type( $source_path, $fallback_mime );
         if ( ! self::supports_source_mime( $mime_type ) ) {
-            return new WP_Error( 'community_tour_unsupported_media', 'Only JPEG, PNG, and WebP sources can generate Community Tour derivatives.' );
+            return new WP_Error( 'community_tour_unsupported_media', __( 'Only JPEG, PNG, and WebP sources can generate Community Tour derivatives.', 'community-tour' ) );
         }
 
         return array(
@@ -45,10 +45,10 @@ class Community_Tour_Image_Conversion_Service {
             );
         }
         if ( 'webp' === $extension ) {
-            return new WP_Error( 'community_tour_webp_unavailable', 'WebP derivatives require cwebp or WordPress WebP support on this host.' );
+            return new WP_Error( 'community_tour_webp_unavailable', __( 'WebP derivatives require cwebp or WordPress WebP support on this host.', 'community-tour' ) );
         }
         if ( '' === $mime_type ) {
-            return new WP_Error( 'community_tour_output_unsupported', 'Could not determine an output format for Community Tour derivatives.' );
+            return new WP_Error( 'community_tour_output_unsupported', __( 'Could not determine an output format for Community Tour derivatives.', 'community-tour' ) );
         }
         return array(
             'extension' => $extension,
@@ -83,7 +83,7 @@ class Community_Tour_Image_Conversion_Service {
             return $clean;
         }
         if ( strlen( $clean ) !== file_put_contents( $target_path, $clean ) ) {
-            return new WP_Error( 'derivative_write_failed', 'Could not write the Community Tour derivative.' );
+            return new WP_Error( 'derivative_write_failed', __( 'Could not write the Community Tour derivative.', 'community-tour' ) );
         }
         $result['bytes'] = strlen( $clean );
         return $result;
@@ -154,7 +154,7 @@ class Community_Tour_Image_Conversion_Service {
             return $saved;
         }
         if ( wp_normalize_path( $saved['path'] ) !== wp_normalize_path( $target_path ) && ! rename( $saved['path'], $target_path ) ) {
-            return new WP_Error( 'rename_failed', 'Could not move the generated Community Tour derivative into place.' );
+            return new WP_Error( 'rename_failed', __( 'Could not move the generated Community Tour derivative into place.', 'community-tour' ) );
         }
 
         return array(
@@ -271,7 +271,7 @@ class Community_Tour_Image_Conversion_Service {
             );
             $process = @proc_open( $command, $descriptors, $pipes );
             if ( ! is_resource( $process ) ) {
-                return new WP_Error( 'command_failed', 'Could not start the Community Tour derivative command.' );
+                return new WP_Error( 'command_failed', __( 'Could not start the Community Tour derivative command.', 'community-tour' ) );
             }
             $output = stream_get_contents( $pipes[1] ) . stream_get_contents( $pipes[2] );
             fclose( $pipes[1] );
@@ -281,7 +281,7 @@ class Community_Tour_Image_Conversion_Service {
                 'output'    => $output,
             );
         }
-        return new WP_Error( 'shell_disabled', 'Neither exec nor proc_open is available for cwebp conversion.' );
+        return new WP_Error( 'shell_disabled', __( 'Neither exec nor proc_open is available for cwebp conversion.', 'community-tour' ) );
     }
 
     private static function summarize_command_output( $output ) {

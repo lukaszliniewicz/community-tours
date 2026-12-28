@@ -7,22 +7,26 @@ import Icon from '../../Icon';
 import { ChoiceField, iconButton, primaryButton, secondaryButton } from './fields';
 import RouteErrors from './RouteErrors';
 import { getLegKey, isDrawnLine, needsGeneration } from './tourCreatorModel';
+import { __, _n, sprintf } from '../../../i18n';
 
 const describeLine = (leg) => {
-    if (needsGeneration(leg)) return 'line not calculated yet';
-    if (isDrawnLine(leg)) return 'line drawn by hand';
-    return leg?.geometry ? 'calculated line' : 'straight line';
+    if (needsGeneration(leg)) return __('On the map: line not calculated yet');
+    if (isDrawnLine(leg)) return __('On the map: line drawn by hand');
+    return leg?.geometry ? __('On the map: calculated line') : __('On the map: straight line');
 };
 
 const describeTravel = ({ duration, enabled, mode } = {}) => (
-    enabled ? [TRANSIT_MODES[mode]?.label || 'Other', duration].filter(Boolean).join(', ') : 'Add how to travel'
+    enabled ? [TRANSIT_MODES[mode]?.label || __('Other'), duration].filter(Boolean).join(', ') : __('Add how to travel')
 );
 
-const countStops = (stops) => `${stops.length} ${stops.length === 1 ? 'stop' : 'stops'}`;
+const countStops = (stops) => sprintf(_n('%d stop', '%d stops', stops.length), stops.length);
 const getDayName = ({ title }, index) => {
-    const number = `Day ${index + 1}`;
+    const number = sprintf(__('Day %s'), index + 1);
     if (!title) return number;
-    return new RegExp(`^${number}\\b`, 'i').test(title) ? title : `${number}, ${title}`;
+    // A title that starts with the number already, such as "Day 1: Arrival", is shown as it is.
+    const startsWithNumber = title.toLowerCase().startsWith(number.toLowerCase())
+        && !/^[\p{L}\p{N}_]/u.test(title.slice(number.length));
+    return startsWithNumber ? title : `${number}, ${title}`;
 };
 
 const readDragged = (event) => event.dataTransfer.types.includes('application/json');
@@ -65,7 +69,10 @@ const StopNumber = ({ stop }) => (
 
 const MoveButtons = ({ id, isFirst, isLast, name, onMove }) => (
     <div className="flex shrink-0">
-        {[[-1, 'up', isFirst], [1, 'down', isLast]].map(([step, direction, isAtEdge]) => (
+        {[
+            [-1, 'up', isFirst, name ? sprintf(__('Move %s up'), name) : __('Move the stop up'), __('Move up')],
+            [1, 'down', isLast, name ? sprintf(__('Move %s down'), name) : __('Move the stop down'), __('Move down')]
+        ].map(([step, direction, isAtEdge, label, title]) => (
             <button
                 type="button"
                 key={direction}
@@ -73,8 +80,8 @@ const MoveButtons = ({ id, isFirst, isLast, name, onMove }) => (
                 disabled={isAtEdge}
                 onClick={() => onMove(step)}
                 className={`${iconButton} scroll-mb-24 scroll-mt-20`}
-                aria-label={`Move ${name} ${direction}`}
-                title={`Move ${direction}`}
+                aria-label={label}
+                title={title}
             >
                 <Icon name={`chevron-${direction}`} className="text-lg" />
             </button>
@@ -110,22 +117,29 @@ function OrderEditor({ draftDays, flatStops, onDone, stepDay, stepStop }) {
         const [type, itemId] = id.split(':');
         if (type === 'day') {
             const index = draftDays.findIndex(day => String(day.id) === itemId);
-            setAnnouncement(`${draftDays[index].title || 'The day'} is now day ${index + 1} of ${draftDays.length}.`);
+            const { title } = draftDays[index];
+            setAnnouncement(title
+                ? sprintf(__('%1$s is now day %2$d of %3$d.'), title, index + 1, draftDays.length)
+                : sprintf(__('The day is now day %1$d of %2$d.'), index + 1, draftDays.length));
             return;
         }
         const day = draftDays.find(({ stops = [] }) => stops.some(stop => String(stop.id) === itemId));
         const index = day.stops.findIndex(stop => String(stop.id) === itemId);
-        setAnnouncement(`${day.stops[index].title || 'The stop'} is now stop ${index + 1} of day ${draftDays.indexOf(day) + 1}.`);
+        const { title } = day.stops[index];
+        const dayNumber = draftDays.indexOf(day) + 1;
+        setAnnouncement(title
+            ? sprintf(__('%1$s is now stop %2$d of day %3$d.'), title, index + 1, dayNumber)
+            : sprintf(__('The stop is now stop %1$d of day %2$d.'), index + 1, dayNumber));
     }, [draftDays]);
 
     return (
         <div ref={listRef}>
             <div className="sticky -top-4 z-10 -mx-4 -mt-4 mb-3 flex items-center justify-between gap-3 border-b border-slate-200 bg-white py-2 pl-4 pr-3 md:-top-5 md:-mx-5 md:-mt-5 md:pl-5">
-                <h2 ref={headingRef} data-view-heading tabIndex={-1} className="text-base font-bold text-slate-900 outline-none">Change the order</h2>
-                <button type="button" onClick={onDone} className={primaryButton} data-order-done>Done</button>
+                <h2 ref={headingRef} data-view-heading tabIndex={-1} className="text-base font-bold text-slate-900 outline-none">{__('Change the order')}</h2>
+                <button type="button" onClick={onDone} className={primaryButton} data-order-done>{__('Done')}</button>
             </div>
             <p className="my-3 text-sm leading-6 text-slate-600">
-                A day takes its stops and its date with it. Where stops become neighbours, the map joins them with a straight line.
+                {__('A day takes its stops and its date with it. Where stops become neighbours, the map joins them with a straight line.')}
             </p>
             <p role="status" className="sr-only">{announcement}</p>
             <ol className="space-y-4">
@@ -148,10 +162,10 @@ function OrderEditor({ draftDays, flatStops, onDone, stepDay, stepStop }) {
                             {flatStops.filter(({ dayId }) => dayId === day.id).map((stop, stopIndex, stops) => (
                                 <li key={stop.id} className={`flex items-center gap-3 border-b border-slate-200 py-1 pl-3 pr-1 ${movedId === `stop:${stop.id}` ? 'bg-indigo-50' : ''}`}>
                                     <StopNumber stop={stop} />
-                                    <span className="min-w-0 flex-1 text-sm text-slate-900">{stop.title || 'Stop without a name'}</span>
+                                    <span className="min-w-0 flex-1 text-sm text-slate-900">{stop.title || __('Stop without a name')}</span>
                                     <MoveButtons
                                         id={`stop:${stop.id}`}
-                                        name={stop.title || 'the stop'}
+                                        name={stop.title}
                                         isFirst={dayIndex === 0 && stopIndex === 0}
                                         isLast={dayIndex === draftDays.length - 1 && stopIndex === stops.length - 1}
                                         onMove={step => move(`stop:${stop.id}`, step, () => stepStop(stop.id, step))}
@@ -159,7 +173,7 @@ function OrderEditor({ draftDays, flatStops, onDone, stepDay, stepStop }) {
                                 </li>
                             ))}
                         </ol>
-                        {!day.stops?.length && <p className="px-3 py-3 text-sm text-slate-600">No stops</p>}
+                        {!day.stops?.length && <p className="px-3 py-3 text-sm text-slate-600">{__('No stops')}</p>}
                     </li>
                 ))}
             </ol>
@@ -205,7 +219,7 @@ export default function ItineraryList(props) {
         const legKey = getLegKey(stop, nextStop);
         const leg = routeLegs[legKey];
         const travel = stop.transit_to_next || {};
-        const distance = leg?.distance > 0 ? `, ${parseFloat(leg.distance).toFixed(1)} km` : '';
+        const distance = leg?.distance > 0 ? `, ${sprintf(__('%s km'), parseFloat(leg.distance).toFixed(1))}` : '';
 
         return (
             <button
@@ -218,12 +232,13 @@ export default function ItineraryList(props) {
                     <Icon name={travel.enabled ? (TRANSIT_MODES[travel.mode]?.icon || 'arrow-right') : 'plus'} />
                 </span>
                 <span className="min-w-0 flex-1 text-xs leading-5 text-slate-600">
-                    <span className="sr-only">{`Travel to ${nextStop.title || 'the next stop'}: `}</span>
+                    <span className="sr-only">{`${nextStop.title ? sprintf(__('Travel to %s:'), nextStop.title) : __('Travel to the next stop:')} `}</span>
                     <span className="font-bold text-slate-800">{describeTravel(travel)}</span>
-                    {dayId !== nextStop.dayId && ` to day ${nextStop.dayNumber}`}
+                    {/* translators: follows how one travels, for example "Train to day 2" */}
+                    {dayId !== nextStop.dayId && ` ${sprintf(__('to day %d'), nextStop.dayNumber)}`}
                     <span className="block">
                         {needsGeneration(leg) && <Icon name="triangle-exclamation" className="mr-1 text-amber-700" />}
-                        On the map: {describeLine(leg)}{distance}
+                        {describeLine(leg)}{distance}
                     </span>
                 </span>
                 <Icon name="chevron-right" className="shrink-0 text-slate-500" />
@@ -234,31 +249,35 @@ export default function ItineraryList(props) {
     return (
         <div>
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-                <h2 data-view-heading tabIndex={-1} className="text-lg font-bold text-slate-900 outline-none">Itinerary</h2>
+                <h2 data-view-heading tabIndex={-1} className="text-lg font-bold text-slate-900 outline-none">{__('Itinerary')}</h2>
                 <div className="flex flex-wrap gap-2">
                     {draftDays.length > 1 && (
                         <button type="button" onClick={isAnyDayOpen ? collapseAllDays : expandAllDays} className={secondaryButton}>
-                            {isAnyDayOpen ? 'Close all days' : 'Open all days'}
+                            {isAnyDayOpen ? __('Close all days') : __('Open all days')}
                         </button>
                     )}
                     {(draftDays.length > 1 || flatStops.length > 1) && (
-                        <button ref={orderButtonRef} type="button" onClick={() => setIsOrdering(true)} className={secondaryButton}>Change order</button>
+                        <button ref={orderButtonRef} type="button" onClick={() => setIsOrdering(true)} className={secondaryButton}>{__('Change order')}</button>
                     )}
                 </div>
             </div>
 
             {pendingLines.length > 0 && (
                 <div className="mb-4 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950">
-                    <p>{pendingLines.length === 1 ? 'One line on the map is' : `${pendingLines.length} lines on the map are`} not calculated yet. Until then participants see a straight line.</p>
+                    <p>{sprintf(_n(
+                        'One line on the map is not calculated yet. Until then participants see a straight line.',
+                        '%d lines on the map are not calculated yet. Until then participants see a straight line.',
+                        pendingLines.length
+                    ), pendingLines.length)}</p>
                     <button type="button" onClick={() => !generatingRoute && generatePendingLines()} aria-disabled={generatingRoute} className={`${secondaryButton} mt-2`}>
-                        {generatingRoute ? 'Calculating…' : 'Calculate now'}
+                        {generatingRoute ? __('Calculating…') : __('Calculate now')}
                     </button>
                 </div>
             )}
             <RouteErrors errors={routeErrors} />
 
             {draftDays.length === 0 && (
-                <p className="mb-4 text-sm leading-6 text-slate-600">This tour has no days yet. Add the first day, then its stops.</p>
+                <p className="mb-4 text-sm leading-6 text-slate-600">{__('This tour has no days yet. Add the first day, then its stops.')}</p>
             )}
 
             <ol className="space-y-3">
@@ -291,9 +310,9 @@ export default function ItineraryList(props) {
                                     data-row={`day:${day.id}`}
                                     onClick={() => openEditor({ type: 'day', dayId: day.id })}
                                     className="mr-1 flex min-h-11 shrink-0 items-center rounded-lg px-3 text-sm font-bold text-indigo-700 transition-colors hover:bg-indigo-50"
-                                    aria-label={`Edit ${getDayName(day, dayIndex)}`}
+                                    aria-label={sprintf(__('Edit %s'), getDayName(day, dayIndex))}
                                 >
-                                    Edit
+                                    {__('Edit')}
                                 </button>
                             </div>
                             {isOpen && (
@@ -314,10 +333,10 @@ export default function ItineraryList(props) {
                                                     >
                                                         <StopNumber stop={stop} />
                                                         <span className="min-w-0 flex-1">
-                                                            <span className="block text-sm font-bold leading-snug text-slate-900">{stop.title || 'Stop without a name'}</span>
+                                                            <span className="block text-sm font-bold leading-snug text-slate-900">{stop.title || __('Stop without a name')}</span>
                                                             <span className="block text-xs leading-5 text-slate-600">
                                                                 {formatStopTime(stop.start_time, stop.end_time, stop.time_string)}
-                                                                {stop.placeNotSet && <span className="font-bold text-amber-800"> Place not set</span>}
+                                                                {stop.placeNotSet && <span className="font-bold text-amber-800"> {__('Place not set')}</span>}
                                                             </span>
                                                         </span>
                                                         <Icon name="grip-vertical" className="hidden shrink-0 cursor-grab text-slate-400 opacity-0 group-hover:opacity-100 pointer-fine:block" />
@@ -329,8 +348,8 @@ export default function ItineraryList(props) {
                                         ))}
                                     </ol>
                                     <div className="p-2" {...dropTarget('bg-indigo-100', event => handleDragDrop(event, day.id, 'end'))}>
-                                        <button type="button" onClick={() => addStop({}, day.id)} className="flex min-h-11 w-full items-center gap-2 rounded-lg px-3 text-sm font-bold text-indigo-700 transition-colors hover:bg-indigo-50" aria-label={`Add a stop to ${getDayName(day, dayIndex)}`}>
-                                            <Icon name="plus" /> Add a stop
+                                        <button type="button" onClick={() => addStop({}, day.id)} className="flex min-h-11 w-full items-center gap-2 rounded-lg px-3 text-sm font-bold text-indigo-700 transition-colors hover:bg-indigo-50" aria-label={sprintf(__('Add a stop to %s'), getDayName(day, dayIndex))}>
+                                            <Icon name="plus" /> {__('Add a stop')}
                                         </button>
                                     </div>
                                 </div>
@@ -341,15 +360,15 @@ export default function ItineraryList(props) {
             </ol>
 
             <button type="button" onClick={addDay} className={`${draftDays.length ? secondaryButton : primaryButton} mt-3 w-full`}>
-                <Icon name="plus" /> Add a day
+                <Icon name="plus" /> {__('Add a day')}
             </button>
 
             {flatStops.length > 1 && (
                 <ChoiceField
                     className="mt-8 border-t border-slate-200 pt-5"
-                    label="Change all lines on the map"
-                    hint="To change a single line, open the row between its two stops."
-                    placeholder="Choose a kind of line"
+                    label={__('Change all lines on the map')}
+                    hint={__('To change a single line, open the row between its two stops.')}
+                    placeholder={__('Choose a kind of line')}
                     options={getRouteModes().filter(({ value }) => value !== 'custom_draw')}
                     onChange={setAllRouteModes}
                 />

@@ -15,13 +15,14 @@ import TourSettingsPanel from './tour-creator/TourSettingsPanel';
 import { describeAudience } from './tour-creator/tourCreatorModel';
 import { useKeptFocus } from './tour-creator/useKeptFocus';
 import useTourCreatorController from './tour-creator/useTourCreatorController';
+import { __, sprintf } from '../../i18n';
 
 const TABS = [
-    { id: 'stops', label: 'Itinerary', icon: 'map-pin' },
-    { id: 'media', label: 'Photos', icon: 'images' },
-    { id: 'annotations', label: 'Drawings', icon: 'pen' },
-    { id: 'docs', label: 'Help', icon: 'book-open' },
-    { id: 'settings', label: 'Settings', icon: 'gear' }
+    { id: 'stops', label: __('Itinerary'), icon: 'map-pin' },
+    { id: 'media', label: __('Photos'), icon: 'images' },
+    { id: 'annotations', label: __('Drawings'), icon: 'pen' },
+    { id: 'docs', label: __('Help'), icon: 'book-open' },
+    { id: 'settings', label: __('Settings'), icon: 'gear' }
 ];
 const TABS_WITH_MAP = ['stops', 'media', 'annotations'];
 
@@ -125,9 +126,9 @@ export default function TourCreatorMode({ tour: openedTour, onExit }) {
         if (saving) return;
         if (hasSomethingToLose() && !(await confirmAction(
             isHelpUnsaved
-                ? 'Changes that are not saved or published, including those to the help page, will be lost.'
-                : 'Everything you changed since you last published will be lost.',
-            'Close without publishing?', 'Close', 'Keep editing'
+                ? __('Changes that are not saved or published, including those to the help page, will be lost.')
+                : __('Everything you changed since you last published will be lost.'),
+            __('Close without publishing?'), __('Close'), __('Keep editing')
         ))) return;
         isLeavingRef.current = true;
         // The page itself moves when the address of the tour has changed.
@@ -167,15 +168,15 @@ export default function TourCreatorMode({ tour: openedTour, onExit }) {
             <div className="flex h-full flex-1 items-center justify-center bg-slate-50 p-6 text-slate-800">
                 {loadError ? (
                     <div role="alert" className="max-w-md rounded-xl border border-slate-200 bg-white p-6">
-                        <h2 className="text-lg font-bold text-slate-800">The tour could not be loaded for editing</h2>
+                        <h2 className="text-lg font-bold text-slate-800">{__('The tour could not be loaded for editing')}</h2>
                         <p className="mt-2 text-sm text-slate-600">{loadError}</p>
-                        <p className="mt-2 text-sm text-slate-600">Nothing has been changed.</p>
+                        <p className="mt-2 text-sm text-slate-600">{__('Nothing has been changed.')}</p>
                         <div className="mt-5 flex gap-2">
-                            <button type="button" onClick={retry} className={primaryButton}>Try again</button>
-                            <button type="button" onClick={leave} className={secondaryButton}>Close</button>
+                            <button type="button" onClick={retry} className={primaryButton}>{__('Try again')}</button>
+                            <button type="button" onClick={leave} className={secondaryButton}>{__('Close')}</button>
                         </div>
                     </div>
-                ) : <p role="status">Loading the tour…</p>}
+                ) : <p role="status">{__('Loading the tour…')}</p>}
             </div>
         );
     }
@@ -188,19 +189,19 @@ export default function TourCreatorMode({ tour: openedTour, onExit }) {
         >
             <div className="col-start-1 row-start-1 min-w-0 bg-white md:col-start-2 md:border-l md:border-slate-300">
                 <header className="flex shrink-0 items-center gap-1 border-b border-slate-200 bg-white py-2 pl-1 pr-3 md:pl-2 md:pr-4">
-                    <button type="button" onClick={leave} disabled={saving} className={iconButton} aria-label="Close the editor" title="Close the editor">
+                    <button type="button" onClick={leave} disabled={saving} className={iconButton} aria-label={__('Close the editor')} title={__('Close the editor')}>
                         <Icon name="xmark" className="text-lg" />
                     </button>
                     <div className="mr-2 min-w-0 flex-1">
-                        <h1 className="truncate text-base font-bold leading-snug text-slate-900">{draftSettings.name || 'Tour without a name'}</h1>
+                        <h1 className="truncate text-base font-bold leading-snug text-slate-900">{draftSettings.name || __('Tour without a name')}</h1>
                         <p role="status" className={`truncate text-xs leading-snug ${isUnpublished ? 'font-bold text-amber-800' : 'text-slate-600'}`}>
-                            {saving ? 'Publishing…' : (isUnpublished ? 'Changes not published yet' : 'Everything is published')}
+                            {saving ? __('Publishing…') : (isUnpublished ? __('Changes not published yet') : __('Everything is published'))}
                         </p>
-                        <p className="truncate text-xs leading-snug text-slate-600">Visible to {describeAudience(draftSettings)}</p>
+                        <p className="truncate text-xs leading-snug text-slate-600">{describeAudience(draftSettings)}</p>
                     </div>
                     <button type="button" onClick={() => !saving && handlePublish()} aria-disabled={saving} className={`${primaryButton} shrink-0`}>
                         <Icon name={saving ? 'circle-notch' : 'cloud-arrow-up'} className={saving ? 'animate-spin' : ''} />
-                        Publish
+                        {__('Publish')}
                     </button>
                 </header>
 
@@ -209,16 +210,16 @@ export default function TourCreatorMode({ tour: openedTour, onExit }) {
                         <p>{publishError.message}</p>
                         {publishError.isConflict ? (
                             <div className="mt-2 flex flex-wrap gap-2">
-                                <a href={window.location.href} target="_blank" rel="noreferrer" className={secondaryButton}>See the published version</a>
-                                <button type="button" onClick={publishOverOthers} disabled={saving} className={secondaryButton}>Publish my version anyway</button>
+                                <a href={window.location.href} target="_blank" rel="noreferrer" className={secondaryButton}>{__('See the published version')}</a>
+                                <button type="button" onClick={publishOverOthers} disabled={saving} className={secondaryButton}>{__('Publish my version anyway')}</button>
                             </div>
-                        ) : <p className="mt-1">What you changed is still here.</p>}
+                        ) : <p className="mt-1">{__('What you changed is still here.')}</p>}
                     </div>
                 )}
 
                 <ProgrammeNews isPublishing={saving} keepFocus={keepFocus} published={published} />
 
-                <div ref={tabsRef} role="tablist" aria-label="Parts of the tour" onKeyDown={moveBetweenTabs} className="flex shrink-0 border-b border-slate-200 bg-white">
+                <div ref={tabsRef} role="tablist" aria-label={__('Parts of the tour')} onKeyDown={moveBetweenTabs} className="flex shrink-0 border-b border-slate-200 bg-white">
                     {TABS.map(({ id, label, icon }) => {
                         const isActive = activeTab === id;
                         return (
@@ -256,8 +257,8 @@ export default function TourCreatorMode({ tour: openedTour, onExit }) {
                 {/* Hidden, not removed, so that unsaved text stays while another tab is open */}
                 {isHelpOpened && (
                     <div className={activeTab === 'docs' ? '' : 'hidden'}>
-                        <p className="mb-4 text-sm text-slate-600">The help page has its own Save button. Publish does not save it.</p>
-                        <DocsEditor scope="tour" tourId={tour.id} title={`Help for ${draftSettings.name || 'this tour'}`} onDirtyChange={setIsHelpUnsaved} />
+                        <p className="mb-4 text-sm text-slate-600">{__('The help page has its own Save button. Publish does not save it.')}</p>
+                        <DocsEditor scope="tour" tourId={tour.id} title={draftSettings.name ? sprintf(__('Help for %s'), draftSettings.name) : __('Help for this tour')} onDirtyChange={setIsHelpUnsaved} />
                     </div>
                 )}
 
@@ -268,7 +269,7 @@ export default function TourCreatorMode({ tour: openedTour, onExit }) {
 
             {!isWide && !isMapShown && TABS_WITH_MAP.includes(activeTab) && (
                 <button type="button" onClick={showMap} className="z-20 col-start-1 row-start-2 mb-4 flex min-h-12 items-center self-end justify-self-center rounded-full bg-slate-900 px-6 text-sm font-bold text-white shadow-lg">
-                    <Icon name="map" className="mr-2" /> Map
+                    <Icon name="map" className="mr-2" /> {__('Map')}
                 </button>
             )}
 

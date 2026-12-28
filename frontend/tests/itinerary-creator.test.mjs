@@ -460,8 +460,8 @@ test('a kind of line the site no longer offers is still shown where it is used',
 });
 
 test('an unknown visibility is described as closed, as the server treats it', () => {
-  assert.equal(describeAudience({ visibility: 'public' }), 'everyone on the internet');
-  assert.equal(describeAudience({ visibility: '' }), 'organisers');
+  assert.equal(describeAudience({ visibility: 'public' }), 'Visible to everyone on the internet');
+  assert.equal(describeAudience({ visibility: '' }), 'Visible to organisers');
 });
 
 const createDrawing = (points) => {

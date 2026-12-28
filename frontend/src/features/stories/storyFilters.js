@@ -1,3 +1,5 @@
+import { __ } from '../../i18n';
+
 /** The stories with a report about them or a reply, each with a word on which it is. */
 export function getReportedStories({ replies, stories }) {
   const hasReport = (item) => item.reports?.length > 0;
@@ -5,7 +7,7 @@ export function getReportedStories({ replies, stories }) {
   return new Map(
     stories
       .filter((story) => hasReport(story) || answered.has(Number(story.id)))
-      .map((story) => [Number(story.id), hasReport(story) ? 'Reported' : 'A reply was reported']),
+      .map((story) => [Number(story.id), hasReport(story) ? __('Reported') : __('A reply was reported')]),
   );
 }
 

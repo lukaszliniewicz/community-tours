@@ -1,6 +1,7 @@
 import { getApiConfig, renewNonce, SIGNED_OUT_MESSAGE } from '../api/client.js';
 import { convertHeicToJpeg } from './heicUtils.js';
 import { extractMediaMetadata } from './mediaMetadata.js';
+import { __, sprintf } from '../i18n';
 
 // The server's limits, checked here so people hear about them at once.
 export const MAX_UPLOAD_BYTES = 64 * 1024 * 1024;
@@ -22,15 +23,15 @@ export const isVideoFile = (file) => (
 
 /** Why this file cannot be uploaded, or an empty string. */
 export const checkUploadFile = (file) => {
-    if (!UPLOAD_EXTENSIONS.test(file.name || '')) return 'This type of file cannot be added. Use a photo or a video.';
-    if (!file.size) return 'This file is empty.';
-    if (file.size > MAX_UPLOAD_BYTES) return 'Too large. The limit is 64 MB. Try a shorter video or a smaller photo.';
+    if (!UPLOAD_EXTENSIONS.test(file.name || '')) return __('This type of file cannot be added. Use a photo or a video.');
+    if (!file.size) return __('This file is empty.');
+    if (file.size > MAX_UPLOAD_BYTES) return __('Too large. The limit is 64 MB. Try a shorter video or a smaller photo.');
     return '';
 };
 
 export const checkPictureSize = ({ width, height }) => (
     width * height > MAX_IMAGE_PIXELS || Math.max(width, height) > MAX_IMAGE_SIDE
-        ? 'This picture is too big. Save a smaller copy and add that.'
+        ? __('This picture is too big. Save a smaller copy and add that.')
         : ''
 );
 
@@ -44,7 +45,7 @@ export class UploadError extends Error {
     }
 }
 
-const cancelled = () => new UploadError('Upload cancelled.');
+const cancelled = () => new UploadError(__('Upload cancelled.'));
 
 const pause = (seconds, signal) => new Promise((resolve, reject) => {
     if (signal?.aborted) {
@@ -99,8 +100,8 @@ const describeFailure = ({ status, data }) => {
     if (status === 401 || data?.code === 'rest_cookie_invalid_nonce') {
         return SIGNED_OUT_MESSAGE;
     }
-    if (status === 0) return 'No connection. Try again when you are back online.';
-    return data?.message || `The site could not save this file (error ${status}). Try again.`;
+    if (status === 0) return __('No connection. Try again when you are back online.');
+    return data?.message || sprintf(__('The site could not save this file (error %s). Try again.'), status);
 };
 
 const failure = (response) => new UploadError(describeFailure(response), {

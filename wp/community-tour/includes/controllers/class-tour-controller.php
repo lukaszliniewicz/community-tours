@@ -391,7 +391,8 @@ class Community_Tour_Tour_Controller {
         if ( count( $day_ids ) + count( $stop_ids ) > self::MAX_BULK_DELETE_ITEMS ) {
             return new WP_Error(
                 'too_many_items',
-                sprintf( 'A bulk deletion may contain at most %d items.', self::MAX_BULK_DELETE_ITEMS ),
+                /* translators: %d: the largest number allowed */
+                sprintf( __( 'A bulk deletion may contain at most %d items.', 'community-tour' ), self::MAX_BULK_DELETE_ITEMS ),
                 array( 'status' => 400 )
             );
         }
@@ -428,7 +429,7 @@ class Community_Tour_Tour_Controller {
         if ( ! is_array( $ids ) ) {
             return new WP_Error(
                 'invalid_bulk_ids',
-                sprintf( 'Bulk %s IDs must be an array.', $resource_name ),
+                'day' === $resource_name ? __( 'Bulk day IDs must be an array.', 'community-tour' ) : __( 'Bulk stop IDs must be an array.', 'community-tour' ),
                 array( 'status' => 400 )
             );
         }
@@ -438,7 +439,7 @@ class Community_Tour_Tour_Controller {
             if ( ! is_scalar( $id ) || ! preg_match( '/^\d+$/', (string) $id ) ) {
                 return new WP_Error(
                     'invalid_bulk_id',
-                    sprintf( 'Every bulk %s ID must be a positive integer.', $resource_name ),
+                    'day' === $resource_name ? __( 'Every bulk day ID must be a positive integer.', 'community-tour' ) : __( 'Every bulk stop ID must be a positive integer.', 'community-tour' ),
                     array( 'status' => 400 )
                 );
             }
@@ -446,7 +447,7 @@ class Community_Tour_Tour_Controller {
             if ( $id <= 0 ) {
                 return new WP_Error(
                     'invalid_bulk_id',
-                    sprintf( 'Every bulk %s ID must be a positive integer.', $resource_name ),
+                    'day' === $resource_name ? __( 'Every bulk day ID must be a positive integer.', 'community-tour' ) : __( 'Every bulk stop ID must be a positive integer.', 'community-tour' ),
                     array( 'status' => 400 )
                 );
             }
@@ -466,20 +467,20 @@ class Community_Tour_Tour_Controller {
 
     public function check_location_search_permission( $request ) {
         if ( ! is_user_logged_in() ) {
-            return new WP_Error( 'rest_not_logged_in', 'Authentication is required.', array( 'status' => 401 ) );
+            return new WP_Error( 'rest_not_logged_in', __( 'Authentication is required.', 'community-tour' ), array( 'status' => 401 ) );
         }
 
         $tour_id = absint( $request->get_param( 'tour_id' ) );
         $tour = $this->service->get_access_record( $tour_id );
         if ( ! $tour ) {
-            return new WP_Error( 'not_found', 'Tour not found.', array( 'status' => 404 ) );
+            return new WP_Error( 'not_found', __( 'Tour not found.', 'community-tour' ), array( 'status' => 404 ) );
         }
 
         $access = $this->get_tour_access_state( $tour, $request );
         if ( empty( $access['can_edit'] ) ) {
             return new WP_Error(
                 'forbidden',
-                'Only tour editors may search external location providers.',
+                __( 'Only tour editors may search external location providers.', 'community-tour' ),
                 array( 'status' => 403 )
             );
         }
@@ -491,13 +492,13 @@ class Community_Tour_Tour_Controller {
         $tour_id = absint( $request->get_param( 'tour_id' ) );
         $tour = $this->service->get_access_record( $tour_id );
         if ( ! $tour ) {
-            return new WP_Error( 'not_found', 'Tour not found.', array( 'status' => 404 ) );
+            return new WP_Error( 'not_found', __( 'Tour not found.', 'community-tour' ), array( 'status' => 404 ) );
         }
 
         $access = $this->get_tour_access_state( $tour, $request );
         return ! empty( $access['can_edit'] )
             ? true
-            : new WP_Error( 'forbidden', 'You do not have permission to generate routes for this tour.', array( 'status' => 403 ) );
+            : new WP_Error( 'forbidden', __( 'You do not have permission to generate routes for this tour.', 'community-tour' ), array( 'status' => 403 ) );
     }
 
     public function search_users( $request ) {
@@ -588,14 +589,14 @@ class Community_Tour_Tour_Controller {
     public function check_tour_view_permission( $request ) {
         $tour = $this->service->get_access_record( (int) $request['id'] );
         if ( ! $tour ) {
-            return new WP_Error( 'not_found', 'Tour not found', array( 'status' => 404 ) );
+            return new WP_Error( 'not_found', __( 'Tour not found', 'community-tour' ), array( 'status' => 404 ) );
         }
 
         $access = $this->get_tour_access_state( $tour, $request );
         if ( empty( $access['can_view'] ) ) {
             return new WP_Error(
                 'forbidden',
-                'You do not have permission to view this tour.',
+                __( 'You do not have permission to view this tour.', 'community-tour' ),
                 array( 'status' => 403 )
             );
         }
@@ -616,12 +617,12 @@ class Community_Tour_Tour_Controller {
         $tour = $this->service->get_tour_without_route( $tour_id );
 
         if ( ! $tour ) {
-            return new WP_Error( 'not_found', 'Tour not found', array( 'status' => 404 ) );
+            return new WP_Error( 'not_found', __( 'Tour not found', 'community-tour' ), array( 'status' => 404 ) );
         }
 
         $access = $this->get_tour_access_state( $tour, $request );
         if ( ! $access['can_view'] ) {
-            $err_msg = is_user_logged_in() ? 'This tour is private and you do not have the required permissions to view it.' : 'This tour is private. Please log in to gain access.';
+            $err_msg = is_user_logged_in() ? __( 'This tour is private and you do not have the required permissions to view it.', 'community-tour' ) : __( 'This tour is private. Please log in to gain access.', 'community-tour' );
             return new WP_Error( 'forbidden', $err_msg, array( 'status' => 403 ) );
         }
 
@@ -656,7 +657,7 @@ class Community_Tour_Tour_Controller {
         }
         $encoded = wp_json_encode( $filtered );
         if ( ! is_string( $encoded ) || strlen( $encoded ) > self::MAX_ITINERARY_RESPONSE_BYTES ) {
-            return new WP_Error( 'itinerary_response_too_large', 'This itinerary is too large to return safely.', array( 'status' => 413 ) );
+            return new WP_Error( 'itinerary_response_too_large', __( 'This itinerary is too large to return safely.', 'community-tour' ), array( 'status' => 413 ) );
         }
         $response = rest_ensure_response( $filtered );
         // Read before the days were, so a change made in between is noticed when saving.
@@ -671,7 +672,7 @@ class Community_Tour_Tour_Controller {
 
     public function update_tour_itinerary( $request ) {
         $tour_id = (int) $request['id'];
-        $bounded = $this->check_request_body_size( $request, Community_Tour_Tour_Limits::BODY_BYTES, 'The itinerary is larger than 8 MB, so it was not saved. Please shorten some texts.' );
+        $bounded = $this->check_request_body_size( $request, Community_Tour_Tour_Limits::BODY_BYTES, __( 'The itinerary is larger than 8 MB, so it was not saved. Please shorten some texts.', 'community-tour' ) );
         if ( is_wp_error( $bounded ) ) {
             return $bounded;
         }
@@ -759,12 +760,12 @@ class Community_Tour_Tour_Controller {
         $tour = $is_opening ? $this->service->get_tour_without_route( $tour_id ) : $this->service->get_tour( $tour_id );
 
         if ( ! $tour ) {
-            return new WP_Error( 'not_found', 'Tour not found', array( 'status' => 404 ) );
+            return new WP_Error( 'not_found', __( 'Tour not found', 'community-tour' ), array( 'status' => 404 ) );
         }
 
         $access = $this->get_tour_access_state( $tour, $request );
         if ( ! $access['can_view'] ) {
-            $err_msg = is_user_logged_in() ? 'This tour is private and you do not have the required permissions to view it.' : 'This tour is private. Please log in to gain access.';
+            $err_msg = is_user_logged_in() ? __( 'This tour is private and you do not have the required permissions to view it.', 'community-tour' ) : __( 'This tour is private. Please log in to gain access.', 'community-tour' );
             return new WP_Error( 'forbidden', $err_msg, array( 'status' => 403 ) );
         }
 
@@ -842,19 +843,19 @@ class Community_Tour_Tour_Controller {
         $tour = $this->service->get_tour( $tour_id );
 
         if ( ! $tour ) {
-            return new WP_Error( 'not_found', 'Tour not found', array( 'status' => 404 ) );
+            return new WP_Error( 'not_found', __( 'Tour not found', 'community-tour' ), array( 'status' => 404 ) );
         }
 
         $access = $this->get_tour_access_state( $tour, $request );
         if ( empty( $access['can_generate_access_link'] ) ) {
-            return new WP_Error( 'forbidden', 'You are not allowed to create access links for this tour.', array( 'status' => 403 ) );
+            return new WP_Error( 'forbidden', __( 'You are not allowed to create access links for this tour.', 'community-tour' ), array( 'status' => 403 ) );
         }
 
         $token = isset( $tour['share_token'] ) ? (string) $tour['share_token'] : '';
         if ( '' === $token ) {
             $token = wp_generate_password( 24, false );
             if ( false === $wpdb->update( $wpdb->prefix . 'ct_tours', array( 'share_token' => $token ), array( 'id' => $tour_id ) ) ) {
-                return Community_Tour_Tour_Write_Service::database_error( 'The access link' );
+                return Community_Tour_Tour_Write_Service::database_error( __( 'Access link', 'community-tour' ) );
             }
         }
 
@@ -871,7 +872,7 @@ class Community_Tour_Tour_Controller {
         $bounded = $this->check_request_body_size(
             $request,
             Community_Tour_Tour_Limits::BODY_BYTES,
-            'The tour settings and route lines are larger than 8 MB, so they were not saved.'
+            __( 'The tour settings and route lines are larger than 8 MB, so they were not saved.', 'community-tour' )
         );
         if ( is_wp_error( $bounded ) ) {
             return $bounded;
@@ -907,7 +908,7 @@ class Community_Tour_Tour_Controller {
         }
         
         if ( empty( $data['name'] ) ) {
-            return new WP_Error( 'missing_name', 'Tour name is required.', array( 'status' => 400 ) );
+            return new WP_Error( 'missing_name', __( 'Tour name is required.', 'community-tour' ), array( 'status' => 400 ) );
         }
 
         if ( ! current_user_can( 'manage_options' ) ) {
@@ -982,7 +983,7 @@ class Community_Tour_Tour_Controller {
         $bounded = $this->check_request_body_size(
             $request,
             self::MAX_DAY_MUTATION_BODY_BYTES,
-            'This day is larger than 1 MB, so it was not saved. Please shorten its description.'
+            __( 'This day is larger than 1 MB, so it was not saved. Please shorten its description.', 'community-tour' )
         );
         if ( is_wp_error( $bounded ) ) {
             return $bounded;
@@ -1039,7 +1040,7 @@ class Community_Tour_Tour_Controller {
 
     public function get_directory_tours( $request ) {
         if ( get_option( 'ct_directory_visibility', 'public' ) === 'logged_in' && ! is_user_logged_in() ) {
-            return new WP_Error( 'unauthorized', 'Please log in to view the directory.', array( 'status' => 401 ) );
+            return new WP_Error( 'unauthorized', __( 'Please log in to view the directory.', 'community-tour' ), array( 'status' => 401 ) );
         }
 
         $limited = community_tour_rate_limit_request( 'tour_directory_read', 60, MINUTE_IN_SECONDS );
@@ -1151,7 +1152,7 @@ class Community_Tour_Tour_Controller {
         }
         $reference_haystack = str_replace( '\\/', '/', implode( "\n", $reference_payloads ) );
         if ( strlen( $reference_haystack ) > Community_Tour_Tour_Limits::BODY_BYTES ) {
-            return new WP_Error( 'attribution_source_too_large', 'This tour contains too much media metadata.', array( 'status' => 413 ) );
+            return new WP_Error( 'attribution_source_too_large', __( 'This tour contains too much media metadata.', 'community-tour' ), array( 'status' => 413 ) );
         }
 
         $results = $wpdb->get_results(
@@ -1219,12 +1220,12 @@ class Community_Tour_Tour_Controller {
         $tour = $this->service->get_tour( $tour_id );
         
         if ( ! $tour ) {
-            return new WP_Error( 'not_found', 'Tour not found', array( 'status' => 404 ) );
+            return new WP_Error( 'not_found', __( 'Tour not found', 'community-tour' ), array( 'status' => 404 ) );
         }
 
         $access = $this->get_tour_access_state( $tour, $request );
         if ( ! $access['can_view'] ) {
-            $err_msg = is_user_logged_in() ? 'This tour is private and you do not have the required permissions to view it.' : 'This tour is private. Please log in to gain access.';
+            $err_msg = is_user_logged_in() ? __( 'This tour is private and you do not have the required permissions to view it.', 'community-tour' ) : __( 'This tour is private. Please log in to gain access.', 'community-tour' );
             return new WP_Error( 'forbidden', $err_msg, array( 'status' => 403 ) );
         }
 
@@ -1260,7 +1261,7 @@ class Community_Tour_Tour_Controller {
                 )
             );
             if ( count( (array) $orphans ) > Community_Tour_Tour_Limits::STOPS ) {
-                return new WP_Error( 'tour_context_too_large', 'This tour has too many orphaned stops.', array( 'status' => 413 ) );
+                return new WP_Error( 'tour_context_too_large', __( 'This tour has too many orphaned stops.', 'community-tour' ), array( 'status' => 413 ) );
             }
             foreach ( $orphans as $orphan ) {
                 $summary['orphaned_stops'][] = array(
@@ -1283,7 +1284,7 @@ class Community_Tour_Tour_Controller {
             ARRAY_A
         );
         if ( count( (array) $days ) > Community_Tour_Tour_Limits::DAYS ) {
-            return new WP_Error( 'tour_context_too_large', 'This tour has too many itinerary days.', array( 'status' => 413 ) );
+            return new WP_Error( 'tour_context_too_large', __( 'This tour has too many itinerary days.', 'community-tour' ), array( 'status' => 413 ) );
         }
         $stops = $wpdb->get_results(
             $wpdb->prepare(
@@ -1297,7 +1298,7 @@ class Community_Tour_Tour_Controller {
             ARRAY_A
         );
         if ( count( (array) $stops ) > Community_Tour_Tour_Limits::STOPS ) {
-            return new WP_Error( 'tour_context_too_large', 'This tour has too many itinerary stops.', array( 'status' => 413 ) );
+            return new WP_Error( 'tour_context_too_large', __( 'This tour has too many itinerary stops.', 'community-tour' ), array( 'status' => 413 ) );
         }
         $stops_by_day = array();
         foreach ( (array) $stops as $stop ) {
@@ -1328,7 +1329,7 @@ class Community_Tour_Tour_Controller {
 
         $encoded = wp_json_encode( $summary );
         if ( ! is_string( $encoded ) || strlen( $encoded ) > 2 * 1024 * 1024 ) {
-            return new WP_Error( 'tour_context_too_large', 'This tour context is too large to return safely.', array( 'status' => 413 ) );
+            return new WP_Error( 'tour_context_too_large', __( 'This tour context is too large to return safely.', 'community-tour' ), array( 'status' => 413 ) );
         }
         $response = rest_ensure_response( $summary );
         $response->header( 'Cache-Control', 'private, no-store, max-age=0' );

@@ -40,10 +40,11 @@ import {
     planStories,
     storedBytes
 } from './batch-upload/batchUploadModel';
+import { __, _n, sprintf } from '../i18n';
 
 const MAX_ANNOTATION_BYTES = 32 * 1024;
 
-const plural = (count, one, many = `${one}s`) => `${count} ${count === 1 ? one : many}`;
+const countStories = (count) => sprintf(_n('%d story', '%d stories', count), count);
 
 export default function BatchUploadWizard() {
     const showBatchWizard = useTourStore(state => state.showBatchWizard);
@@ -229,11 +230,15 @@ export default function BatchUploadWizard() {
                 const fingerprint = getFingerprint(originalFile);
                 const known = filesRef.current.find(file => file.fingerprint === fingerprint);
                 if (known && !isMissingFile(known)) {
-                    reject(originalFile, 'Already added.');
+                    reject(originalFile, __('Already added.'));
                     continue;
                 }
                 if (!known && filesRef.current.length >= MAX_BATCH_FILES) {
-                    reject(originalFile, `A batch holds ${MAX_BATCH_FILES} files. Post these first, then add this one.`);
+                    reject(originalFile, sprintf(_n(
+                        'A batch holds %d file. Post these first, then add this one.',
+                        'A batch holds %d files. Post these first, then add this one.',
+                        MAX_BATCH_FILES
+                    ), MAX_BATCH_FILES));
                     continue;
                 }
 
@@ -291,7 +296,11 @@ export default function BatchUploadWizard() {
 
             clearUploadStates();
             if (convertedCount > 0) {
-                addToast(`${convertedCount} HEIC ${convertedCount === 1 ? 'photo was' : 'photos were'} converted to JPEG before upload.`, 'info');
+                addToast(sprintf(_n(
+                    '%d HEIC photo was converted to JPEG before upload.',
+                    '%d HEIC photos were converted to JPEG before upload.',
+                    convertedCount
+                ), convertedCount), 'info');
             }
         } finally {
             setRejected(refused);
@@ -473,8 +482,12 @@ export default function BatchUploadWizard() {
     }, []);
 
     const failedUploadsMessage = (count, cancelled) => cancelled
-        ? 'Upload cancelled. Nothing was posted.'
-        : `${plural(count, 'file')} did not upload. Nothing was posted. Press "Try again".`;
+        ? __('Upload cancelled. Nothing was posted.')
+        : sprintf(_n(
+            '%d file did not upload. Nothing was posted. Press "Try again".',
+            '%d files did not upload. Nothing was posted. Press "Try again".',
+            count
+        ), count);
 
     const arrangedStories = () => planStories({
         buckets: buildBatchBuckets({ files: filesRef.current, allStops, radiusMeters, stopSchedule }),
@@ -506,8 +519,12 @@ export default function BatchUploadWizard() {
         lastActionRef.current = 'post';
         const waiting = buckets.unassigned.files.length;
         if (waiting > 0 && !(await confirmAction(
-            `${plural(waiting, 'file')} still ${waiting === 1 ? 'needs' : 'need'} a place and will not be posted now. ${waiting === 1 ? 'It stays' : 'They stay'} here. Post the rest?`,
-            'Post without them', 'Post the rest'
+            sprintf(_n(
+                '%d file still needs a place and will not be posted now. It stays here. Post the rest?',
+                '%d files still need a place and will not be posted now. They stay here. Post the rest?',
+                waiting
+            ), waiting),
+            __('Post without them'), __('Post the rest')
         ))) return;
 
         const agreed = new Set();
@@ -516,7 +533,7 @@ export default function BatchUploadWizard() {
             const message = describeMixedVisibility(stories, bucketMetaRef.current);
             const parts = listPublicParts(stories);
             if (!message || parts.every(part => agreed.has(part))) return true;
-            if (!(await confirmAction(message, 'Who will see your stories', 'Post'))) return false;
+            if (!(await confirmAction(message, __('Who will see your stories'), __('Post')))) return false;
             parts.forEach(part => agreed.add(part));
             return true;
         };
@@ -547,24 +564,28 @@ export default function BatchUploadWizard() {
                 // Without a clear refusal, some of it may have been saved.
                 const reason = error.status >= 400 && error.status < 500
                     ? error.message
-                    : 'The site did not confirm this, so check the tour before you try again.';
-                addToast(`${stories ? `Posted ${plural(stories, 'story', 'stories')}, but not the rest.` : 'The stories were not posted.'} ${reason}`, 'error');
+                    : __('The site did not confirm this, so check the tour before you try again.');
+                const outcome = stories
+                    ? sprintf(_n('Posted %d story, but not the rest.', 'Posted %d stories, but not the rest.', stories), stories)
+                    : __('The stories were not posted.');
+                addToast(`${outcome} ${reason}`, 'error');
                 return;
             }
 
             // Everything was taken away while it uploaded. A saved draft stays.
             if (!stories) {
-                addToast('There was nothing left to post.', 'info');
+                addToast(__('There was nothing left to post.'), 'info');
                 return;
             }
 
             const posted = photos
-                ? `Posted ${plural(photos, 'photo')} in ${plural(stories, 'story', 'stories')}.`
-                : `Posted ${plural(stories, 'story', 'stories')}.`;
+                /* translators: 1: number of photos, such as "3 photos", 2: number of stories */
+                ? sprintf(__('Posted %1$s in %2$s.'), sprintf(_n('%d photo', '%d photos', photos), photos), countStories(stories))
+                : sprintf(_n('Posted %d story.', 'Posted %d stories.', stories), stories);
             const left = filesRef.current.length;
             if (left > 0) {
                 await updateDraft();
-                addToast(`${posted} ${plural(left, 'file')} still ${left === 1 ? 'needs' : 'need'} a place.`, 'info');
+                addToast(`${posted} ${sprintf(_n('%d file still needs a place.', '%d files still need a place.', left), left)}`, 'info');
                 return;
             }
             if (activeDraftId) {
@@ -572,7 +593,7 @@ export default function BatchUploadWizard() {
                     await apiDelete(`story-drafts/${activeDraftId}`);
                     await refreshDrafts();
                 } catch {
-                    addToast('Posted, but the saved draft could not be deleted. Delete it so the photos are not posted twice.', 'error');
+                    addToast(__('Posted, but the saved draft could not be deleted. Delete it so the photos are not posted twice.'), 'error');
                 }
             }
             addToast(posted, 'success');
@@ -620,7 +641,7 @@ export default function BatchUploadWizard() {
     ]);
 
     const clearBatch = useCallback(async () => {
-        if (!(await confirmAction('All photos and texts on this screen will be removed.', 'Remove everything?', 'Remove'))) return;
+        if (!(await confirmAction(__('All photos and texts on this screen will be removed.'), __('Remove everything?'), __('Remove')))) return;
         setFiles([]);
         setSelectedFileIds([]);
         setBucketMeta({});
@@ -670,8 +691,8 @@ export default function BatchUploadWizard() {
     return (
         <div className="fixed inset-0 z-[1000000] flex h-screen h-[100dvh] w-screen flex-col overflow-hidden bg-white">
             <div className="relative z-20 flex shrink-0 items-center justify-between gap-3 border-b border-slate-200 bg-white py-1 pl-4 pr-1 sm:py-2 sm:pl-6 sm:pr-3">
-                <h2 className="text-lg font-bold text-slate-800 sm:text-xl">Add many photos</h2>
-                <button type="button" onClick={handleClose} disabled={busy} aria-label="Close" title="Close" className="flex h-12 w-12 items-center justify-center rounded-full text-slate-700 transition-colors hover:bg-slate-100 disabled:text-slate-400"><Icon name="xmark" className="text-xl" /></button>
+                <h2 className="text-lg font-bold text-slate-800 sm:text-xl">{__('Add many photos')}</h2>
+                <button type="button" onClick={handleClose} disabled={busy} aria-label={__('Close')} title={__('Close')} className="flex h-12 w-12 items-center justify-center rounded-full text-slate-700 transition-colors hover:bg-slate-100 disabled:text-slate-400"><Icon name="xmark" className="text-xl" /></button>
             </div>
 
             <input type="file" multiple accept={IMAGE_VIDEO_ACCEPT} className="hidden" ref={fileInputRef} onChange={handleFilesAdded} />
@@ -757,7 +778,7 @@ export default function BatchUploadWizard() {
                     initialAnnotations={annotatingFile.annotations}
                     onSave={(annotations) => {
                         if (storedBytes(annotations) > MAX_ANNOTATION_BYTES) {
-                            addToast('This drawing is too detailed to save. Undo some strokes and save again.', 'error');
+                            addToast(__('This drawing is too detailed to save. Undo some strokes and save again.'), 'error');
                             return;
                         }
                         setFiles(prev => prev.map(file => file.id === annotatingFile.id ? { ...file, annotations: hasAnnotations(annotations) ? annotations : null } : file));

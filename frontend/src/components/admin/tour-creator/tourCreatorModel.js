@@ -1,4 +1,5 @@
 import { formatStopTime } from '../../../utils/tourUtils.js';
+import { __ } from '../../../i18n';
 
 export const calculateDistance = (coord1, coord2) => {
     if (!coord1 || !coord2 || (coord1[0] === 0 && coord1[1] === 0) || (coord2[0] === 0 && coord2[1] === 0)) return 0;
@@ -26,17 +27,17 @@ export const getTimezoneOptions = (currentTimezone) => {
 };
 
 const ROUTE_MODES = [
-    { value: 'straight', label: 'Straight line' },
-    { value: 'google_drive', label: 'By car (Google)', provider: 'google' },
-    { value: 'google_walk', label: 'On foot (Google)', provider: 'google' },
-    { value: 'google_bicycle', label: 'By bicycle (Google)', provider: 'google' },
-    { value: 'google_transit', label: 'By public transport (Google)', provider: 'google' },
-    { value: 'stadia_auto', label: 'By car (Stadia)', provider: 'stadia' },
-    { value: 'stadia_pedestrian', label: 'On foot (Stadia)', provider: 'stadia' },
-    { value: 'stadia_bicycle', label: 'By bicycle (Stadia)', provider: 'stadia' },
-    { value: 'osm_rail', label: 'Along the railway', provider: 'openstreetmap' },
-    { value: 'custom_draw', label: 'Drawn by hand' },
-    { value: 'file_import', label: 'From a file' }
+    { value: 'straight', label: __('Straight line') },
+    { value: 'google_drive', label: __('By car (Google)'), provider: 'google' },
+    { value: 'google_walk', label: __('On foot (Google)'), provider: 'google' },
+    { value: 'google_bicycle', label: __('By bicycle (Google)'), provider: 'google' },
+    { value: 'google_transit', label: __('By public transport (Google)'), provider: 'google' },
+    { value: 'stadia_auto', label: __('By car (Stadia)'), provider: 'stadia' },
+    { value: 'stadia_pedestrian', label: __('On foot (Stadia)'), provider: 'stadia' },
+    { value: 'stadia_bicycle', label: __('By bicycle (Stadia)'), provider: 'stadia' },
+    { value: 'osm_rail', label: __('Along the railway'), provider: 'openstreetmap' },
+    { value: 'custom_draw', label: __('Drawn by hand') },
+    { value: 'file_import', label: __('From a file') }
 ];
 
 const DRAWN_MODES = ['custom_draw', 'file_import'];
@@ -223,11 +224,11 @@ export function clearLinesOfMovedStop(legs, stopId) {
 export const isDrawnLine = (leg) => DRAWN_MODES.includes(leg?.mode) && Boolean(leg.geometry);
 
 export const DEFAULT_STOP_TYPE_LABELS = {
-    landmark: 'Landmark',
-    accommodation: 'Accommodation',
-    meal: 'Meal',
-    transit: 'Transit',
-    activity: 'Activity'
+    landmark: __('Landmark'),
+    accommodation: __('Accommodation'),
+    meal: __('Meal'),
+    transit: __('Transit'),
+    activity: __('Activity')
 };
 
 const isOn = (value, fallback = false) => (value === undefined || value === null ? fallback : Number(value) === 1);
@@ -271,9 +272,9 @@ export function readCreatorSettings(tour) {
         pin_style: tour.pin_style || 'circle',
         stop_type_labels: { ...DEFAULT_STOP_TYPE_LABELS, ...tour.stop_type_labels },
         ack_enable: isOn(tour.ack_enable),
-        ack_title: tour.ack_title || 'Please Note',
+        ack_title: tour.ack_title || __('Please Note'),
         ack_message: tour.ack_message || '',
-        ack_button_text: tour.ack_button_text || 'I Understand',
+        ack_button_text: tour.ack_button_text || __('I Understand'),
         map_annotations: tour.map_annotations || '',
         editor_details: tour.editor_details || [],
         participant_details: tour.participant_details || [],
@@ -316,14 +317,14 @@ function getChangedSettings(settings, savedSettings) {
 }
 
 const VISIBILITY_LABELS = {
-    public: 'everyone on the internet',
-    public_no_stories: 'everyone on the internet (stories cannot be added)',
-    logged_in: 'logged-in members',
-    bp_group: 'members of the linked group',
-    participants_only: 'participants and organisers'
+    public: __('Visible to everyone on the internet'),
+    public_no_stories: __('Visible to everyone on the internet (stories cannot be added)'),
+    logged_in: __('Visible to logged-in members'),
+    bp_group: __('Visible to members of the linked group'),
+    participants_only: __('Visible to participants and organisers')
 };
 
-export const describeAudience = ({ visibility }) => VISIBILITY_LABELS[visibility] || 'organisers';
+export const describeAudience = ({ visibility }) => VISIBILITY_LABELS[visibility] || __('Visible to organisers');
 
 /*
  * The draft: everything edited in the creator and what of it is saved.
@@ -490,7 +491,7 @@ export function validateMapProviderConfigDraft(value) {
         try {
             parsed = JSON.parse(value);
         } catch {
-            throw new Error('Advanced map provider configuration is not valid JSON.');
+            throw new Error(__('Advanced map provider configuration is not valid JSON.'));
         }
     }
     if (
@@ -501,7 +502,7 @@ export function validateMapProviderConfigDraft(value) {
         || !Array.isArray(parsed.providers)
         || parsed.providers.length === 0
     ) {
-        throw new Error('Advanced map provider configuration must be a version 1 document with at least one provider.');
+        throw new Error(__('Advanced map provider configuration must be a version 1 document with at least one provider.'));
     }
     return parsed;
 }

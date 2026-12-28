@@ -1,15 +1,16 @@
 import React from 'react';
+import { __ } from '../../i18n';
 
 const TABS = [
-  ['overview', 'Overview'],
-  ['itinerary', 'Itinerary'],
-  ['accommodation', 'Accommodation'],
-  ['stories', 'Stories'],
+  ['overview', __('Overview')],
+  ['itinerary', __('Itinerary')],
+  ['accommodation', __('Accommodation')],
+  ['stories', __('Stories')],
 ];
 
 export default function TourFullscreenTabs({ activeTab, hiddenTabs = [], onChange }) {
   return (
-    <div role="tablist" aria-label="Tour details" className="flex border-b border-slate-200 bg-white shrink-0 sticky top-14 z-20 gap-1 overflow-x-auto custom-scrollbar px-3 sm:px-6 lg:top-0 lg:px-9 lg:pt-3">
+    <div role="tablist" aria-label={__('Tour details')} className="flex border-b border-slate-200 bg-white shrink-0 sticky top-14 z-20 gap-1 overflow-x-auto custom-scrollbar px-3 sm:px-6 lg:top-0 lg:px-9 lg:pt-3">
       {TABS.filter(([id]) => id === activeTab || !hiddenTabs.includes(id)).map(([id, label]) => (
         <button
           type="button"

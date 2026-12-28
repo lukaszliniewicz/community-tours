@@ -9,6 +9,7 @@ import DialogHeader from '../ui/DialogHeader';
 import { useDialog } from '../ui/useDialog';
 import { describeUploadState } from './BatchUploadStatus';
 import { UNASSIGNED, formatCaptureLabel, getFilePreviewUrl, hasFileCoordinates, listBuckets } from './batchUploadModel';
+import { __, sprintf } from '../../i18n';
 
 const action = 'flex min-h-12 items-center justify-center rounded-lg border border-slate-300 bg-white px-3 text-sm font-bold text-slate-800 transition-colors hover:bg-slate-100 disabled:text-slate-400';
 
@@ -55,7 +56,7 @@ export default function BatchPhotoDialog({
   const index = remaining.indexOf(currentId);
   const place = bucket.files.indexOf(file);
   const uploadNote = describeUploadState(file, uploadStates[file.id]);
-  const kind = file.isVideo ? 'Video' : 'Photo';
+  const kind = file.isVideo ? __('Video') : __('Photo');
 
   const remove = () => {
     const next = remaining[index + 1] ?? remaining[index - 1];
@@ -76,7 +77,7 @@ export default function BatchPhotoDialog({
         className="flex h-[100dvh] w-full max-w-lg flex-col overflow-hidden bg-white shadow-2xl outline-none sm:h-auto sm:max-h-[92dvh] sm:rounded-2xl"
       >
         <DialogHeader onClose={onClose}>
-          {kind} {index + 1} of {remaining.length}
+          {sprintf(file.isVideo ? __('Video %1$s of %2$s') : __('Photo %1$s of %2$s'), index + 1, remaining.length)}
         </DialogHeader>
 
         <div className="min-h-0 flex-1 space-y-4 overflow-y-auto bg-slate-50 p-4">
@@ -86,14 +87,14 @@ export default function BatchPhotoDialog({
             <img src={getFilePreviewUrl(file)} alt={file.name} className="mx-auto max-h-[34dvh] rounded-xl object-contain" />
           )}
           <p className="text-center text-sm text-slate-600">
-            {[formatCaptureLabel(file) || 'The time is not known', uploadNote].filter(Boolean).join('. ')}
+            {[formatCaptureLabel(file) || __('The time is not known'), uploadNote].filter(Boolean).join('. ')}
           </p>
 
           <div>
-            <span className="mb-1 block text-sm font-bold text-slate-700">Caption</span>
+            <span className="mb-1 block text-sm font-bold text-slate-700">{__('Caption')}</span>
             <MentionInput
               as="input"
-              ariaLabel="Caption"
+              ariaLabel={__('Caption')}
               className="min-h-12 w-full rounded-xl border border-slate-300 bg-white px-4 text-base text-slate-800 outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
               value={file.caption || ''}
               onChange={(event) => updateFileCaption(file.id, event.target.value)}
@@ -102,12 +103,12 @@ export default function BatchPhotoDialog({
           </div>
 
           <div>
-            <span className="mb-1 block text-sm font-bold text-slate-700">Place</span>
+            <span className="mb-1 block text-sm font-bold text-slate-700">{__('Place')}</span>
             <ResponsiveSelect
               value={bucket.key}
               options={getStopOptionGroups(file, { includeCustom: true, includeUnassigned: true })}
-              title="Where was this taken?"
-              searchPlaceholder="Search stops"
+              title={__('Where was this taken?')}
+              searchPlaceholder={__('Search stops')}
               onChange={(value) => {
                 // Without a point of its own, the photo is placed on the map next.
                 if (value === 'custom' && !hasFileCoordinates(file)) onClose();
@@ -118,36 +119,36 @@ export default function BatchPhotoDialog({
 
           <div className="grid grid-cols-2 gap-2">
             <button type="button" onClick={() => { onClose(); beginMapAssignment([file.id]); }} className={action}>
-              Choose on the map
+              {__('Choose on the map')}
             </button>
             {!file.isVideo && (
               <button type="button" onClick={() => onAnnotate(file.id)} className={action}>
-                {hasAnnotations(file.annotations) ? 'Change the drawing' : 'Draw or write on it'}
+                {hasAnnotations(file.annotations) ? __('Change the drawing') : __('Draw or write on it')}
               </button>
             )}
             <button type="button" disabled={place === 0} onClick={() => moveFile(file.id, -1, bucket.files)} className={action}>
-              Move earlier
+              {__('Move earlier')}
             </button>
             <button type="button" disabled={place === bucket.files.length - 1} onClick={() => moveFile(file.id, 1, bucket.files)} className={action}>
-              Move later
+              {__('Move later')}
             </button>
             <button type="button" onClick={remove} className={`${action} col-span-2 text-red-700 hover:bg-red-50`}>
-              Remove from this batch
+              {__('Remove from this batch')}
             </button>
           </div>
         </div>
 
         <div className="flex shrink-0 gap-2 border-t border-slate-200 bg-white p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
           <button type="button" disabled={index <= 0} onClick={() => setCurrentId(remaining[index - 1])} className={`${action} flex-1`}>
-            <Icon name="chevron-left" className="mr-2" /> Previous
+            <Icon name="chevron-left" className="mr-2" /> {__('Previous')}
           </button>
           {index < remaining.length - 1 ? (
             <button type="button" onClick={() => setCurrentId(remaining[index + 1])} className="flex min-h-12 flex-1 items-center justify-center rounded-lg bg-indigo-600 px-3 text-sm font-bold text-white hover:bg-indigo-700">
-              Next <Icon name="chevron-right" className="ml-2" />
+              {__('Next')} <Icon name="chevron-right" className="ml-2" />
             </button>
           ) : (
             <button type="button" onClick={onClose} className="min-h-12 flex-1 rounded-lg bg-indigo-600 px-3 text-sm font-bold text-white hover:bg-indigo-700">
-              Done
+              {__('Done')}
             </button>
           )}
         </div>

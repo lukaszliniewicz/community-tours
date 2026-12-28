@@ -12,6 +12,7 @@ import ProfileShareDialog from './app/ProfileShareDialog';
 import Avatar from './ui/Avatar';
 import { useDialog } from './ui/useDialog';
 import Icon from './Icon';
+import { __, _n, sprintf } from '../i18n';
 
 export default function ProfileFullscreenView({ sharedData, onClose }) {
     const currentUser = useTourStore(state => state.currentUser);
@@ -45,7 +46,7 @@ export default function ProfileFullscreenView({ sharedData, onClose }) {
     const displayStories = isSharedView ? sharedData.stories : myStories;
     const displayBookmarks = isSharedView ? sharedData.bookmarks : bookmarks;
     const displayDrafts = isSharedView ? [] : (storyDrafts || []);
-    const userName = isSharedView ? sharedData.user.name : (currentUser?.name || window.communityTourData?.userName || 'My stories');
+    const userName = isSharedView ? sharedData.user.name : (currentUser?.name || window.communityTourData?.userName || __('My stories'));
     const userAvatar = isSharedView ? sharedData.user.avatar : (currentUser?.avatar || window.communityTourData?.userAvatar);
 
     const handleBookmarkClick = (bookmark) => {
@@ -84,9 +85,9 @@ export default function ProfileFullscreenView({ sharedData, onClose }) {
             const tourId = useTourStore.getState().tourDetails?.id;
             await apiDelete(`tours/${tourId}/bookmarks/${bookmarkId}`);
             useTourStore.setState(state => ({ bookmarks: state.bookmarks.filter(b => b.id !== bookmarkId) }));
-            addToast("Bookmark removed.", "info");
+            addToast(__('Bookmark removed.'), "info");
         } catch (error) {
-            addToast("The bookmark was not removed.", "error");
+            addToast(__('The bookmark was not removed.'), "error");
         }
     };
 
@@ -99,7 +100,7 @@ export default function ProfileFullscreenView({ sharedData, onClose }) {
                         <Avatar src={userAvatar} className="h-10 w-10 text-lg shadow-sm md:h-12 md:w-12 md:text-xl" />
                         <div>
                             <h2 className="text-lg md:text-xl font-bold text-slate-800 leading-tight">{userName}</h2>
-                            <p className="text-sm text-slate-600">{isSharedView ? 'Stories and bookmarks' : 'My stories and bookmarks'}</p>
+                            <p className="text-sm text-slate-600">{isSharedView ? __('Stories and bookmarks') : __('My stories and bookmarks')}</p>
                         </div>
                     </div>
 
@@ -109,13 +110,13 @@ export default function ProfileFullscreenView({ sharedData, onClose }) {
                                 onClick={() => setSharing(true)}
                                 className="flex min-h-11 items-center rounded-xl bg-indigo-100 px-4 text-sm font-bold text-indigo-800 transition-colors hover:bg-indigo-200"
                             >
-                                <Icon name="share-nodes" className="mr-2" /> Share
+                                <Icon name="share-nodes" className="mr-2" /> {__('Share')}
                             </button>
                         )}
                         {onClose && (
                             <button
                                 onClick={onClose}
-                                aria-label="Close" title="Close"
+                                aria-label={__('Close')} title={__('Close')}
                                 className="w-11 h-11 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-full flex items-center justify-center transition-colors"
                             >
                                 <Icon name="xmark" className="text-base md:text-lg" />
@@ -130,20 +131,20 @@ export default function ProfileFullscreenView({ sharedData, onClose }) {
                         onClick={() => setActiveTab('stories')}
                         className={`min-h-12 px-3 text-sm font-bold whitespace-nowrap transition-colors border-b-2 ${activeTab === 'stories' ? 'border-indigo-500 text-indigo-700' : 'border-transparent text-slate-600 hover:text-slate-700'}`}
                     >
-                        Stories ({displayStories?.length || 0})
+                        {sprintf(__('Stories (%s)'), displayStories?.length || 0)}
                     </button>
                     <button
                         onClick={() => setActiveTab('bookmarks')}
                         className={`min-h-12 px-3 text-sm font-bold whitespace-nowrap transition-colors border-b-2 ${activeTab === 'bookmarks' ? 'border-indigo-500 text-indigo-700' : 'border-transparent text-slate-600 hover:text-slate-700'}`}
                     >
-                        Bookmarks ({displayBookmarks?.length || 0})
+                        {sprintf(__('Bookmarks (%s)'), displayBookmarks?.length || 0)}
                     </button>
                     {!isSharedView && (
                         <button
                             onClick={() => setActiveTab('drafts')}
                             className={`min-h-12 px-3 text-sm font-bold whitespace-nowrap transition-colors border-b-2 ${activeTab === 'drafts' ? 'border-indigo-500 text-indigo-700' : 'border-transparent text-slate-600 hover:text-slate-700'}`}
                         >
-                            Drafts ({displayDrafts?.length || 0})
+                            {sprintf(__('Drafts (%s)'), displayDrafts?.length || 0)}
                         </button>
                     )}
                 </div>
@@ -177,7 +178,7 @@ export default function ProfileFullscreenView({ sharedData, onClose }) {
                                                         <img src={getThumbUrl(mediaList[0])} alt="" loading="lazy" decoding="async" className="w-full h-full object-cover" />
                                                         {mediaList.length > 1 && (
                                                             <span className="absolute top-2 right-2 bg-black/60 text-white text-xs font-bold px-2 py-1 rounded-full backdrop-blur-md">
-                                                                +{mediaList.length - 1} {mediaList.length === 2 ? 'photo' : 'photos'}
+                                                                {sprintf(_n('+%d photo', '+%d photos', mediaList.length - 1), mediaList.length - 1)}
                                                             </span>
                                                         )}
                                                     </div>
@@ -196,21 +197,21 @@ export default function ProfileFullscreenView({ sharedData, onClose }) {
                                                     ></div>
                                                     <div className="mt-auto flex shrink-0 items-center gap-4 pt-2">
                                                         <button type="button" onClick={(e) => { e.stopPropagation(); openStory(); }} className="min-h-11 text-sm font-bold text-indigo-700 hover:text-indigo-900">
-                                                            Open story
+                                                            {__('Open story')}
                                                         </button>
                                                         {story.stop_id && parseInt(story.stop_id) > 0 ? (
                                                             <button
                                                                 onClick={(e) => { e.stopPropagation(); handleBookmarkClick({ stop_id: story.stop_id }); }}
                                                                 className="min-h-11 text-left text-sm font-bold text-indigo-700 hover:text-indigo-900 flex items-center"
                                                             >
-                                                                Open stop
+                                                                {__('Open stop')}
                                                             </button>
                                                         ) : storyCoords && !savedAt ? (
                                                             <button
                                                                 onClick={(e) => { e.stopPropagation(); handleBookmarkClick({ lat: storyCoords.lat, lng: storyCoords.lng }); }}
                                                                 className="min-h-11 text-left text-sm font-bold text-indigo-700 hover:text-indigo-900 flex items-center"
                                                             >
-                                                                Show on map
+                                                                {__('Show on map')}
                                                             </button>
                                                         ) : null}
                                                         {!isSharedView && storyActions.canManage(story) && (
@@ -227,7 +228,7 @@ export default function ProfileFullscreenView({ sharedData, onClose }) {
                             ) : (
                                 <div className="text-center py-20 text-slate-600 font-medium bg-white rounded-2xl border border-slate-200 border-dashed">
                                     <Icon name="ghost" className="text-4xl mb-4 text-slate-500" />
-                                    <p>No stories yet.</p>
+                                    <p>{__('No stories yet.')}</p>
                                 </div>
                             )}
                         </div>
@@ -245,10 +246,13 @@ export default function ProfileFullscreenView({ sharedData, onClose }) {
                                                     className="w-full h-full bg-white hover:bg-slate-50 transition-colors rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-col text-left group"
                                                 >
                                                     <div className="flex items-start justify-between gap-4 mb-2">
-                                                        <h3 className="font-bold text-slate-800 text-lg group-hover:text-indigo-600 transition-colors pr-12 leading-snug">{bookmark.title || 'A place without a name'}</h3>
+                                                        <h3 className="font-bold text-slate-800 text-lg group-hover:text-indigo-600 transition-colors pr-12 leading-snug">{bookmark.title || __('A place without a name')}</h3>
                                                     </div>
                                                     <span className="mt-auto text-sm text-slate-600">
-                                                        {Number.parseInt(bookmark.stop_id, 10) > 0 ? 'A stop of the tour' : 'A place on the map'}, saved {formatDate(bookmark.created_at)}
+                                                        {sprintf(
+                                                            Number.parseInt(bookmark.stop_id, 10) > 0 ? __('A stop of the tour, saved %s') : __('A place on the map, saved %s'),
+                                                            formatDate(bookmark.created_at)
+                                                        )}
                                                     </span>
                                                 </button>
 
@@ -256,8 +260,8 @@ export default function ProfileFullscreenView({ sharedData, onClose }) {
                                                     <button
                                                         onClick={(e) => handleDeleteBookmark(e, bookmark.id)}
                                                         className="absolute right-2 top-2 flex h-11 w-11 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 transition-colors hover:border-red-200 hover:bg-red-50 hover:text-red-700"
-                                                        title="Remove bookmark"
-                                                        aria-label="Remove bookmark"
+                                                        title={__('Remove bookmark')}
+                                                        aria-label={__('Remove bookmark')}
                                                     >
                                                         <Icon name="trash" />
                                                     </button>
@@ -268,8 +272,8 @@ export default function ProfileFullscreenView({ sharedData, onClose }) {
                             ) : (
                                 <div className="text-center py-20 text-slate-600 font-medium bg-white rounded-2xl border border-slate-200 border-dashed">
                                     <Icon name="bookmark" className="text-4xl mb-4 text-slate-500" />
-                                    <p>No bookmarks yet.</p>
-                                    {!isSharedView && <p className="mt-2 text-sm text-slate-600">Open a stop and press its ribbon{canInteract && ', or press an empty spot on the map'}.</p>}
+                                    <p>{__('No bookmarks yet.')}</p>
+                                    {!isSharedView && <p className="mt-2 text-sm text-slate-600">{canInteract ? __('Open a stop and press its ribbon, or press an empty spot on the map.') : __('Open a stop and press its ribbon.')}</p>}
                                 </div>
                             )}
                         </div>
@@ -283,9 +287,13 @@ export default function ProfileFullscreenView({ sharedData, onClose }) {
                                             <div key={draft.id} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
                                                 <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                                                     <div className="min-w-0">
-                                                        <h3 className="truncate text-base font-bold text-slate-800">{draft.title || 'Photos without a title'}</h3>
+                                                        <h3 className="truncate text-base font-bold text-slate-800">{draft.title || __('Photos without a title')}</h3>
                                                         <p className="mt-1 text-sm text-slate-600">
-                                                            {draft.summary?.photo_count || 0} {Number(draft.summary?.photo_count) === 1 ? 'photo' : 'photos'}, last changed {formatDate(draft.updated_at)}
+                                                            {sprintf(
+                                                                _n('%1$d photo, last changed %2$s', '%1$d photos, last changed %2$s', Number(draft.summary?.photo_count || 0)),
+                                                                draft.summary?.photo_count || 0,
+                                                                formatDate(draft.updated_at)
+                                                            )}
                                                         </p>
                                                     </div>
                                                     <button
@@ -296,7 +304,7 @@ export default function ProfileFullscreenView({ sharedData, onClose }) {
                                                         }}
                                                         className="min-h-12 shrink-0 rounded-xl bg-indigo-600 px-5 text-sm font-bold text-white transition-colors hover:bg-indigo-700"
                                                     >
-                                                        Continue
+                                                        {__('Continue')}
                                                     </button>
                                                 </div>
                                             </div>
@@ -305,8 +313,8 @@ export default function ProfileFullscreenView({ sharedData, onClose }) {
                             ) : (
                                 <div className="text-center py-20 text-slate-600 font-medium bg-white rounded-2xl border border-slate-200 border-dashed">
                                     <Icon name="floppy-disk" className="text-4xl mb-4 text-slate-500" />
-                                    <p>No drafts.</p>
-                                    <p className="mt-2 text-sm text-slate-600">Photos you added together and have not posted yet appear here.</p>
+                                    <p>{__('No drafts.')}</p>
+                                    <p className="mt-2 text-sm text-slate-600">{__('Photos you added together and have not posted yet appear here.')}</p>
                                 </div>
                             )}
                         </div>

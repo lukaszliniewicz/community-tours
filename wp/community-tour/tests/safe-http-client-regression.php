@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+require __DIR__ . '/support/translation-stubs.php';
+
 define( 'ABSPATH', __DIR__ . '/' );
 
 final class WP_Error {

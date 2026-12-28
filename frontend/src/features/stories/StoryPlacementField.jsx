@@ -6,6 +6,7 @@ import { useTourStore } from '../../store/tourStore';
 import { resolveMapProviderCatalog } from '../map/providerRegistry';
 import { getStopCoordinates } from '../media/mediaCoordinates';
 import { buildStopSelectOptions, describePlacement } from './storyLocation';
+import { __ } from '../../i18n';
 
 /** The place of a story that was not started from a stop: `value` is { mode, stopId, point }. */
 export default function StoryPlacementField({ auto, hasPhotos, onChange, value }) {
@@ -29,10 +30,10 @@ export default function StoryPlacementField({ auto, hasPhotos, onChange, value }
     || allStops.map(getStopCoordinates).find(Boolean);
 
   const options = [
-    { value: 'auto', label: 'Where the photos were taken', description: 'The nearest stop, or the time if a photo has no location.', icon: 'camera' },
-    { value: 'tour', label: 'The whole tour', description: 'The story belongs to no stop.', icon: 'route' },
-    { value: 'map', label: 'Choose on the map', description: 'Search for an address or put a pin.', icon: 'map-location-dot' },
-    { label: 'Stops', options: buildStopSelectOptions(allStops) },
+    { value: 'auto', label: __('Where the photos were taken'), description: __('The nearest stop, or the time if a photo has no location.'), icon: 'camera' },
+    { value: 'tour', label: __('The whole tour'), description: __('The story belongs to no stop.'), icon: 'route' },
+    { value: 'map', label: __('Choose on the map'), description: __('Search for an address or put a pin.'), icon: 'map-location-dot' },
+    { label: __('Stops'), options: buildStopSelectOptions(allStops) },
   ];
   const choose = (choice) => {
     if (choice === 'map') setIsPickerOpen(true);
@@ -42,18 +43,18 @@ export default function StoryPlacementField({ auto, hasPhotos, onChange, value }
 
   return (
     <div>
-      <span className="mb-1 block text-sm font-bold text-slate-700">Place</span>
+      <span className="mb-1 block text-sm font-bold text-slate-700">{__('Place')}</span>
       <ResponsiveSelect
         value={mode === 'stop' ? stopId : mode}
         options={options}
-        title="Where does the story belong?"
-        searchPlaceholder="Search stops"
+        title={__('Where does the story belong?')}
+        searchPlaceholder={__('Search stops')}
         buttonLabel={describePlacement({ allStops, auto, hasPhotos, placement: value })}
         onChange={choose}
       />
       {mode === 'auto' && (
         <p className="mt-1 text-sm text-slate-600">
-          {hasPhotos ? auto.reason : 'Without photos, the story belongs to the whole tour.'}
+          {hasPhotos ? auto.reason : __('Without photos, the story belongs to the whole tour.')}
         </p>
       )}
 
@@ -62,8 +63,8 @@ export default function StoryPlacementField({ auto, hasPhotos, onChange, value }
           tourId={tourDetails?.id}
           initialCoords={startPoint ? [startPoint.lat, startPoint.lng] : null}
           initialSearch={point?.name || ''}
-          title="Choose a place on the map"
-          confirmLabel="Use this place"
+          title={__('Choose a place on the map')}
+          confirmLabel={__('Use this place')}
           zIndexClass="z-[1000012]"
           preferredProvider={mapProvider}
           onConfirm={(coordinates, name) => {

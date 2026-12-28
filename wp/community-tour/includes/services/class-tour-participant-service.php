@@ -244,7 +244,7 @@ class Community_Tour_Tour_Participant_Service {
         $query = mb_substr( sanitize_text_field( (string) $request->get_param( 'q' ) ), 0, 60 );
         $tour_id = absint( $request->get_param( 'tour_id' ) );
         $scope = sanitize_key( (string) $request->get_param( 'scope' ) );
-        $forbidden = new WP_Error( 'forbidden', 'You cannot search for people here.', array( 'status' => 403 ) );
+        $forbidden = new WP_Error( 'forbidden', __( 'You cannot search for people here.', 'community-tour' ), array( 'status' => 403 ) );
 
         if ( $tour_id <= 0 ) {
             return self::user_edits_a_tour( get_current_user_id() ) ? $this->search_site_users( $query ) : $forbidden;
@@ -252,7 +252,7 @@ class Community_Tour_Tour_Participant_Service {
 
         $tour = $this->tour_service->get_tour( $tour_id );
         if ( ! $tour ) {
-            return new WP_Error( 'not_found', 'Tour not found', array( 'status' => 404 ) );
+            return new WP_Error( 'not_found', __( 'Tour not found', 'community-tour' ), array( 'status' => 404 ) );
         }
         $access = call_user_func( $access_resolver, $tour, $request );
         if ( empty( $access['can_view'] ) ) {
