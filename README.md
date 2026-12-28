@@ -41,6 +41,8 @@ You need WordPress 6.8 or later and PHP 8.2 or later with the GD and EXIF extens
    page with the list of tours, one lets people put the tours on their phones, and one adds an
    example to look around in, three days on Lake Lucerne.
 
+WordPress tells you when there is a new version, and installs it like that of any other plugin.
+
 ### Settings worth knowing
 
 - **Pages.** Tours open below the page with the list, for example under `/tours/`, and the

@@ -5,12 +5,14 @@
  * Description: Tours for groups that travel together: a map, a programme day by day, and an album of stories and photos.
  * Version: 1.13.0
  * Requires at least: 6.8
+ * Tested up to: 7.2
  * Requires PHP: 8.2
  * Author: Lukasz Liniewicz
  * Author URI: https://github.com/lukaszliniewicz
  * License: GPL-3.0-or-later
  * License URI: https://www.gnu.org/licenses/gpl-3.0.html
  * Text Domain: community-tour
+ * Update URI: https://github.com/lukaszliniewicz/community-tours
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -22,6 +24,7 @@ if ( ! defined( 'COMMUNITY_TOUR_VERSION' ) ) {
 }
 
 require_once plugin_dir_path( __FILE__ ) . 'includes/class-community-tour-activator.php';
+require_once plugin_dir_path( __FILE__ ) . 'includes/class-community-tour-uninstaller.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/class-community-tour-buddypress.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/class-community-tour-api.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/services/class-signed-media-url-service.php';
@@ -32,6 +35,7 @@ require_once plugin_dir_path( __FILE__ ) . 'includes/services/class-media-storag
 require_once plugin_dir_path( __FILE__ ) . 'includes/services/class-media-derivative-service.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/services/class-app-identity-service.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/services/class-admin-notice-service.php';
+require_once plugin_dir_path( __FILE__ ) . 'includes/services/class-update-service.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/services/class-safe-http-client.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/services/class-rate-limit-service.php';
 
@@ -89,6 +93,7 @@ class Community_Tour_Plugin {
         Community_Tour_Media_Storage::register_hooks();
         Community_Tour_Media_Derivative_Service::register_hooks();
         Community_Tour_Admin_Notice_Service::register_hooks();
+        Community_Tour_Update_Service::register_hooks();
         
         // Initialize BuddyPress Integration
         new Community_Tour_BuddyPress();

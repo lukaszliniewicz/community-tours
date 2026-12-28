@@ -97,7 +97,7 @@ class Community_Tour_MCP_Tools_Site {
             ),
             'site_settings_update' => array(
                 'title'       => 'Change the site settings',
-                'description' => 'Changes the settings of the tours for the whole website. Send only what changes. Keys, and what assistants may do, can only be changed on the website.',
+                'description' => 'Changes the settings of the tours for the whole website. Send only what changes. Keys, what assistants may do, and what goes when the plugin is deleted can only be changed on the website.',
                 'input'       => Schema::input( array(
                     'directory_page_id'     => Schema::whole_number( 0, PHP_INT_MAX, 'The WordPress page with the list of tours, from site_settings_get. Its address becomes the first part of the address of every tour.' ),
                     'web_address'           => Schema::text( 'Without such a page: the first part of the address of every tour. Links with the old one stop working.', 100 ),
