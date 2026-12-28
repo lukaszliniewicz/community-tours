@@ -20,15 +20,17 @@ class Community_Tour_MCP_Connect_Adapter {
     public const RESOURCE = 'community-tours';
     public const ROUTE = '/community-tour-mcp/v1/mcp';
     private const PROFILE = 'full';
-    /** Whether a client asks for it at first. It asks for the others when a tool needs them. */
+    /** What somebody agrees to on the page where they sign in. */
     private const SCOPES = array(
-        'read'          => true,
-        'stories.read'  => true,
-        'write'         => true,
-        'stories.write' => true,
-        'sharing.write' => false,
-        'admin'         => false,
+        'read'          => 'See the tours that you can see: programme, photos, saved places and who takes part',
+        'stories.read'  => 'Read the stories in these tours, and your drafts',
+        'write'         => 'Change the tours that you can edit, create new ones if you may, and set your saved places and notifications',
+        'stories.write' => 'Write, change and delete stories in your name, and announcements for tours that you organise',
+        'sharing.write' => 'Change who can see and edit your tours, and make links to share them',
+        'admin'         => 'Do what only administrators can do: change the settings and the help page, and delete tours',
     );
+    /** A client asks for these at first, and for the others when a tool needs them. */
+    private const FIRST_SCOPES = array( 'read', 'stories.read', 'write', 'stories.write' );
 
     /** The running WordPress MCP Connect while it answers for the current request, and whom it signed in. */
     private static $runtime = null;
@@ -69,10 +71,12 @@ class Community_Tour_MCP_Connect_Adapter {
             self::ROUTE,
             'local',
             array_map( array( self::class, 'scope' ), array_keys( self::SCOPES ) ),
-            array_map( array( self::class, 'scope' ), array_keys( array_filter( self::SCOPES ) ) ),
+            array_map( array( self::class, 'scope' ), self::FIRST_SCOPES ),
             $operations,
             array( self::class, 'is_member' ),
-            static fn( int $user_id, string $scope ): bool => self::is_member( $user_id ) && ( self::scope( 'admin' ) !== $scope || user_can( $user_id, 'manage_options' ) )
+            static fn( int $user_id, string $scope ): bool => self::is_member( $user_id ) && ( self::scope( 'admin' ) !== $scope || user_can( $user_id, 'manage_options' ) ),
+            // By position: versions of WordPress MCP Connect that do not know the names yet then leave them out.
+            array_combine( array_map( array( self::class, 'scope' ), array_keys( self::SCOPES ) ), self::SCOPES )
         ) );
     }
 

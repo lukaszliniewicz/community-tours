@@ -82,6 +82,9 @@ itinerary_same( array( 'community-tours', 'https://tours.test/wp-json' . MCP_ROU
 itinerary_same( array_keys( Community_Tour_MCP_Catalog::tools() ), array_keys( $resources[0]->operations ), 'with every tool' );
 $names = static fn( $scopes ) => array_map( static fn( $scope ) => substr( $scope, strlen( 'community-tours.' ) ), $scopes );
 itinerary_same( array( 'read', 'stories.read', 'stories.write', 'write' ), $names( $resources[0]->initialScopes ), 'sharing and administration are not asked for at first' );
+if ( property_exists( ResourceDefinitionV1::class, 'scopeLabels' ) ) {
+    itinerary_same( array(), array_diff( $resources[0]->scopes, array_keys( $resources[0]->scopeLabels ) ), 'each permission has a name in plain words' );
+}
 list( 'ben' => $ben ) = mcp_people( array( 'ben' ) );
 itinerary_same( array( 'read', 'sharing.write', 'stories.read', 'stories.write', 'write' ), $names( $resources[0]->eligibleScopes( $ben ) ), 'administration is offered to administrators only' );
 itinerary_same( array( true, false ), array( in_array( 'community-tours.admin', $resources[0]->eligibleScopes( 1 ), true ), $resources[0]->admits( 999 ) ), 'and nothing to somebody who does not exist' );
