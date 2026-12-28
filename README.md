@@ -6,6 +6,13 @@ day, and an album that the group fills with its own stories and photos.
 I wrote it for the study tours of the [IARF](https://iarf.net), where it has been in use since
 2026, and made it public so that other groups can run it on their own sites.
 
+<p>
+  <img src="docs/tour-desktop.webp" width="72%" alt="A tour on a computer: the map with numbered stops and the lines between them, and below it the days and the card of a stop">
+  <img src="docs/tour-phone.webp" width="22%" alt="The same tour on a phone, with the card of a stop on the map">
+</p>
+
+This is the example tour that you can add to a new site with one click.
+
 ## What it does
 
 - **Map and programme.** Days and stops with times, addresses, photos, documents and the way
@@ -35,7 +42,9 @@ You need WordPress 6.8 or later and PHP 8.2 or later with the GD and EXIF extens
 1. Download `community-tour-<version>.zip` from the
    [releases](https://github.com/lukaszliniewicz/community-tours/releases).
 2. In WordPress, go to **Plugins > Add New Plugin > Upload Plugin**, choose the file and
-   activate it.
+   activate it. The file has about 11 MB. If WordPress answers that it is too large, or that
+   "the link you followed has expired", the server accepts only smaller uploads: ask your host
+   to raise the limit, or unpack the file into `wp-content/plugins`. Updates are not affected.
 3. Under **Settings > Permalinks**, choose anything but "Plain".
 4. Open **Community Tours** in the menu and follow **Getting started**: one button makes the
    page with the list of tours, one lets people put the tours on their phones, and one adds an

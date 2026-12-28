@@ -26,6 +26,7 @@ composer --working-dir=wp/community-tour test
 ```
 
 `verify` runs the linter, the type checks, the tests, a build, and the tests of that build.
+In `wp/community-tour`, `composer lint` and `composer analyse` check the PHP without running it.
 Tests are found by name, so a new one needs no registration:
 
 - `frontend/tests/*.test.mjs` and `*.test.ts` run on the source,
@@ -54,7 +55,9 @@ know, so please mention new ones in the pull request.
   CodeRabbit writes a first review.
 - Add a test that fails without your change.
 - Keep a pull request to one subject, and describe what somebody using the tours will notice.
-- Texts that people see are in British English, short, and without technical terms.
+- Texts that people see are in British English, short, and without technical terms. They go
+  through `__()` or `_n()`, in PHP as well as in the app (`frontend/src/i18n.js`), as whole
+  sentences.
 - Everything here is under the [GPL, version 3 or later](LICENSE), and so is what you
   contribute. A new dependency needs a licence that fits.
 
