@@ -31,6 +31,7 @@ class Community_Tour_Tour_Controller {
         require_once plugin_dir_path( dirname( __FILE__ ) ) . 'services/class-tour-routing-service.php';
         require_once plugin_dir_path( dirname( __FILE__ ) ) . 'services/class-tour-route-line-service.php';
         require_once plugin_dir_path( dirname( __FILE__ ) ) . 'services/class-tour-transfer-service.php';
+        require_once plugin_dir_path( dirname( __FILE__ ) ) . 'services/class-example-tour-service.php';
         require_once plugin_dir_path( dirname( __FILE__ ) ) . 'services/class-tour-document-export-service.php';
         $this->service = new Community_Tour_Tour_Service();
         $this->itinerary_service = new Community_Tour_Tour_Itinerary_Service();
@@ -1338,9 +1339,31 @@ class Community_Tour_Tour_Controller {
         return $this->get_transfer_service()->export_tour( $request );
     }
 
+    /** With "example" instead of a file, the tour that comes with the plugin. */
     public function import_tour( $request ) {
-        return $this->get_transfer_service()->import_tour( $request );
+        $is_example = true === $request->get_param( 'example' );
+        if ( $is_example ) {
+            $request->set_body( (string) wp_json_encode( Community_Tour_Example_Tour_Service::as_export() ) );
+        }
+        $imported = $this->get_transfer_service()->import_tour( $request );
+        if ( ! $is_example || is_wp_error( $imported ) ) {
+            return $imported;
+        }
+
+        $tour_id = (int) $imported->get_data()['tour_id'];
+        $added = ( new Community_Tour_Example_Tour_Service( $this->get_upload_service() ) )->add_pictures( $tour_id );
+        if ( is_wp_error( $added ) ) {
+            $this->service->delete_tour( $tour_id );
+            return $added;
+        }
+        return rest_ensure_response(
+            array(
+                'notes' => array(),
+                'url'   => Community_Tour_Tour_Service::get_tour_url( $this->service->get_access_record( $tour_id ) ),
+            ) + $imported->get_data()
+        );
     }
+
     public function export_tour_document( $request ) {
         return $this->get_document_export_service()->export_tour_document(
             $request,
