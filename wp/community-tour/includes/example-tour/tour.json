@@ -20,7 +20,7 @@
 		{
 			"title": "Lucerne on foot",
 			"description": "<p>We meet at the station and take the old town slowly. Everything today is within walking distance.</p>",
-			"color": "bg-sky-700",
+			"color": "bg-sky-600",
 			"picture": "bridge",
 			"stops": [
 				{
@@ -29,7 +29,7 @@
 					"coords": [47.04958, 8.31112],
 					"start_time": "14:00",
 					"type": "transit",
-					"color": "bg-sky-700",
+					"color": "bg-sky-600",
 					"picture": "station",
 					"desc": "<p>Look for the organiser under the old stone arch on the square. It is all that is left of the station in the picture, whose dome burnt down in 1971.</p>",
 					"transit": {
@@ -47,7 +47,7 @@
 					"start_time": "14:30",
 					"end_time": "15:15",
 					"type": "landmark",
-					"color": "bg-amber-700",
+					"color": "bg-amber-600",
 					"picture": "bridge",
 					"wiki": "https://en.wikipedia.org/wiki/Kapellbr%C3%BCcke",
 					"desc": "<p>A covered wooden bridge from the 14th century, with painted panels under the roof. Most of it burnt in a single night in 1993. Look for the place where the dark old timber meets the new.</p>",
@@ -63,7 +63,7 @@
 					"start_time": "15:45",
 					"end_time": "16:15",
 					"type": "landmark",
-					"color": "bg-amber-700",
+					"color": "bg-amber-600",
 					"picture": "lion",
 					"wiki": "https://en.wikipedia.org/wiki/Lion_Monument",
 					"desc": "<p>Carved in memory of the Swiss Guards who died in Paris in 1792. Mark Twain called it the most mournful and moving piece of stone in the world.</p>",
@@ -78,7 +78,7 @@
 					"coords": [47.0547, 8.31231],
 					"start_time": "18:30",
 					"type": "meal",
-					"color": "bg-rose-700",
+					"color": "bg-rose-600",
 					"picture": "lake",
 					"desc": "<p>A table for everyone, a short round of introductions, and the plan for tomorrow. Tell the organiser beforehand what you do not eat.</p>"
 				},
@@ -88,7 +88,7 @@
 					"coords": [47.05595, 8.31935],
 					"start_time": "21:00",
 					"type": "accommodation",
-					"color": "bg-slate-700",
+					"color": "bg-slate-600",
 					"desc": "<p>We sleep here both nights. The hotel is invented: a real one would have its address, telephone number and dates here, ready for a taxi driver.</p>",
 					"nights": [0, 2]
 				}
@@ -97,7 +97,7 @@
 		{
 			"title": "Up the Rigi",
 			"description": "<p>By boat across the lake, by rack railway up the mountain, and back down before dark.</p>",
-			"color": "bg-emerald-700",
+			"color": "bg-emerald-600",
 			"picture": "kaltbad",
 			"stops": [
 				{
@@ -106,7 +106,7 @@
 					"coords": [47.05133, 8.31011],
 					"start_time": "09:15",
 					"type": "transit",
-					"color": "bg-sky-700",
+					"color": "bg-sky-600",
 					"desc": "<p>Be at the pier ten minutes early. The best seats are on the upper deck, on the left side.</p>",
 					"transit": {
 						"mode": "ferry",
@@ -136,7 +136,7 @@
 					"start_time": "10:15",
 					"end_time": "10:35",
 					"type": "landmark",
-					"color": "bg-amber-700",
+					"color": "bg-amber-600",
 					"picture": "vitznau",
 					"wiki": "https://en.wikipedia.org/wiki/Rigi_Railways",
 					"desc": "<p>The first mountain railway in Europe set off from here in 1871. The train leaves from the square beside the pier.</p>",
@@ -152,7 +152,7 @@
 					"start_time": "11:00",
 					"end_time": "13:00",
 					"type": "activity",
-					"color": "bg-emerald-700",
+					"color": "bg-emerald-600",
 					"picture": "kaltbad",
 					"desc": "<p>Two hours on a wide path with the lake far below. Whoever would rather sit in the sun can stay on the train and meet us at the top.</p>",
 					"transit": {
@@ -167,7 +167,7 @@
 					"start_time": "13:00",
 					"end_time": "16:00",
 					"type": "landmark",
-					"color": "bg-amber-700",
+					"color": "bg-amber-600",
 					"picture": "kulm",
 					"wiki": "https://en.wikipedia.org/wiki/Rigi",
 					"desc": "<p>Lunch, and a view that reaches the Black Forest on a clear day. Mark Twain came for the sunrise, slept through the day and admired the sunset by mistake.</p>",
@@ -181,7 +181,7 @@
 		{
 			"title": "Lake Uri",
 			"description": "<p>The southern arm of the lake, where the mountains come straight out of the water.</p>",
-			"color": "bg-indigo-700",
+			"color": "bg-indigo-600",
 			"picture": "chapel",
 			"stops": [
 				{
@@ -191,7 +191,7 @@
 					"start_time": "10:00",
 					"end_time": "11:00",
 					"type": "landmark",
-					"color": "bg-amber-700",
+					"color": "bg-amber-600",
 					"picture": "brunnen",
 					"wiki": "https://en.wikipedia.org/wiki/Brunnen",
 					"desc": "<p>In 1315 the three forest cantons renewed their alliance here. There is time for coffee before the boat.</p>",
@@ -217,7 +217,7 @@
 					"start_time": "11:45",
 					"end_time": "12:30",
 					"type": "landmark",
-					"color": "bg-amber-700",
+					"color": "bg-amber-600",
 					"picture": "chapel",
 					"wiki": "https://en.wikipedia.org/wiki/Tellskapelle",
 					"desc": "<p>William Tell is said to have leapt ashore here from the bailiff's boat, in a storm. The chapel dates from 1879 and is painted with scenes from the legend.</p>",
@@ -233,7 +233,7 @@
 					"start_time": "13:15",
 					"end_time": "14:00",
 					"type": "activity",
-					"color": "bg-emerald-700",
+					"color": "bg-emerald-600",
 					"picture": "axenstrasse",
 					"desc": "<p>The road was cut into the cliff in the 1860s. Today the cars go through tunnels and this part belongs to people on foot.</p>",
 					"transit": {
@@ -248,7 +248,7 @@
 					"start_time": "15:00",
 					"end_time": "16:00",
 					"type": "landmark",
-					"color": "bg-amber-700",
+					"color": "bg-amber-600",
 					"picture": "altdorf",
 					"desc": "<p>The statue has stood in the square since 1895. One last photo together, then a short bus ride to the station and home.</p>"
 				}
