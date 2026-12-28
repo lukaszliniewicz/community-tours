@@ -5,6 +5,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 require_once dirname( __DIR__ ) . '/mcp/class-mcp-endpoint.php';
 require_once dirname( __DIR__ ) . '/mcp/class-mcp-access.php';
+require_once __DIR__ . '/class-app-identity-service.php';
 require_once __DIR__ . '/class-tour-participant-service.php';
 
 /**
@@ -45,8 +46,8 @@ class Community_Tour_Tour_Admin_Settings_Service {
             'directory_page_id' => get_option('ct_directory_page_id', 0),
             'tour_base_slug' => get_option('ct_tour_base_slug', 'tour'),
             'pwa_enable' => get_option('ct_pwa_enable', 0),
-            'pwa_app_name' => get_option('ct_pwa_app_name', 'Community Tour'),
-            'pwa_short_name' => get_option('ct_pwa_short_name', 'Tour'),
+            'pwa_app_name' => Community_Tour_App_Identity_Service::name(),
+            'pwa_short_name' => Community_Tour_App_Identity_Service::short_name(),
             'pwa_theme_color' => get_option('ct_pwa_theme_color', '#000000'),
             'pwa_bg_color' => get_option('ct_pwa_bg_color', '#ffffff'),
             'pwa_icon_url' => get_option('ct_pwa_icon_url', ''),
@@ -59,11 +60,10 @@ class Community_Tour_Tour_Admin_Settings_Service {
             'directory_visibility' => get_option('ct_directory_visibility', 'public'),
             'tour_creators' => ( new Community_Tour_Tour_Participant_Service() )->get_tour_creators(),
             'new_story_email_digest_delay_minutes' => class_exists( 'Community_Tour_Notification_Service' ) ? Community_Tour_Notification_Service::get_new_story_email_delay_minutes() : 60,
-            'docs_page_id' => get_option('ct_docs_page_id', 0),
             'docs_page_url' => $docs_page_url,
-            'docs_heading' => get_option('ct_docs_heading', 'How to use the tours'),
-            'docs_intro' => get_option('ct_docs_intro', 'Clear guidance for people joining a tour and for people creating one, with screenshots and clips placed exactly where they help.')
-        ));
+            'docs_heading' => get_option( 'ct_docs_heading', Community_Tour_Docs_Service::DEFAULT_HEADING ),
+            'docs_intro' => get_option( 'ct_docs_intro', Community_Tour_Docs_Service::DEFAULT_INTRO )
+        ) + self::get_first_steps() );
     }
 
     /** Changes only the settings present in the request. */
@@ -74,8 +74,11 @@ class Community_Tour_Tour_Admin_Settings_Service {
             sanitize_text_field( $request->get_param( 'vapid_public_key' ) ?? $stored_keys[0] ),
             sanitize_text_field( $request->get_param( 'vapid_private_key' ) ?? $stored_keys[1] ),
         );
-        if ( $push_keys !== $stored_keys && array( '', '' ) !== $push_keys ) {
-            require_once __DIR__ . '/class-push-service.php';
+        require_once __DIR__ . '/class-push-service.php';
+        $is_app_enabled = (bool) ( $request->get_param( 'pwa_enable' ) ?? get_option( 'ct_pwa_enable', 0 ) );
+        if ( $is_app_enabled && array( '', '' ) === $push_keys ) {
+            $push_keys = Community_Tour_Push_Service::create_keys();
+        } elseif ( $push_keys !== $stored_keys && array( '', '' ) !== $push_keys ) {
             $valid = Community_Tour_Push_Service::validate_vapid( ...$push_keys );
             if ( is_wp_error( $valid ) ) {
                 return $valid;
@@ -84,6 +87,14 @@ class Community_Tour_Tour_Admin_Settings_Service {
 
         if ( $request->get_param( 'mcp_enable' ) && ! Community_Tour_MCP_Endpoint::is_installed() ) {
             return new WP_Error( 'mcp_unavailable', 'This copy of the plugin came without the MCP library, so assistants cannot be let in. Run composer install in its mcp folder first.', array( 'status' => 400 ) );
+        }
+
+        if ( $request->get_param( 'create_directory_page' ) ) {
+            $page_id = self::create_directory_page();
+            if ( is_wp_error( $page_id ) ) {
+                return $page_id;
+            }
+            $request->set_param( 'directory_page_id', $page_id );
         }
 
         $directory_page = null;
@@ -151,7 +162,33 @@ class Community_Tour_Tour_Admin_Settings_Service {
         return rest_ensure_response(array(
             'success' => true,
             'tour_base_slug' => $base_slug,
-            'docs_page_url' => home_url( '/' . $base_slug . '/help/' )
-        ));
+            'docs_page_url' => home_url( '/' . $base_slug . '/help/' ),
+            'directory_page_id' => (int) get_option( 'ct_directory_page_id', 0 ),
+            'vapid_public_key' => get_option( 'ct_vapid_public_key', '' ),
+        ) + self::get_first_steps() );
+    }
+
+    /** What the administrators' page needs to know to help with a new site. */
+    public static function get_first_steps() {
+        $page = get_post( (int) get_option( 'ct_directory_page_id', 0 ) ?: -1 );
+        return array(
+            'directory_page_url' => $page && 'publish' === $page->post_status ? get_permalink( $page ) : '',
+            'can_be_installed'   => (bool) get_option( 'ct_pwa_enable', 0 ),
+            'is_secure'          => wp_is_using_https() || in_array( wp_parse_url( home_url(), PHP_URL_HOST ), array( 'localhost', '127.0.0.1' ), true ),
+        );
+    }
+
+    /** @return int|WP_Error */
+    private static function create_directory_page() {
+        return wp_insert_post(
+            array(
+                'post_type'    => 'page',
+                'post_status'  => 'publish',
+                'post_title'   => __( 'Tours', 'community-tour' ),
+                // Wide, where the theme knows what that means, because the list is made of cards.
+                'post_content' => '<!-- wp:group {"align":"wide"} --><div class="wp-block-group alignwide"><!-- wp:shortcode -->[community_tour_directory]<!-- /wp:shortcode --></div><!-- /wp:group -->',
+            ),
+            true
+        );
     }
 }

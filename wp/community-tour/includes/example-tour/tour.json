@@ -31,12 +31,14 @@
 					"type": "transit",
 					"color": "bg-sky-700",
 					"picture": "station",
-					"caption": "Lucerne station and Mount Pilatus.",
 					"desc": "<p>Look for the organiser under the old stone arch on the square. It is all that is left of the station in the picture, whose dome burnt down in 1971.</p>",
 					"transit": {
 						"mode": "walk",
 						"duration": "5 min"
-					}
+					},
+					"more": [
+						"lake"
+					]
 				},
 				{
 					"title": "Chapel Bridge",
@@ -47,7 +49,6 @@
 					"type": "landmark",
 					"color": "bg-amber-700",
 					"picture": "bridge",
-					"caption": "The Chapel Bridge and its Water Tower.",
 					"wiki": "https://en.wikipedia.org/wiki/Kapellbr%C3%BCcke",
 					"desc": "<p>A covered wooden bridge from the 14th century, with painted panels under the roof. Most of it burnt in a single night in 1993. Look for the place where the dark old timber meets the new.</p>",
 					"transit": {
@@ -64,7 +65,6 @@
 					"type": "landmark",
 					"color": "bg-amber-700",
 					"picture": "lion",
-					"caption": "The dying lion, carved into the wall of a former quarry.",
 					"wiki": "https://en.wikipedia.org/wiki/Lion_Monument",
 					"desc": "<p>Carved in memory of the Swiss Guards who died in Paris in 1792. Mark Twain called it the most mournful and moving piece of stone in the world.</p>",
 					"transit": {
@@ -80,7 +80,6 @@
 					"type": "meal",
 					"color": "bg-rose-700",
 					"picture": "lake",
-					"caption": "Lucerne, the lake and the Alps.",
 					"desc": "<p>A table for everyone, a short round of introductions, and the plan for tomorrow. Tell the organiser beforehand what you do not eat.</p>"
 				},
 				{
@@ -128,8 +127,7 @@
 						[8.4822, 47.0092],
 						[8.48346, 47.00962]
 					],
-					"picture": "promenade",
-					"caption": "Steamers off the promenade, below the towers of the Hofkirche."
+					"picture": "promenade"
 				},
 				{
 					"title": "Vitznau and the rack railway",
@@ -140,7 +138,6 @@
 					"type": "landmark",
 					"color": "bg-amber-700",
 					"picture": "vitznau",
-					"caption": "Vitznau below the Rigi.",
 					"wiki": "https://en.wikipedia.org/wiki/Rigi_Railways",
 					"desc": "<p>The first mountain railway in Europe set off from here in 1871. The train leaves from the square beside the pier.</p>",
 					"transit": {
@@ -157,7 +154,6 @@
 					"type": "activity",
 					"color": "bg-emerald-700",
 					"picture": "kaltbad",
-					"caption": "Rigi Kaltbad and the Alps.",
 					"desc": "<p>Two hours on a wide path with the lake far below. Whoever would rather sit in the sun can stay on the train and meet us at the top.</p>",
 					"transit": {
 						"mode": "walk",
@@ -173,9 +169,12 @@
 					"type": "landmark",
 					"color": "bg-amber-700",
 					"picture": "kulm",
-					"caption": "The old hotel on the summit.",
 					"wiki": "https://en.wikipedia.org/wiki/Rigi",
-					"desc": "<p>Lunch, and a view that reaches the Black Forest on a clear day. Mark Twain came for the sunrise, slept through the day and admired the sunset by mistake.</p>"
+					"desc": "<p>Lunch, and a view that reaches the Black Forest on a clear day. Mark Twain came for the sunrise, slept through the day and admired the sunset by mistake.</p>",
+					"more": [
+						"kaltbad",
+						"vitznau"
+					]
 				}
 			]
 		},
@@ -194,7 +193,6 @@
 					"type": "landmark",
 					"color": "bg-amber-700",
 					"picture": "brunnen",
-					"caption": "Brunnen and the two peaks of the Mythen.",
 					"wiki": "https://en.wikipedia.org/wiki/Brunnen",
 					"desc": "<p>In 1315 the three forest cantons renewed their alliance here. There is time for coffee before the boat.</p>",
 					"transit": {
@@ -221,7 +219,6 @@
 					"type": "landmark",
 					"color": "bg-amber-700",
 					"picture": "chapel",
-					"caption": "Tell's Chapel on a rough day.",
 					"wiki": "https://en.wikipedia.org/wiki/Tellskapelle",
 					"desc": "<p>William Tell is said to have leapt ashore here from the bailiff's boat, in a storm. The chapel dates from 1879 and is painted with scenes from the legend.</p>",
 					"transit": {
@@ -238,7 +235,6 @@
 					"type": "activity",
 					"color": "bg-emerald-700",
 					"picture": "axenstrasse",
-					"caption": "The road through the rock.",
 					"desc": "<p>The road was cut into the cliff in the 1860s. Today the cars go through tunnels and this part belongs to people on foot.</p>",
 					"transit": {
 						"mode": "bus",
@@ -254,7 +250,6 @@
 					"type": "landmark",
 					"color": "bg-amber-700",
 					"picture": "altdorf",
-					"caption": "William Tell and his son in Altdorf.",
 					"desc": "<p>The statue has stood in the square since 1895. One last photo together, then a short bus ride to the station and home.</p>"
 				}
 			]
@@ -275,6 +270,20 @@
 			"picture": "vitznau"
 		}
 	],
+	"captions": {
+		"station": "Lucerne station and Mount Pilatus.",
+		"bridge": "The Chapel Bridge and its Water Tower.",
+		"lion": "The dying lion, carved into the wall of a former quarry.",
+		"promenade": "Steamers off the promenade, below the towers of the Hofkirche.",
+		"vitznau": "Vitznau below the Rigi.",
+		"kulm": "The old hotel on the summit.",
+		"kaltbad": "Rigi Kaltbad and the Alps.",
+		"brunnen": "Brunnen and the two peaks of the Mythen.",
+		"axenstrasse": "The road through the rock.",
+		"chapel": "Tell's Chapel on a rough day.",
+		"altdorf": "William Tell and his son in Altdorf.",
+		"lake": "Lucerne, the lake and the Alps."
+	},
 	"credit": "Photochrom print, about 1890 to 1900. <a href=\"https://lccn.loc.gov/{number}\">Library of Congress</a>, public domain.",
 	"numbers": {
 		"station": "2001703041",

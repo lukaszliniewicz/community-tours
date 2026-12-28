@@ -17,25 +17,6 @@ function reset_site( $posts, $options = array() ) {
     $GLOBALS['writes']  = array();
 }
 
-// Someone else's /help and /docs pages are not adopted or edited.
-reset_site( array(
-    array( 'ID' => 1, 'post_name' => 'help', 'post_content' => 'Ours', 'post_status' => 'draft' ),
-    array( 'ID' => 2, 'post_name' => 'docs', 'post_title' => 'Docs', 'post_content' => 'Also ours' ),
-) );
-check( 0 === $page_service::create_or_assign_docs_page() && array() === $writes, 'existing pages are left alone' );
-check( 0 === $page_service::create_or_assign_docs_page() && array() === $writes, 'also on later requests' );
-
-// A new site gets one page, once; deleting it does not bring it back.
-reset_site( array( array( 'ID' => 2, 'post_name' => 'docs' ) ) );
-$id = $page_service::create_or_assign_docs_page();
-check( $id > 0 && array( 'insert' ) === $writes, 'a new site gets a Help page' );
-unset( $posts[ $id ] );
-check( 0 === $page_service::create_or_assign_docs_page() && array( 'insert' ) === $writes, 'a deleted Help page stays deleted' );
-
-// A page assigned on an existing site stays assigned, whatever its slug or parent.
-reset_site( array( array( 'ID' => 9, 'post_name' => 'handbook', 'post_title' => 'Docs', 'post_parent' => 3, 'post_content' => 'Text' ) ), array( 'ct_docs_page_id' => 9, 'ct_directory_page_id' => 0 ) );
-check( 9 === $page_service::create_or_assign_docs_page() && array() === $writes, 'the assigned page is used and not rewritten' );
-
 // The help address follows the page status.
 function route( $status, $password = '' ) {
     reset_site( array( array( 'ID' => 9, 'post_name' => 'help', 'post_status' => $status, 'post_password' => $password ) ), array( 'ct_docs_page_id' => 9 ) );
@@ -86,6 +67,11 @@ check( end_request_after_stale_flush(), 'so does storing the slug for the first 
 
 $response = $settings->update_settings( new WP_REST_Request( array( 'directory_page_id' => 0, 'tour_base_slug' => 'Road Trips' ) ) );
 check( 'road-trips' === $response->data['tour_base_slug'], 'a custom slug is cleaned and stored' );
+$response = $settings->update_settings( new WP_REST_Request( array( 'create_directory_page' => true ) ) );
+$page = $posts[ $response->data['directory_page_id'] ];
+check( 'Tours' === $page->post_title && str_contains( $page->post_content, '[community_tour_directory]' ), 'a page for the list is made on request' );
+check( $page->post_name === $options['ct_tour_base_slug'], 'and gives the tours their address' );
+$settings->update_settings( new WP_REST_Request( array( 'directory_page_id' => 0, 'tour_base_slug' => 'Road Trips' ) ) );
 $error = $settings->update_settings( new WP_REST_Request( array( 'directory_page_id' => 99 ) ) );
 check( is_wp_error( $error ) && 'road-trips' === $options['ct_tour_base_slug'], 'a missing directory page is refused' );
 

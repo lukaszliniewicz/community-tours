@@ -23,40 +23,9 @@ class Community_Tour_Docs_Markdown_Service {
         return array( 'tour', max( 0, (int) $tour_id ) );
     }
 
+    /** What the help says until an administrator writes something else. */
     public function default_markdown() {
-        return "# Viewer / Participant
-
-## Open a tour
-Choose a tour from the list. The map shows the route, and \"Day by day\" shows the stops of each day.
-
-{{media:viewer-tour-catalogue}}
-
-## Find your way in a tour
-Tap a stop on the map, then \"Open stop\", to read about it, see photos, and find out what comes next. Everything else is in the menu: the itinerary, accommodation, stories, documents, and logging in and out.
-
-{{media:viewer-map-timeline}}
-
-## Add stories and photos
-Log in first. \"Add story\" takes a text with a few photos. \"Add many photos\" sorts a whole day of photos by the place where they were taken. You find your own stories, bookmarks and drafts in the menu, under \"My stories and bookmarks\".
-
-{{media:viewer-share-story}}
-
-# Creator / Admin
-
-## Create a tour
-Start in the Community Tours dashboard, create a tour and press \"Open Creator\". Add days, stops, photos and the travel between the stops. Later you can also open it from the tour itself, with \"Edit this tour\" in the menu.
-
-{{media:creator-create-tour}}
-
-## Shape the experience
-Under \"Settings\" you choose who can see the tour, who can add stories, how it opens and what the map looks like.
-
-{{media:creator-settings}}
-
-## Publish and improve
-Preview the public tour, invite participants, and keep improving the help text, images, clips, and tour stops over time.
-
-{{media:creator-publish}}";
+        return trim( (string) file_get_contents( dirname( __DIR__ ) . '/default-help.md' ) );
     }
 
     private function clean_placeholder_meta_value( $value ) {

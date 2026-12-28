@@ -148,10 +148,8 @@ if ( get_option( 'ct_pwa_enable', 0 ) && $can_view ) {
         <meta name="theme-color" content="<?php echo esc_attr( get_option('ct_pwa_theme_color', '#000000') ); ?>">
         <meta name="apple-mobile-web-app-capable" content="yes">
         <meta name="apple-mobile-web-app-status-bar-style" content="default">
-        <meta name="apple-mobile-web-app-title" content="<?php echo esc_attr( get_option('ct_pwa_short_name', 'Tour') ); ?>">
-        <?php $pwa_icon = get_option('ct_pwa_icon_url', ''); if ( $pwa_icon ) : ?>
-            <link rel="apple-touch-icon" href="<?php echo esc_url( $pwa_icon ); ?>">
-        <?php endif; ?>
+        <meta name="apple-mobile-web-app-title" content="<?php echo esc_attr( Community_Tour_App_Identity_Service::short_name() ); ?>">
+        <link rel="apple-touch-icon" href="<?php echo esc_url( Community_Tour_App_Identity_Service::icon_url() ); ?>">
     <?php endif; ?>
 
     <!-- Asked for once more if the connection breaks, because nothing can be used without it. -->

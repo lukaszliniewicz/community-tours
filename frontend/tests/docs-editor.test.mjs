@@ -1,4 +1,4 @@
-// Runs the real DocsEditor and AdminDashboard against a scripted server, with a
+// Runs the real DocsEditor and the hook with the site settings against a scripted server, with a
 // few lines standing in for React: enough to run state and effects and to look
 // at the elements a component returns.
 import assert from 'node:assert/strict';
@@ -148,37 +148,41 @@ test('a stale save keeps the typed text and sends the loaded revision', async ()
   assert.ok(button(tree, 'Save mine over it'));
 });
 
-test('settings cannot be saved before they load, and only changes are sent', async () => {
-  const AdminDashboard = await load('AdminDashboard.jsx');
+test('settings can only be changed once they have loaded, and only changes are sent', async () => {
+  const useSiteSettings = await load('useSiteSettings.js');
   let fail = true;
   const sent = [];
   globalThis.server = {
     get: async (endpoint) => {
       if (fail) throw new Error('Offline');
-      return endpoint === 'settings' ? { stadia_server_api_key: 'secret', tour_base_slug: 'trips' } : [];
+      return endpoint === 'settings' ? { stadia_server_api_key: 'secret', tour_base_slug: 'trips', docs_heading: 'Help' } : [];
     },
     post: async (_endpoint, body) => {
       sent.push(body);
-      return {};
+      return { success: true, tour_base_slug: body.create_directory_page ? 'tours' : body.tour_base_slug ?? 'journeys' };
     },
   };
-  const render = mount(AdminDashboard);
-  button(await render(), 'Global App Settings').props.onClick();
-  let tree = await render();
-  assert.equal(find(tree, (node) => node.type === 'form').length, 0);
+  const render = mount(useSiteSettings);
+  (await render()).load();
+  let settings = await render();
+  assert.deepEqual([settings.draft, settings.error], [null, 'Offline']);
 
   fail = false;
-  button(tree, 'Try again').props.onClick();
-  tree = await render();
-  find(tree, (node) => node.type === 'input' && node.props.value === 'trips')[0].props.onChange({ target: { value: 'journeys' } });
-  find(await render(), (node) => node.type === 'form')[0].props.onSubmit({ preventDefault() {} });
+  settings.load();
+  (await render()).change({ tour_base_slug: 'journeys' });
+  (await render()).save();
   await render();
   assert.deepEqual(sent, [{ tour_base_slug: 'journeys' }]);
 
-  find(await render(), (node) => node.props?.people)[0].props.onChange([{ id: 7, name: 'Anna' }]);
-  find(await render(), (node) => node.type === 'form')[0].props.onSubmit({ preventDefault() {} });
+  (await render()).change({ tour_creators: [{ id: 7, name: 'Anna' }] });
+  (await render()).save();
   await render();
   assert.deepEqual(sent[1], { tour_creators: [7] }, 'people go to the server as numbers');
+
+  (await render()).change({ docs_heading: 'Typed' });
+  (await render()).save({ create_directory_page: true });
+  settings = await render();
+  assert.deepEqual([settings.draft.tour_base_slug, settings.draft.docs_heading, settings.saved.docs_heading], ['tours', 'Typed', 'Help'], 'a button that saves at once keeps what was typed elsewhere');
 });
 
 test('placeholder ids and quoted captions are read as the server reads them', () => {

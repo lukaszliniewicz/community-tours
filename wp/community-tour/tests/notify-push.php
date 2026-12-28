@@ -24,6 +24,7 @@ function key_pair() {
 list( $vapid_public, $vapid_private ) = key_pair();
 list( $browser_key ) = key_pair();
 $secret = encode( random_bytes( 16 ) );
+check( true === Community_Tour_Push_Service::validate_vapid( ...Community_Tour_Push_Service::create_keys() ), 'the server can make a pair of keys itself' );
 
 $sent = array();
 $answers = new MockHandler();

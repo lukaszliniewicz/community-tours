@@ -588,7 +588,7 @@ export default function DocsEditor({ scope = 'global', tourId = 0, title = 'Help
                         onChange={e => setMarkdown(e.target.value)}
                         spellCheck={false}
                         className="h-[560px] w-full resize-y rounded-xl border border-slate-200 bg-slate-950 px-4 py-4 font-mono text-sm leading-6 text-slate-50 outline-none focus:ring-2 focus:ring-indigo-500"
-                        placeholder={`# Viewer / Participant\n\nWrite clear steps here with [a helpful link](${helpPageUrl}).\n\n> [!TIP]\n> Keep each step short and concrete.\n\n{{media:intro-map | caption="Tap a stop to open details." | alt="Map with a stop card open"}}`}
+                        placeholder={`# For travellers\n\nWrite clear steps here with [a helpful link](${helpPageUrl}).\n\n> [!TIP]\n> Keep each step short and concrete.\n\n{{media:intro-map | caption="Tap a stop to open details." | alt="Map with a stop card open"}}`}
                     />
                 </section>
 

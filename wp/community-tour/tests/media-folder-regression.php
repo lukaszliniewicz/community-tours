@@ -66,6 +66,22 @@ $path = Community_Tour_Media_Storage::source_path_for_row( ct_media_row( $photo[
 ct_assert( 0 === strpos( $path, $beside . '/' ), 'photos go there' );
 ct_assert( $beside === ct_private_root(), 'and later requests agree' );
 
+// The default folder is there, but somebody else's: a command that ran as root made it.
+$reset();
+mkdir( $default, 0555, true );
+if ( ! is_writable( $default ) ) {
+    ct_assert( true === Community_Tour_Media_Storage::check_storage() && $default !== ct_private_root(), 'another folder is used instead' );
+    $photo = ct_add_photo( 1, 10 );
+    ct_assert( 0 === strpos( Community_Tour_Media_Storage::source_path_for_row( ct_media_row( $photo['media_id'] ) ), ct_private_root() . '/' ), 'photos go there as well' );
+}
+chmod( $default, 0755 );
+$reset();
+$block( $default );
+Community_Tour_Media_Storage::check_storage();
+$beside = ct_private_root();
+$photo = ct_add_photo( 1, 10 );
+$path = Community_Tour_Media_Storage::source_path_for_row( ct_media_row( $photo['media_id'] ) );
+
 // An administrator sets a folder afterwards.
 $chosen = $root . '/chosen';
 $use_chosen = false;

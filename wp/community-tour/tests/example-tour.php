@@ -24,10 +24,10 @@ $example = json_decode( (string) file_get_contents( dirname( __DIR__ ) . '/inclu
 foreach ( array_merge( ...array_column( $example['days'], 'stops' ) ) as $index => $expected ) {
     $stop = $stops[ $index ];
     itinerary_same( array( $expected['title'], $expected['type'], $expected['location'], $expected['coords'] ), array( $stop['title'], $stop['type'], $stop['location'], $stop['coords'] ), 'in its order and place' );
-    itinerary_same( isset( $expected['picture'] ) ? 1 : 0, count( $stop['media'] ), "{$expected['title']} has its picture" );
-    if ( isset( $expected['picture'] ) ) {
-        itinerary_same( $expected['caption'], $stop['media'][0]['caption'], 'with its caption' );
-        itinerary_assert( str_contains( $stop['media'][0]['attribution'], "lccn.loc.gov/{$example['numbers'][ $expected['picture'] ]}" ), 'and where it comes from' );
+    itinerary_same( isset( $expected['picture'] ), str_contains( $stop['image'], '/media/' ), "{$expected['title']} has its picture" );
+    foreach ( $expected['more'] ?? array() as $number => $name ) {
+        itinerary_same( $example['captions'][ $name ], $stop['media'][ $number ]['caption'], 'and more of them, with captions' );
+        itinerary_assert( str_contains( $stop['media'][ $number ]['attribution'], "lccn.loc.gov/{$example['numbers'][ $name ]}" ), 'and where they come from' );
     }
 }
 itinerary_same( '12', itinerary_value( "SELECT COUNT(*) FROM {$prefix}ct_media WHERE tour_id = %d", $tour_id ), 'each picture is stored once' );

@@ -151,6 +151,8 @@ function apply_filters( $hook, $value ) {
     }
     return $value;
 }
+function get_site_icon_url( $size = 512 ) { return ''; }
+function plugins_url( $path, $file ) { return 'https://example.test/wp-content/plugins/community-tour/' . $path; }
 function home_url( $path = '' ) { return 'https://example.test' . $path; }
 function admin_url( $path = '' ) { return 'https://example.test/wp-admin/' . $path; }
 function add_query_arg( $args, $url ) { return $url . ( str_contains( $url, '?' ) ? '&' : '?' ) . http_build_query( $args ); }

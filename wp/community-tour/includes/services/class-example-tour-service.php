@@ -77,34 +77,33 @@ final class Community_Tour_Example_Tour_Service {
                 wp_delete_file( $file );
                 return $picture ?? new WP_Error( 'example_picture_failed', 'The pictures of the example tour could not be saved.', array( 'status' => 500 ) );
             }
-            $pictures[ $name ] = array( 'media_id' => (int) $picture['media_id'], 'url' => $picture['url'], 'attribution' => $credit( $name ) );
+            $pictures[ $name ] = array(
+                'media_id'    => (int) $picture['media_id'],
+                'url'         => $picture['url'],
+                'caption'     => $example['captions'][ $name ],
+                'attribution' => $credit( $name ),
+            );
         }
 
+        $cover = fn( $row ) => $this->upload_service->canonicalize_image_url_list( $pictures[ $row['picture'] ]['url'] ?? '', $tour_id, true );
+        $gallery = fn( $names ) => wp_json_encode( array_map( fn( $name ) => $this->upload_service->canonicalize_media_item_for_storage( $pictures[ $name ], $tour_id, true ), $names ) );
         return Community_Tour_Tour_Write_Service::change_tour(
             $tour_id,
             null,
-            function() use ( $tour_id, $example, $pictures ) {
+            static function() use ( $tour_id, $example, $cover, $gallery ) {
                 Community_Tour_Tour_Write_Service::update( 'ct_tours', $tour_id, array( 'name' => $example['name'], 'slug' => 'example-tour-' . $tour_id ), 'The tour' );
-                $media = fn( $row ) => isset( $row['picture'] )
-                    ? array( 'media' => wp_json_encode( array( $this->upload_service->canonicalize_media_item_for_storage( $pictures[ $row['picture'] ] + array( 'caption' => $row['caption'] ?? '' ), $tour_id, true ) ) ) )
-                    : array();
                 $days = self::ids( 'ct_tour_days', $tour_id );
                 $stops = self::ids( 'ct_tour_stops', $tour_id );
                 $stories = self::ids( 'ct_stories', $tour_id );
                 foreach ( $example['days'] as $day ) {
-                    Community_Tour_Tour_Write_Service::update( 'ct_tour_days', array_shift( $days ), array( 'image_url' => $this->upload_service->canonicalize_image_url_list( $pictures[ $day['picture'] ]['url'], $tour_id, true ) ), 'A day' );
+                    Community_Tour_Tour_Write_Service::update( 'ct_tour_days', array_shift( $days ), array( 'image_url' => $cover( $day ) ), 'A day' );
                     foreach ( $day['stops'] as $stop ) {
-                        $stop_id = array_shift( $stops );
-                        if ( $media( $stop ) ) {
-                            Community_Tour_Tour_Write_Service::update( 'ct_tour_stops', $stop_id, $media( $stop ), 'A stop' );
-                        }
+                        $images = array( 'image_url' => $cover( $stop + array( 'picture' => '' ) ), 'media' => $gallery( $stop['more'] ?? array() ) );
+                        Community_Tour_Tour_Write_Service::update( 'ct_tour_stops', array_shift( $stops ), $images, 'A stop' );
                     }
                 }
                 foreach ( $example['stories'] as $story ) {
-                    $story_id = array_shift( $stories );
-                    if ( $media( $story ) ) {
-                        Community_Tour_Tour_Write_Service::update( 'ct_stories', $story_id, $media( $story ), 'A story' );
-                    }
+                    Community_Tour_Tour_Write_Service::update( 'ct_stories', array_shift( $stories ), array( 'media' => $gallery( (array) ( $story['picture'] ?? array() ) ) ), 'A story' );
                 }
             }
         );

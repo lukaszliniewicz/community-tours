@@ -1,0 +1,83 @@
+import { useCallback, useState } from 'react';
+import { apiGet, apiPost } from '../../api/client';
+import { useToast } from '../../context/ToastContext';
+
+const asNumber = (value) => parseInt(value, 10) || 0;
+
+/** Saves settings and tells the rest of the page, which got its data when it was loaded. */
+export async function saveSettings(values) {
+    const { success: _success, ...answer } = await apiPost('settings', values) || {};
+    const pageData = window.communityTourAdminData;
+    if (pageData) {
+        pageData.firstSteps = answer;
+        pageData.baseSlug = answer.tour_base_slug;
+        pageData.docsPageUrl = answer.docs_page_url;
+    }
+    return answer;
+}
+
+/**
+ * The settings of the whole website: as the server has them, and as they stand in the form. They
+ * live above the tabs, so that looking at the tours does not lose what was typed.
+ */
+export default function useSiteSettings() {
+    const { addToast } = useToast();
+    // Both are null until the settings have been read.
+    const [saved, setSaved] = useState(null);
+    const [draft, setDraft] = useState(null);
+    const [pages, setPages] = useState([]);
+    const [error, setError] = useState('');
+    const [isSaving, setIsSaving] = useState(false);
+
+    const load = useCallback(async () => {
+        setError('');
+        try {
+            const [data, wpPages] = await Promise.all([apiGet('settings'), apiGet('wp-pages')]);
+            if (!data) throw new Error('The server sent no settings.');
+            const loaded = {
+                ...data,
+                directory_page_id: asNumber(data.directory_page_id),
+                pwa_enable: asNumber(data.pwa_enable),
+                mcp_enable: asNumber(data.mcp_enable),
+                new_story_email_digest_delay_minutes: asNumber(data.new_story_email_digest_delay_minutes)
+            };
+            setPages(wpPages || []);
+            setSaved(loaded);
+            setDraft(loaded);
+        } catch (failure) {
+            console.error(failure);
+            setError(failure.message || 'The server could not be reached.');
+        }
+    }, []);
+
+    const change = (values) => setDraft(current => ({ ...current, ...values }));
+
+    /** Saves the given values, or everything that differs from what the server has. */
+    const save = async (values = null) => {
+        const changes = values || Object.fromEntries(Object.entries(draft).filter(([key, value]) => value !== saved[key]));
+        if (!Object.keys(changes).length) {
+            addToast('Nothing has changed.', 'info');
+            return;
+        }
+        setIsSaving(true);
+        try {
+            const answer = await saveSettings(changes.tour_creators
+                ? { ...changes, tour_creators: changes.tour_creators.map(person => person.id) }
+                : changes);
+            const { create_directory_page: isPageNew, ...stored } = changes;
+            const known = { ...stored, ...answer };
+            // What was typed into the other fields is still waiting to be saved.
+            const news = Object.fromEntries(Object.entries(known).filter(([key, value]) => value !== saved[key]));
+            setSaved(current => ({ ...current, ...known }));
+            setDraft(current => ({ ...current, ...news }));
+            if (isPageNew) setPages(await apiGet('wp-pages') || []);
+            addToast('Saved.', 'success');
+        } catch (failure) {
+            console.error(failure);
+            addToast(`Nothing was saved. ${failure.message}`, 'error');
+        }
+        setIsSaving(false);
+    };
+
+    return { change, draft, error, isSaving, load, pages, save, saved };
+}

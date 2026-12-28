@@ -20,7 +20,7 @@ function slot( $document, $id ) {
 
 // Reading writes nothing.
 $document = call_route( 'GET', '/docs' );
-check( str_contains( $document['markdown'], '{{media:viewer-tour-catalogue}}' ), 'the default guide is offered' );
+check( str_contains( $document['markdown'], '# For organisers' ), 'the default guide is offered' );
 check( 0 === $wpdb->changes, 'GET /docs does not write to the database' );
 check( isset( call_route( 'GET', '/docs/public' )['parts'][0]['markdown'] ), 'GET /docs/public works' );
 

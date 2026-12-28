@@ -37,13 +37,17 @@ You need WordPress 6.8 or later and PHP 8.2 or later with the GD and EXIF extens
 2. In WordPress, go to **Plugins > Add New Plugin > Upload Plugin**, choose the file and
    activate it.
 3. Under **Settings > Permalinks**, choose anything but "Plain".
-4. Open **Community Tours** in the menu and create your first tour.
+4. Open **Community Tours** in the menu. It makes the page with the list of tours, lets
+   people put the tours on their phones, and adds an example to look around in: three days on
+   Lake Lucerne.
 
 ### Settings worth knowing
 
-- **Pages.** Tours open under `/tour/`, which you can change. `[community_tour_directory]`
-  puts the list of tours on a page, `[community_tour id="3"]` a single tour, and
-  `[community_tour_docs]` the help page.
+- **Pages.** Tours open below the page with the list, for example under `/tours/`, and the
+  help for travellers under `/tours/help/`. `[community_tour_directory]` puts the list on a
+  page, `[community_tour id="3"]` a single tour, and `[community_tour_docs]` the help.
+- **Help.** There is a complete guide for travellers and organisers. You can change it, and
+  add to it for a single tour.
 - **The folder for photos.** Originals are kept outside the public website, in a folder that
   PHP can write to. To choose it, set `COMMUNITY_TOUR_PRIVATE_MEDIA_DIR` in `wp-config.php`.
   The dashboard and Site Health say when it cannot be used.

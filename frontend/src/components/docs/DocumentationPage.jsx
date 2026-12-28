@@ -564,7 +564,7 @@ export default function DocumentationPage({ initialTourId = 0 }) {
     const parts = data?.parts || [];
     const shownTrack = tracks.includes(activeTrack) ? activeTrack : tracks[0];
     const docsHeading = data?.settings?.heading || 'How to use the tours';
-    const docsIntro = data?.settings?.intro || 'Clear guidance for people joining a tour and for people creating one, with screenshots and clips placed exactly where they help.';
+    const docsIntro = data?.settings?.intro || 'For the people who travel, and for those who plan it.';
 
     if (loading) {
         return (

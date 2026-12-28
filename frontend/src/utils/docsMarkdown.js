@@ -80,6 +80,7 @@ export const extractMediaPlaceholders = (markdown = '') => {
 export const extractMediaIds = (markdown = '') => extractMediaPlaceholders(markdown).map(item => item.id);
 
 // "Contact the organisers" is for everybody; only "For organisers" is a part of its own.
+const TRACK_TITLES = { viewer: 'For travellers', creator: 'For organisers' };
 const classifyTrack = (heading = '') => {
     const text = heading.trim().toLowerCase();
     if (/viewer|participant|^for travellers/.test(text)) return 'viewer';
@@ -184,7 +185,7 @@ export const parseDocsMarkdown = (markdown = '', options = {}) => {
             if (level === 1) {
                 currentTrack = classifyTrack(text);
                 if (currentTrack !== 'all' && !tracks.some(t => t.id === currentTrack)) {
-                    tracks.push({ id: currentTrack, title: currentTrack === 'viewer' ? 'Viewer / Participant' : 'Creator / Admin' });
+                    tracks.push({ id: currentTrack, title: TRACK_TITLES[currentTrack] });
                 }
             }
             const block = { type: 'heading', level, text, id, track: currentTrack };
@@ -283,7 +284,7 @@ export const parseDocsMarkdown = (markdown = '', options = {}) => {
     pushCallout();
 
     if (!tracks.length) {
-        tracks.push({ id: 'viewer', title: 'Viewer / Participant' }, { id: 'creator', title: 'Creator / Admin' });
+        tracks.push(...Object.entries(TRACK_TITLES).map(([id, title]) => ({ id, title })));
     }
 
     return { blocks, toc, tracks };

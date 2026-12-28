@@ -25,7 +25,7 @@ class Community_Tour_Protected_Local_Media_Storage implements Community_Tour_Med
     public static function resolve_root() {
         $default = self::default_root();
         $root = self::configured_root();
-        if ( $root === $default && ! @is_dir( $default ) ) {
+        if ( $root === $default && ! ( @is_dir( $default ) && is_writable( $default ) ) ) {
             $fallback = self::fallback();
             return $fallback['path'] ?? $default;
         }
@@ -52,7 +52,7 @@ class Community_Tour_Protected_Local_Media_Storage implements Community_Tour_Med
     }
 
     /**
-     * The folder chosen when the default one could not be created.
+     * The folder chosen when the default one could not be used.
      *
      * @return array Empty, or array( 'path', 'reachable' ), where 'reachable'
      *               is true, false, or null when it could not be tested.
@@ -98,6 +98,10 @@ class Community_Tour_Protected_Local_Media_Storage implements Community_Tour_Med
 
         $real_root = realpath( $this->root );
         if ( ! $real_root || ! is_writable( $real_root ) ) {
+            // For example made by a command that ran as another user of the server.
+            if ( $this->root === self::default_root() && true === $this->use_fallback() ) {
+                return true;
+            }
             return self::root_error( 'private_media_root_unwritable', $this->root, 'cannot be written to' );
         }
         if ( ! $is_fallback && self::is_inside_web_root( $real_root ) ) {
@@ -143,9 +147,9 @@ class Community_Tour_Protected_Local_Media_Storage implements Community_Tour_Med
     }
 
     /**
-     * Choose another folder when the default one cannot be created, which is
+     * Choose another folder when the default one cannot be used, which is
      * usual on shared hosting. Never done once protected files exist: then the
-     * default folder is missing for another reason, and they must be found.
+     * default folder fails for another reason, and they must be found.
      */
     private function use_fallback() {
         // Two uploads at once must agree on the same folder.
