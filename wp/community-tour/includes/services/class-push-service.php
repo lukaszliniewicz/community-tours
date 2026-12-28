@@ -237,9 +237,11 @@ class Community_Tour_Push_Service {
             try {
                 $report = $webPush->sendOneNotification(
                     Subscription::create( array(
-                        'endpoint'  => $endpoint,
-                        'publicKey' => $sub->keys_p256dh,
-                        'authToken' => $sub->keys_auth,
+                        'endpoint'        => $endpoint,
+                        'publicKey'       => $sub->keys_p256dh,
+                        'authToken'       => $sub->keys_auth,
+                        // The one that every browser has to know (RFC 8291). The library still starts from an older draft.
+                        'contentEncoding' => 'aes128gcm',
                     ) ),
                     $payload
                 );
