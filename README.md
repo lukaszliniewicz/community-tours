@@ -103,6 +103,8 @@ was read.
 | `wp/community-tour/` | the plugin: REST API, services, templates and tests |
 | `wp/community-tour/mcp/` | the library for AI assistants, with its own Composer file |
 
+In `wp/community-tour/`, `composer lint` and `composer analyse` check the PHP.
+
 [CONTRIBUTING.md](CONTRIBUTING.md) says how to set it up, test it and send a change. Please
 report security problems as described in [SECURITY.md](SECURITY.md).
 

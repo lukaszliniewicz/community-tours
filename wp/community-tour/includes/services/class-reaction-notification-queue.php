@@ -144,9 +144,13 @@ class Community_Tour_Reaction_Notification_Queue {
 
     private function like_texts( $name, $context ) {
         return array(
+            /* translators: %s: name of a person */
             'heading' => sprintf( __( '%s liked your story', 'community-tour' ), $name ),
+            /* translators: 1: name of a person, 2: name of a tour */
             'body'    => sprintf( __( '%1$s liked your story on %2$s.', 'community-tour' ), $name, $context['tour']->name ),
+            /* translators: %s: name of a person */
             'subject' => sprintf( __( '%s liked your tour story', 'community-tour' ), $name ),
+            /* translators: %s: name of a person */
             'push'    => sprintf( __( '%s liked your story.', 'community-tour' ), $name ),
             'button'  => __( 'Open Story', 'community-tour' ),
         );
@@ -168,11 +172,16 @@ class Community_Tour_Reaction_Notification_Queue {
 
     private function reply_texts( $name, $context ) {
         return array(
+            /* translators: %s: name of a person */
             'heading' => sprintf( __( '%s replied to your story', 'community-tour' ), $name ),
             'body'    => $context['stop']
+                /* translators: 1: name of a person, 2: name of a stop, 3: name of a tour */
                 ? sprintf( __( '%1$s replied to your story at %2$s on %3$s.', 'community-tour' ), $name, $context['stop']->title, $context['tour']->name )
+                /* translators: 1: name of a person, 2: name of a tour */
                 : sprintf( __( '%1$s replied to your story on %2$s.', 'community-tour' ), $name, $context['tour']->name ),
+            /* translators: %s: name of a person */
             'subject' => sprintf( __( '%s replied to your tour story', 'community-tour' ), $name ),
+            /* translators: %s: name of a person */
             'push'    => sprintf( __( '%s replied to your story.', 'community-tour' ), $name ),
             'button'  => __( 'Open Reply', 'community-tour' ),
         );

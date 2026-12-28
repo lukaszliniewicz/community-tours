@@ -117,6 +117,7 @@ class Community_Tour_Story_Service {
             $placeholders = implode( ',', array_fill( 0, count( $story_ids ), '%d' ) );
             $like_rows = $wpdb->get_results(
                 $wpdb->prepare(
+                    // phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- the placeholders are in the interpolated list
                     "SELECT story_id, COUNT(id) AS likes_count FROM {$wpdb->prefix}ct_story_likes WHERE story_id IN ({$placeholders}) GROUP BY story_id",
                     $story_ids
                 ),
@@ -214,6 +215,7 @@ class Community_Tour_Story_Service {
             $root_ids = array_map( 'absint', array_column( $roots, 'id' ) );
             $placeholders = implode( ',', array_fill( 0, count( $root_ids ), '%d' ) );
             $replies = (array) $wpdb->get_results(
+                // phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- the arguments are passed as an array of matching length
                 $wpdb->prepare(
                     "SELECT * FROM {$table_name}
                     WHERE parent_id IN ({$placeholders}) AND tour_id = %d
@@ -366,6 +368,7 @@ class Community_Tour_Story_Service {
                 array( 'parent_id' => $story_id )
             );
         }
+        // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- one of two fixed statements
         $wpdb->query( $saved ? 'COMMIT' : 'ROLLBACK' );
         if ( ! $saved ) {
             return new WP_Error( 'story_not_saved', 'Your changes could not be saved. Please try again.', array( 'status' => 500 ) );

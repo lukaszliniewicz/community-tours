@@ -38,12 +38,13 @@ class Community_Tour_Calendar_Service {
 
     /** Answers a calendar app and ends the request. */
     public static function serve() {
-        $name = $_GET['ct_calendar'] ?? null;
-        if ( null === $name ) {
+        if ( ! isset( $_GET['ct_calendar'] ) ) {
             return;
         }
+        $name = is_string( $_GET['ct_calendar'] ) ? sanitize_text_field( wp_unslash( $_GET['ct_calendar'] ) ) : '';
+        $known_version = sanitize_text_field( wp_unslash( $_SERVER['HTTP_IF_NONE_MATCH'] ?? '' ) );
 
-        list( $status, $body, $version ) = self::answer( is_string( $name ) ? wp_unslash( $name ) : '', (string) wp_unslash( $_SERVER['HTTP_IF_NONE_MATCH'] ?? '' ) );
+        list( $status, $body, $version ) = self::answer( $name, $known_version );
         status_header( $status );
         header( 'Cache-Control: private, no-cache, max-age=0' );
         header( 'X-Content-Type-Options: nosniff' );
@@ -52,6 +53,7 @@ class Community_Tour_Calendar_Service {
         if ( $version ) {
             header( "ETag: \"{$version}\"" );
         }
+        // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- a calendar file or plain text, not HTML
         echo $body;
         exit;
     }

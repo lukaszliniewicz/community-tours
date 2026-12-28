@@ -3,6 +3,7 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
+/** @var Community_Tour_Plugin $this Included by load_fullscreen_template(). */
 $tour_slug = sanitize_title( get_query_var( 'ct_tour_slug' ) );
 global $wpdb;
 
@@ -48,8 +49,6 @@ $social_title = $can_view ? (string) $tour->name : __( 'Private Community Tour',
 $social_description = $can_view
     ? wp_trim_words( $tour->description, 30, '...' )
     : __( 'Sign in or use an authorized access link to view this tour.', 'community-tour' );
-$tour_title  = esc_html( $social_title ) . ' | ' . esc_html( $site_name );
-$tour_desc   = esc_attr( $social_description );
 $base_slug   = sanitize_title( get_option( 'ct_tour_base_slug', 'tour' ) );
 if ( empty( $base_slug ) ) {
     $base_slug = 'tour';
@@ -86,11 +85,13 @@ if ( $can_view && empty( $og_image ) ) {
 }
 
 if ( $can_edit ) {
+    // @phpstan-ignore method.private (this file is included inside the class)
     $this->enqueue_media_picker();
 }
 
 $this->register_asset_preloads( 'src/main.jsx' );
 $main_script_url = $this->get_asset_url( 'src/main.jsx', 'index.js' );
+// @phpstan-ignore method.private (this file is included inside the class)
 $config = array_merge( $this->get_app_config(), array(
     'baseSlug'              => $base_slug,
     'canInteract'           => $own_access['can_post_story'],
@@ -99,7 +100,6 @@ $config = array_merge( $this->get_app_config(), array(
     'shareToken'            => $token_links_enabled ? ( $can_edit ? $tour->share_token : ( $is_valid_token ? $token : '' ) ) : '',
     'canGenerateAccessLink' => $access['can_generate_access_link'],
 ) );
-$react_data = wp_json_encode( $config, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT );
 
 $manifest_url = '';
 if ( get_option( 'ct_pwa_enable', 0 ) && $can_view ) {
@@ -121,15 +121,15 @@ if ( get_option( 'ct_pwa_enable', 0 ) && $can_view ) {
     <meta name="referrer" content="no-referrer">
     
     <!-- Basic SEO -->
-    <title><?php echo $tour_title; ?></title>
-    <meta name="description" content="<?php echo $tour_desc; ?>">
+    <title><?php echo esc_html( $social_title . ' | ' . $site_name ); ?></title>
+    <meta name="description" content="<?php echo esc_attr( $social_description ); ?>">
     <link rel="canonical" href="<?php echo esc_url( $current_url ); ?>" />
 
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website">
     <meta property="og:url" content="<?php echo esc_url( $current_url ); ?>">
     <meta property="og:title" content="<?php echo esc_attr( $social_title ); ?>">
-    <meta property="og:description" content="<?php echo $tour_desc; ?>">
+    <meta property="og:description" content="<?php echo esc_attr( $social_description ); ?>">
     <?php if ( $og_image ) : ?>
         <meta property="og:image" content="<?php echo esc_url( $og_image ); ?>">
     <?php endif; ?>
@@ -137,7 +137,7 @@ if ( get_option( 'ct_pwa_enable', 0 ) && $can_view ) {
     <!-- Twitter Cards -->
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="<?php echo esc_attr( $social_title ); ?>">
-    <meta name="twitter:description" content="<?php echo $tour_desc; ?>">
+    <meta name="twitter:description" content="<?php echo esc_attr( $social_description ); ?>">
     <?php if ( $og_image ) : ?>
         <meta name="twitter:image" content="<?php echo esc_url( $og_image ); ?>">
     <?php endif; ?>
@@ -182,7 +182,7 @@ if ( get_option( 'ct_pwa_enable', 0 ) && $can_view ) {
 
     <!-- Pass data to React -->
     <script>
-        window.communityTourData = <?php echo $react_data; ?>;
+        window.communityTourData = <?php echo wp_json_encode( $config, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT ); ?>;
         window.communityTourNotLoaded = function () {
             var message = document.querySelector( '.community-tour-loading' );
             if ( ! message || message.querySelector( 'button' ) ) return;

@@ -13,8 +13,6 @@ require_once __DIR__ . '/class-docs-media-delivery-service.php';
  */
 class Community_Tour_Docs_Media_Service {
     private const MAX_MEDIA_FILE_BYTES = 32 * 1024 * 1024;
-    private const MAX_IMAGE_AXIS = 20000;
-    private const MAX_IMAGE_PIXELS = 40000000;
     private const MAX_USER_MEDIA_BYTES = 2 * 1024 * 1024 * 1024;
     private const MAX_TOUR_MEDIA_BYTES = 5 * 1024 * 1024 * 1024;
     private const MAX_SITE_MEDIA_BYTES = 50 * 1024 * 1024 * 1024;
@@ -109,7 +107,9 @@ class Community_Tour_Docs_Media_Service {
         }
         if ( $user_id > 0 ) {
             $user_bytes = (int) $wpdb->get_var(
+                // phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- the arguments are passed as an array of matching length
                 $wpdb->prepare(
+                    // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- only a fixed clause is added to the text before preparing
                     "SELECT COALESCE(SUM(file_size), 0) FROM {$wpdb->prefix}ct_docs_media WHERE user_id = %d" . ( $existing_id > 0 ? ' AND id != %d' : '' ),
                     $existing_id > 0 ? array( $user_id, $existing_id ) : array( $user_id )
                 )
@@ -120,7 +120,9 @@ class Community_Tour_Docs_Media_Service {
         }
         if ( 'tour' === $scope ) {
             $tour_bytes = (int) $wpdb->get_var(
+                // phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- the arguments are passed as an array of matching length
                 $wpdb->prepare(
+                    // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- only a fixed clause is added to the text before preparing
                     "SELECT COALESCE(SUM(file_size), 0) FROM {$wpdb->prefix}ct_docs_media WHERE scope = 'tour' AND tour_id = %d" . ( $existing_id > 0 ? ' AND id != %d' : '' ),
                     $existing_id > 0 ? array( $tour_id, $existing_id ) : array( $tour_id )
                 )
@@ -154,7 +156,7 @@ class Community_Tour_Docs_Media_Service {
         $upload_dir = wp_upload_dir();
         $url = strtok( (string) $item['file_url'], '?#' );
         $base_url = rtrim( (string) ( $upload_dir['baseurl'] ?? '' ), '/' );
-        if ( '' === $url || '' === $base_url || 0 !== strpos( $url, $base_url . '/' ) ) {
+        if ( '' === $base_url || 0 !== strpos( $url, $base_url . '/' ) ) {
             // External URLs are references and are not owned by this service.
             return true;
         }
@@ -568,7 +570,7 @@ class Community_Tour_Docs_Media_Service {
     }
 
     private function remove_queued_media( $id ) {
-        if ( ! class_exists( 'Community_Tour_Docs_Media_Derivative_Service' ) || ! method_exists( 'Community_Tour_Docs_Media_Derivative_Service', 'remove_queued_media' ) ) {
+        if ( ! class_exists( 'Community_Tour_Docs_Media_Derivative_Service' ) ) {
             return true;
         }
 

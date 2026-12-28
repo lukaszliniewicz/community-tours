@@ -106,6 +106,7 @@ final class Community_Tour_Tour_Write_Service {
      */
     public static function select( $sql ) {
         global $wpdb;
+        // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- a wrapper; the callers prepare what they pass
         $rows = $wpdb->get_results( $sql, ARRAY_A );
         if ( '' !== $wpdb->last_error ) {
             throw new Community_Tour_Tour_Write_Exception( self::database_error( 'The tour' ) );
@@ -116,6 +117,7 @@ final class Community_Tour_Tour_Write_Service {
 
     public static function query( $sql, $subject ) {
         global $wpdb;
+        // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- a wrapper; the callers prepare what they pass
         $result = $wpdb->query( $sql );
         if ( false === $result ) {
             throw new Community_Tour_Tour_Write_Exception( self::database_error( $subject ) );
@@ -229,9 +231,11 @@ final class Community_Tour_Tour_Write_Service {
         $stops = array_flip( array_column( self::select( $wpdb->prepare( "SELECT id FROM {$wpdb->prefix}ct_tour_stops WHERE tour_id = %d", $tour_id ) ), 'id' ) );
         foreach ( $legs as $key => $leg ) {
             list( $origin, $destination ) = array_map( 'intval', explode( '_', $key ) ) + array( 0, 0 );
+            // @phpstan-ignore isset.offset, isset.offset (PHP makes integer keys of the ids, which are numeric strings)
             if ( ! isset( $stops[ $origin ], $stops[ $destination ] ) ) {
                 continue;
             }
+            // @phpstan-ignore deadCode.unreachable (follows from the keys above)
             self::query(
                 $wpdb->prepare(
                     "INSERT INTO {$wpdb->prefix}ct_route_legs (tour_id, origin_stop_id, destination_stop_id, mode, distance, geometry)

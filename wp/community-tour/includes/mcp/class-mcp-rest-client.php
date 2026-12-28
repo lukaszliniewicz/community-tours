@@ -54,6 +54,7 @@ class Community_Tour_MCP_REST_Client {
 
     private static function send( $request ) {
         // Some routes check this against their own limit, which is not meant for the request around them.
+        // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- only kept to be put back as it was
         $outer_length = $_SERVER['CONTENT_LENGTH'] ?? null;
         $_SERVER['CONTENT_LENGTH'] = (string) strlen( (string) $request->get_body() );
         try {

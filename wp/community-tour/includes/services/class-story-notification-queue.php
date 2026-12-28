@@ -282,6 +282,7 @@ class Community_Tour_Story_Notification_Queue {
         $stop_name = $context['stop'] ? $context['stop']->title : __( 'the map', 'community-tour' );
         $tour_id = (int) $context['story']->tour_id;
         $story_link = Community_Tour_Notification_Service::get_story_link( $tour_id, $story_id, $context['story']->stop_id );
+        /* translators: %s: name of a person */
         $heading = sprintf( __( '%s added a new tour story', 'community-tour' ), $actor_name );
         $delay_seconds = Community_Tour_Notification_Service::get_new_story_email_delay_minutes() * MINUTE_IN_SECONDS;
 
@@ -289,8 +290,10 @@ class Community_Tour_Story_Notification_Queue {
         if ( $delay_seconds <= 0 || ! $this->queue_email( $recipient_id, $story_id, $tour_id, time() + $delay_seconds ) ) {
             $this->delivery_service->send_email_notification(
                 $recipient_id,
+                /* translators: %s: name of a tour */
                 sprintf( __( 'New story on %s', 'community-tour' ), $context['tour']->name ),
                 $heading,
+                /* translators: 1: name of a person, 2: name of a stop, 3: name of a tour */
                 sprintf( __( '%1$s added a new story at %2$s on %3$s.', 'community-tour' ), $actor_name, $stop_name, $context['tour']->name ),
                 $story_link,
                 __( 'View New Story', 'community-tour' ),
@@ -303,6 +306,7 @@ class Community_Tour_Story_Notification_Queue {
         $this->delivery_service->send_push_notification(
             $recipient_id,
             $heading,
+            /* translators: 1: name of a person, 2: name of a stop */
             sprintf( __( '%1$s added a story at %2$s.', 'community-tour' ), $actor_name, $stop_name ),
             $story_link
         );
@@ -422,11 +426,15 @@ class Community_Tour_Story_Notification_Queue {
         $count = count( $stories );
         $tour_name = $stories[0]['tour_name'];
         $subject = 1 === $count
+            /* translators: %s: name of a tour */
             ? sprintf( __( 'New story on %s', 'community-tour' ), $tour_name )
+            /* translators: 1: number of stories, 2: name of a tour */
             : sprintf( __( '%1$d new stories on %2$s', 'community-tour' ), $count, $tour_name );
         $heading = $subject;
         $body = 1 === $count
+            /* translators: %s: name of a tour */
             ? sprintf( __( 'A new story was added on %s.', 'community-tour' ), $tour_name )
+            /* translators: 1: number of stories, 2: name of a tour */
             : sprintf( __( '%1$d new stories were added on %2$s.', 'community-tour' ), $count, $tour_name );
         $tour_link = Community_Tour_Notification_Service::get_tour_link( $tour_id );
 
@@ -457,6 +465,7 @@ class Community_Tour_Story_Notification_Queue {
             LEFT JOIN {$wpdb->prefix}ct_tour_stops st ON st.id = s.stop_id
             WHERE s.id IN ({$placeholders}) AND s.tour_id = %d AND s.parent_id = 0";
         $rows = $wpdb->get_results(
+            // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- fixed text and placeholders, prepared here
             $wpdb->prepare( $query, array_merge( $story_ids, array( $tour_id ) ) ),
             ARRAY_A
         );
@@ -498,6 +507,7 @@ class Community_Tour_Story_Notification_Queue {
                 : '';
             $html .= '<div style="margin:0 0 14px;padding:16px 18px;border-radius:16px;background:#f8fafc;border:1px solid #e2e8f0;">';
             $html .= '<div style="font-size:14px;font-weight:800;color:#1e293b;">' . esc_html( $author_name ) . '</div>';
+            /* translators: %s: name of a stop */
             $html .= '<div style="margin-top:2px;font-size:12px;color:#64748b;">' . esc_html( sprintf( __( 'At %s', 'community-tour' ), $stop_name ) ) . ( $time ? ' &middot; ' . esc_html( $time ) : '' ) . '</div>';
             if ( $excerpt ) {
                 $html .= '<div style="margin-top:10px;font-size:14px;line-height:1.55;color:#475569;">' . nl2br( esc_html( $excerpt ) ) . '</div>';
@@ -519,6 +529,7 @@ class Community_Tour_Story_Notification_Queue {
         $media = ! empty( $story['media'] ) ? json_decode( $story['media'], true ) : array();
         $count = is_array( $media ) ? count( $media ) : 0;
         return $count > 0
+            /* translators: %d: number of photos and videos */
             ? sprintf( _n( 'Shared %d media item.', 'Shared %d media items.', $count, 'community-tour' ), $count )
             : '';
     }

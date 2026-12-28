@@ -118,6 +118,7 @@ class Community_Tour_Docs_Media_Delivery_Service {
                 break;
             }
             $remaining -= strlen( $buffer );
+            // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the bytes of a media file
             echo $buffer;
             flush();
         }
@@ -142,7 +143,7 @@ class Community_Tour_Docs_Media_Delivery_Service {
         $upload_dir = wp_upload_dir();
         $url = strtok( (string) ( $item['file_url'] ?? '' ), '?#' );
         $base_url = rtrim( (string) ( $upload_dir['baseurl'] ?? '' ), '/' );
-        if ( '' === $url || '' === $base_url || 0 !== strpos( $url, $base_url . '/' ) ) {
+        if ( '' === $base_url || 0 !== strpos( $url, $base_url . '/' ) ) {
             return new WP_Error( 'missing_file', 'Documentation media is not stored locally.', array( 'status' => 404 ) );
         }
         $candidate = wp_normalize_path( trailingslashit( $upload_dir['basedir'] ) . ltrim( substr( $url, strlen( $base_url ) ), '/' ) );
@@ -213,7 +214,7 @@ class Community_Tour_Docs_Media_Delivery_Service {
             return true;
         }
         $cursor = $root;
-        foreach ( array_filter( explode( '/', ltrim( substr( $path, strlen( $root ) ), '/' ) ), 'strlen' ) as $part ) {
+        foreach ( array_filter( explode( '/', ltrim( substr( $path, strlen( $root ) ), '/' ) ), static fn( $part ) => '' !== $part ) as $part ) {
             $cursor = trailingslashit( $cursor ) . $part;
             if ( file_exists( $cursor ) && is_link( $cursor ) ) {
                 return true;

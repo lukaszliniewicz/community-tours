@@ -7,7 +7,7 @@ class Community_Tour_Access_Policy_Service {
     /**
      * Resolve access for the current request identity, including optional share-token access.
      *
-     * @param array                $tour
+     * @param array|null           $tour
      * @param WP_REST_Request|null $request
      *
      * @return array{
@@ -25,10 +25,10 @@ class Community_Tour_Access_Policy_Service {
         }
 
         $token = '';
-        if ( $request && method_exists( $request, 'get_param' ) ) {
+        if ( $request ) {
             $token = sanitize_text_field( (string) $request->get_param( 'token' ) );
         }
-        if ( '' === $token && $request && method_exists( $request, 'get_header' ) ) {
+        if ( '' === $token && $request ) {
             $token = sanitize_text_field( (string) $request->get_header( 'x-community-tour-token' ) );
         }
 
@@ -57,8 +57,8 @@ class Community_Tour_Access_Policy_Service {
      * This path is used by asynchronous notification and visibility checks where the
      * current WordPress identity may not be the target user.
      *
-     * @param array $tour
-     * @param int   $user_id
+     * @param array|null $tour
+     * @param int|string $user_id As WordPress reads it from the database.
      *
      * @return array{
      *     can_view: bool,
@@ -214,7 +214,7 @@ class Community_Tour_Access_Policy_Service {
         } elseif ( $can_view && $is_logged_in ) {
             if ( 'logged_in' === $interaction_mode ) {
                 $can_post_story = true;
-            } elseif ( 'participants_only' === $interaction_mode && $is_participant ) {
+            } elseif ( $is_participant ) {
                 $can_post_story = true;
             }
         }

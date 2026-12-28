@@ -46,6 +46,7 @@ class WP_User {
 class WP_REST_Request implements ArrayAccess {
     public function __construct( private array $params = array() ) {}
     public function get_param( $name ) { return $this->params[ $name ] ?? null; }
+    public function get_header( $name ) { return null; }
     public function get_json_params() { return $this->params; }
     public function offsetExists( $o ): bool { return isset( $this->params[ $o ] ); }
     public function offsetGet( $o ): mixed { return $this->params[ $o ] ?? null; }

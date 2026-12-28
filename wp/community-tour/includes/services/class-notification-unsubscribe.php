@@ -56,9 +56,10 @@ class Community_Tour_Notification_Unsubscribe {
             'notify_likes'         => __( 'likes', 'community-tour' ),
             'notify_announcements' => __( 'announcements by the organisers', 'community-tour' ),
         );
-        if ( 'POST' !== ( $_SERVER['REQUEST_METHOD'] ?? '' ) ) {
+        if ( 'POST' !== sanitize_text_field( wp_unslash( $_SERVER['REQUEST_METHOD'] ?? '' ) ) ) {
             wp_die(
                 '<form method="post" action="' . esc_url( self::get_url( $user_id, $column ) ) . '"><p>'
+                    /* translators: %s: kind of notification */
                     . esc_html( sprintf( __( 'Stop notifications about %s?', 'community-tour' ), $labels[ $column ] ) )
                     . '</p><p><button type="submit">' . esc_html__( 'Stop these notifications', 'community-tour' ) . '</button></p></form>',
                 esc_html( $title ),
@@ -67,6 +68,7 @@ class Community_Tour_Notification_Unsubscribe {
         }
 
         $message = self::unsubscribe( $user_id, $column, $signature )
+            /* translators: %s: kind of notification */
             ? sprintf( __( 'Done. You will no longer be notified about %s. You can turn this on again in the tour.', 'community-tour' ), $labels[ $column ] )
             : __( 'Your choice could not be saved. Please try again later.', 'community-tour' );
         wp_die( esc_html( $message ), esc_html( $title ), array( 'response' => 200 ) );

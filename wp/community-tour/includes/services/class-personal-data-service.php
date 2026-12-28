@@ -147,6 +147,7 @@ class Community_Tour_Personal_Data_Service {
             return array( 'data' => array(), 'done' => true );
         }
         $prefix = $wpdb->prefix;
+        // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- the callers pass fixed text, prepared here
         $rows = static fn( $sql ) => (array) $wpdb->get_results( $wpdb->prepare( $sql, $user->ID ), ARRAY_A );
         $tour = __( 'Tour', 'community-tour' );
         $when = __( 'Date', 'community-tour' );
@@ -442,11 +443,13 @@ class Community_Tour_Personal_Data_Service {
     /** A database that fails must not look like a person without data, so both of these throw. */
     private static function read( $sql, ...$values ) {
         global $wpdb;
+        // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- the callers pass fixed text, prepared here
         return Community_Tour_Tour_Write_Service::select( $wpdb->prepare( $sql, ...$values ) );
     }
 
     private static function write( $sql, ...$values ) {
         global $wpdb;
+        // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- the callers pass fixed text, prepared here
         return (int) Community_Tour_Tour_Write_Service::query( $wpdb->prepare( $sql, ...$values ), 'The personal data' );
     }
 
@@ -463,6 +466,7 @@ class Community_Tour_Personal_Data_Service {
     private static function export( $email, $page, $sql, callable $describe ) {
         global $wpdb;
         $user = get_user_by( 'email', $email );
+        // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- fixed text from the callers, with their placeholder and two more
         $rows = $user ? (array) $wpdb->get_results( $wpdb->prepare( $sql . ' LIMIT %d OFFSET %d', $user->ID, self::EXPORT_BATCH, ( max( 1, (int) $page ) - 1 ) * self::EXPORT_BATCH ), ARRAY_A ) : array();
 
         return array( 'data' => array_map( $describe, $rows ), 'done' => count( $rows ) < self::EXPORT_BATCH );

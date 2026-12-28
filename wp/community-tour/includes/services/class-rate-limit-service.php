@@ -40,10 +40,12 @@ function community_tour_atomic_database_rate_increment( $bucket, $identity, $win
 
     // The schema upgrade creates the table, so look for it only when the write fails.
     $suppressed = $wpdb->suppress_errors( true );
+    // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- prepared above
     $updated = $wpdb->query( $increment );
     $wpdb->suppress_errors( $suppressed );
     if ( false === $updated ) {
         community_tour_create_rate_limit_table();
+        // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- prepared above
         $updated = $wpdb->query( $increment );
     }
     if ( false === $updated ) {
@@ -144,7 +146,7 @@ function community_tour_rate_limit_request( $bucket, $limit, $window_seconds ) {
         return community_tour_rate_limit_identity( $bucket, 'user:' . $user_id, $limit, $window_seconds );
     }
 
-    $peer = isset( $_SERVER['REMOTE_ADDR'] ) ? trim( (string) wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : 'unknown';
+    $peer = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : 'unknown';
     $peer = (string) apply_filters( 'community_tour_rate_limit_peer', $peer );
 
     // A whole group on one hotel network shares an address, so give reading more room.

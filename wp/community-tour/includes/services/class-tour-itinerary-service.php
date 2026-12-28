@@ -304,6 +304,7 @@ class Community_Tour_Tour_Itinerary_Service {
         } else {
             $day_id = Community_Tour_Tour_Write_Service::insert( 'ct_tour_days', array_merge( self::NEW_DAY, $columns, array( 'tour_id' => $tour_id ) ), $subject );
         }
+        /* translators: %d: number of the day */
         $mentions->add_tour_text( $tour_id, $old_day ?? array(), array( 'description' => $columns['description'] ?? $old_day['description'] ?? '' ), sprintf( __( 'day %d description', 'community-tour' ), $number ) );
 
         return $day_id;
@@ -382,6 +383,7 @@ class Community_Tour_Tour_Itinerary_Service {
         global $wpdb;
         $legs = $include_arriving ? 'origin_stop_id = %1$d OR destination_stop_id = %1$d' : 'origin_stop_id = %1$d';
         Community_Tour_Tour_Write_Service::query(
+            // phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- the placeholders are in the interpolated clause
             $wpdb->prepare( "DELETE FROM {$wpdb->prefix}ct_route_legs WHERE ({$legs}) AND mode NOT IN ('custom_draw', 'file_import')", $stop_id ),
             'The itinerary'
         );

@@ -137,6 +137,7 @@ class Community_Tour_Media_Reference_Service {
                     return 'text' !== $kind || $counts_texts;
                 }
             );
+            // phpcs:disable WordPress.DB.PreparedSQL.NotPrepared -- fixed column names, and prefilter_sql() prepares each clause
             $rows = $wpdb->get_results(
                 $wpdb->prepare(
                     'SELECT ' . implode( ', ', array_keys( $columns ) ) . " FROM {$wpdb->prefix}{$table}
@@ -145,6 +146,7 @@ class Community_Tour_Media_Reference_Service {
                 ),
                 ARRAY_A
             );
+            // phpcs:enable WordPress.DB.PreparedSQL.NotPrepared
             foreach ( (array) $rows as $content ) {
                 foreach ( $columns as $column => $kind ) {
                     if ( self::column_names_row( $content[ $column ] ?? '', $kind, $row ) ) {
@@ -176,11 +178,13 @@ class Community_Tour_Media_Reference_Service {
     public static function is_named_before_upload( $media_id ) {
         global $wpdb;
         $row = array( 'id' => (int) $media_id );
+        // phpcs:disable WordPress.DB.PreparedSQL.NotPrepared -- fixed column names, and prefilter_sql() prepares each clause
         $stories = $wpdb->get_results(
             "SELECT photo_url, media FROM {$wpdb->prefix}ct_stories
             WHERE " . self::prefilter_sql( array( 'photo_url', 'media' ), $row ),
             ARRAY_A
         );
+        // phpcs:enable WordPress.DB.PreparedSQL.NotPrepared
         foreach ( (array) $stories as $story ) {
             if ( self::story_names_row( $story, $row ) ) {
                 return true;
@@ -323,6 +327,7 @@ class Community_Tour_Media_Reference_Service {
             return array();
         }
 
+        // phpcs:disable WordPress.DB.PreparedSQL.NotPrepared -- fixed column names, and prefilter_sql() prepares each clause
         $stories = $wpdb->get_results(
             $wpdb->prepare(
                 "SELECT id, tour_id, stop_id, parent_id, user_id, visibility, media, photo_url
@@ -334,6 +339,7 @@ class Community_Tour_Media_Reference_Service {
             ),
             ARRAY_A
         );
+        // phpcs:enable WordPress.DB.PreparedSQL.NotPrepared
 
         return array_values(
             array_filter(

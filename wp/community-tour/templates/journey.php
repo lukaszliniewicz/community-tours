@@ -3,7 +3,12 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-/** One traveller's stories, for Community_Tour_Plugin::serve_journey(). $journey comes from Community_Tour_Journey_Service. */
+/**
+ * One traveller's stories. $journey comes from Community_Tour_Journey_Service.
+ *
+ * @var Community_Tour_Plugin $this    Included by serve_journey().
+ * @var array                 $journey
+ */
 $this->register_asset_preloads( 'src/main.jsx' );
 /* translators: 1: name of a traveller, 2: name of a tour */
 $page_title = sprintf( __( '%1$s: stories from %2$s', 'community-tour' ), $journey['name'], $journey['tourName'] );

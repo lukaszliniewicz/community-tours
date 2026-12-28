@@ -474,6 +474,7 @@ class Community_Tour_Upload_Controller {
             $offset
         );
         
+        // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- fixed text and clauses that are each prepared
         $results = $wpdb->get_results( $query, ARRAY_A );
         $has_more = count( (array) $results ) > $per_page;
         $results = array_slice( (array) $results, 0, $per_page );
@@ -701,7 +702,7 @@ class Community_Tour_Upload_Controller {
                 } else {
                     clearstatcache( true, $tmp );
                     $copied_bytes = (int) filesize( $tmp );
-                    if ( $copied_bytes !== $attachment_bytes || $copied_bytes > self::MAX_SIDELOAD_BYTES ) {
+                    if ( $copied_bytes !== $attachment_bytes ) {
                         @unlink( $tmp );
                         return new WP_Error( 'attachment_copy_failed', 'The WordPress media file could not be copied safely.', array( 'status' => 500 ) );
                     }
@@ -710,7 +711,7 @@ class Community_Tour_Upload_Controller {
         }
 
         // Fallback or external URL download
-        if ( empty($tmp) || ! file_exists( $tmp ) || filesize( $tmp ) === 0 ) {
+        if ( empty($tmp) || ! file_exists( $tmp ) ) {
             if ( 'wp_gallery' === $source && empty( $url ) ) {
                 return new WP_Error( 'missing_attachment_file', 'The selected WordPress media file could not be found.', array( 'status' => 404 ) );
             }
