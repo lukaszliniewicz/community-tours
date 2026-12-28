@@ -183,6 +183,14 @@ test('settings can only be changed once they have loaded, and only changes are s
   (await render()).save({ create_directory_page: true });
   settings = await render();
   assert.deepEqual([settings.draft.tour_base_slug, settings.draft.docs_heading, settings.saved.docs_heading], ['tours', 'Typed', 'Help'], 'a button that saves at once keeps what was typed elsewhere');
+
+  settings.save();
+  settings.change({ docs_heading: 'Typed on' });
+  settings = await render();
+  assert.deepEqual([settings.draft.docs_heading, settings.saved.docs_heading], ['Typed on', 'Typed'], 'and so does the time while it is saved');
+
+  settings.accept({ directory_page_id: 5 });
+  assert.equal((await render()).draft.directory_page_id, 5, 'what was saved elsewhere arrives in the form');
 });
 
 test('placeholder ids and quoted captions are read as the server reads them', () => {

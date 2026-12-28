@@ -18,7 +18,7 @@ const readExportFile = (text) => {
     }
 };
 
-export default function TourManager() {
+export default function TourManager({ onSettingsSaved }) {
     const { addToast, confirmAction } = useToast();
     const [tours, setTours] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -166,7 +166,7 @@ export default function TourManager() {
             <div className="flex justify-between items-center mb-6">
                 <h1 className="text-3xl font-bold text-slate-800">Community Tours</h1>
             </div>
-            {!loading && !loadError && <FirstSteps hasTours={tours.length > 0} isBusy={creating} onAddExample={addExampleTour} />}
+            {!loading && !loadError && <FirstSteps hasTours={tours.length > 0} isBusy={creating} onAddExample={addExampleTour} onSettingsSaved={onSettingsSaved} />}
             
             <div className="bg-white shadow rounded-lg p-6 mb-8 border border-slate-200">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-3">

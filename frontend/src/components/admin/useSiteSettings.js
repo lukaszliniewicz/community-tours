@@ -52,6 +52,17 @@ export default function useSiteSettings() {
 
     const change = (values) => setDraft(current => ({ ...current, ...values }));
 
+    /** Takes over what the server has now. What was typed since the settings were sent stays. */
+    const accept = ({ create_directory_page: isPageNew, ...values }) => {
+        if (!saved) return;
+        setSaved(current => ({ ...current, ...values }));
+        setDraft(current => ({
+            ...current,
+            ...Object.fromEntries(Object.entries(values).filter(([key]) => current[key] === draft[key]))
+        }));
+        if (isPageNew) apiGet('wp-pages').then(wpPages => setPages(wpPages || [])).catch(console.error);
+    };
+
     /** Saves the given values, or everything that differs from what the server has. */
     const save = async (values = null) => {
         const changes = values || Object.fromEntries(Object.entries(draft).filter(([key, value]) => value !== saved[key]));
@@ -64,13 +75,7 @@ export default function useSiteSettings() {
             const answer = await saveSettings(changes.tour_creators
                 ? { ...changes, tour_creators: changes.tour_creators.map(person => person.id) }
                 : changes);
-            const { create_directory_page: isPageNew, ...stored } = changes;
-            const known = { ...stored, ...answer };
-            // What was typed into the other fields is still waiting to be saved.
-            const news = Object.fromEntries(Object.entries(known).filter(([key, value]) => value !== saved[key]));
-            setSaved(current => ({ ...current, ...known }));
-            setDraft(current => ({ ...current, ...news }));
-            if (isPageNew) setPages(await apiGet('wp-pages') || []);
+            accept({ ...changes, ...answer });
             addToast('Saved.', 'success');
         } catch (failure) {
             console.error(failure);
@@ -79,5 +84,5 @@ export default function useSiteSettings() {
         setIsSaving(false);
     };
 
-    return { change, draft, error, isSaving, load, pages, save, saved };
+    return { accept, change, draft, error, isSaving, load, pages, save, saved };
 }

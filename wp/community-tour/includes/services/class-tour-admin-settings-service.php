@@ -28,13 +28,6 @@ class Community_Tour_Tour_Admin_Settings_Service {
     }
 
     public function get_settings() {
-        $docs_service = class_exists( 'Community_Tour_Docs_Service' ) ? new Community_Tour_Docs_Service() : null;
-        $base_slug = sanitize_title( get_option( 'ct_tour_base_slug', 'tour' ) );
-        if ( empty( $base_slug ) ) {
-            $base_slug = 'tour';
-        }
-        $docs_page_url = $docs_service ? $docs_service->get_docs_page_url() : home_url( '/' . $base_slug . '/help/' );
-
         return rest_ensure_response(array(
             'stadia_browser_api_key' => get_option( 'ct_stadia_browser_api_key', get_option( 'ct_stadia_api_key', '' ) ),
             'stadia_server_api_key' => get_option( 'ct_stadia_server_api_key', '' ),
@@ -60,7 +53,7 @@ class Community_Tour_Tour_Admin_Settings_Service {
             'directory_visibility' => get_option('ct_directory_visibility', 'public'),
             'tour_creators' => ( new Community_Tour_Tour_Participant_Service() )->get_tour_creators(),
             'new_story_email_digest_delay_minutes' => class_exists( 'Community_Tour_Notification_Service' ) ? Community_Tour_Notification_Service::get_new_story_email_delay_minutes() : 60,
-            'docs_page_url' => $docs_page_url,
+            'docs_page_url' => ( new Community_Tour_Docs_Service() )->get_docs_page_url(),
             'docs_heading' => get_option( 'ct_docs_heading', Community_Tour_Docs_Service::DEFAULT_HEADING ),
             'docs_intro' => get_option( 'ct_docs_intro', Community_Tour_Docs_Service::DEFAULT_INTRO )
         ) + self::get_first_steps() );
@@ -165,6 +158,7 @@ class Community_Tour_Tour_Admin_Settings_Service {
             'docs_page_url' => home_url( '/' . $base_slug . '/help/' ),
             'directory_page_id' => (int) get_option( 'ct_directory_page_id', 0 ),
             'vapid_public_key' => get_option( 'ct_vapid_public_key', '' ),
+            'vapid_private_key' => get_option( 'ct_vapid_private_key', '' ),
         ) + self::get_first_steps() );
     }
 

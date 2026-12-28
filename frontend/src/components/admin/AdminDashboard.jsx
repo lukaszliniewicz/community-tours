@@ -47,7 +47,7 @@ export default function AdminDashboard() {
                 ))}
             </div>
 
-            {view === 'tours' && <TourManager />}
+            {view === 'tours' && <TourManager onSettingsSaved={settings.accept} />}
             {view === 'docs' && (
                 <div className="p-6 max-w-7xl mx-auto">
                     <DocsEditor scope="global" title="Help" onDirtyChange={handleDocsDirty} />

@@ -22,7 +22,7 @@ function Step({ action, children, isDone, title }) {
 }
 
 /** What a new website still needs. It goes away once there is a page with the list, and a tour. */
-export default function FirstSteps({ hasTours, isBusy, onAddExample }) {
+export default function FirstSteps({ hasTours, isBusy, onAddExample, onSettingsSaved }) {
     const { addToast } = useToast();
     const [steps, setSteps] = useState(() => window.communityTourAdminData?.firstSteps || {});
     const [isSaving, setIsSaving] = useState(false);
@@ -32,7 +32,9 @@ export default function FirstSteps({ hasTours, isBusy, onAddExample }) {
     const save = async (values) => {
         setIsSaving(true);
         try {
-            setSteps(await saveSettings(values));
+            const answer = await saveSettings(values);
+            setSteps(answer);
+            onSettingsSaved({ ...values, ...answer });
         } catch (error) {
             addToast(`That did not work. ${error.message}`, 'error');
         }

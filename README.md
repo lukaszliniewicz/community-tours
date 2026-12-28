@@ -37,9 +37,9 @@ You need WordPress 6.8 or later and PHP 8.2 or later with the GD and EXIF extens
 2. In WordPress, go to **Plugins > Add New Plugin > Upload Plugin**, choose the file and
    activate it.
 3. Under **Settings > Permalinks**, choose anything but "Plain".
-4. Open **Community Tours** in the menu. It makes the page with the list of tours, lets
-   people put the tours on their phones, and adds an example to look around in: three days on
-   Lake Lucerne.
+4. Open **Community Tours** in the menu and follow **Getting started**: one button makes the
+   page with the list of tours, one lets people put the tours on their phones, and one adds an
+   example to look around in, three days on Lake Lucerne.
 
 ### Settings worth knowing
 
