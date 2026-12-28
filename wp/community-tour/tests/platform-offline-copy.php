@@ -1,5 +1,9 @@
 <?php
 /** Serves the worker with the app switched off and on, with and without a saved tour. */
+if ( ! is_file( dirname( __DIR__ ) . '/assets/sw.js' ) ) {
+    echo "Skipped platform-offline-copy.php: build the front end first.\n";
+    exit( 0 );
+}
 require __DIR__ . '/support/platform-wp-stubs.php';
 
 // Serving a worker ends the script, so each answer comes from a run of its own.
