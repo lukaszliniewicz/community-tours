@@ -1,0 +1,12 @@
+node_modules/
+vendor/
+/dist/
+/wp/community-tour/assets/
+/.wordpress/
+*.log
+*.local
+.env*
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

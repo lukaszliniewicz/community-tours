@@ -1,0 +1,19 @@
+{
+    "name": "community-tour/community-tour",
+    "description": "Tours for groups that travel together: a map, a programme day by day, and an album of stories and photos.",
+    "license": "GPL-3.0-or-later",
+    "type": "wordpress-plugin",
+    "config": {
+        "platform": {
+            "php": "8.2"
+        }
+    },
+    "require": {
+        "php": ">=8.2",
+        "minishlink/web-push": "^10.1",
+        "dompdf/dompdf": "^3.0"
+    },
+    "scripts": {
+        "test": "@php tests/bin/run-tests.php"
+    }
+}

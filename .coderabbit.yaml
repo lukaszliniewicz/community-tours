@@ -1,0 +1,35 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+language: en-GB
+tone_instructions: Be calm and concrete. Use short sentences and British English. Point at the code and the evidence. Skip style points that the linters of this repository enforce.
+
+reviews:
+  profile: chill
+  high_level_summary: true
+  high_level_summary_in_walkthrough: true
+  collapse_walkthrough: true
+  poem: false
+  in_progress_fortune: false
+  sequence_diagrams: false
+  suggested_reviewers: false
+  auto_review:
+    enabled: true
+    drafts: false
+  path_filters:
+    - '!**/package-lock.json'
+    - '!**/composer.lock'
+    - '!**/*.{webp,jpg,png,woff2}'
+  path_instructions:
+    - path: 'wp/community-tour/includes/**'
+      instructions: |
+        The plugin runs on PHP 8.2 and later, with and without BuddyPress, the IARF Network and
+        WordPress MCP Connect; each of them may be missing. Who may see a tour, a story or a photo
+        is decided in the access services. Look for a route, a file or an e-mail that goes past
+        them. SQL goes through $wpdb->prepare, and output is escaped.
+    - path: 'wp/community-tour/includes/mcp/**'
+      instructions: |
+        These tools act for the person who signed in and must never give more than the REST API
+        gives that person. What cannot be undone, or reaches other people, asks first.
+    - path: 'frontend/src/**'
+      instructions: |
+        React inside a shadow root, on phones first. Check names, focus and keyboard use, and
+        what happens without a connection.

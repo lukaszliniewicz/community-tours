@@ -1,0 +1,112 @@
+name: Quality
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quality-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  frontend:
+    name: Front end
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm --prefix frontend ci
+      - run: npm --prefix frontend run verify
+      - run: npm --prefix frontend audit --omit=dev --audit-level=high
+
+  php:
+    name: PHP ${{ matrix.php }}, WordPress ${{ matrix.wordpress }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - php: '8.2'
+            wordpress: '6.8'
+          - php: '8.5'
+            wordpress: latest
+    services:
+      database:
+        image: mariadb:11.8
+        env:
+          MARIADB_ROOT_PASSWORD: test
+          MARIADB_DATABASE: community_tour_test
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd "healthcheck.sh --connect --innodb_initialized"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      COMMUNITY_TOUR_TEST_WP: ${{ github.workspace }}/.wordpress/wordpress
+      COMMUNITY_TOUR_TEST_DB: 127.0.0.1:3306/root/test/community_tour_test
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: exif, fileinfo, gd, mbstring, mysqli, openssl, pdo_sqlite, sqlite3
+          tools: composer:v2
+          coverage: none
+      - name: Get WordPress
+        env:
+          WORDPRESS: ${{ matrix.wordpress }}
+        run: |
+          file=$([ "$WORDPRESS" = latest ] && echo latest || echo "wordpress-$WORDPRESS")
+          mkdir .wordpress
+          curl --fail --silent --show-error --location "https://wordpress.org/$file.tar.gz" | tar -xz -C .wordpress
+          grep "^\$wp_version" .wordpress/wordpress/wp-includes/version.php
+      - run: composer --working-dir=wp/community-tour install --no-interaction --no-progress --prefer-dist
+      - run: composer --working-dir=wp/community-tour/mcp install --no-interaction --no-progress --prefer-dist
+      - name: Test
+        shell: bash
+        run: |
+          set -o pipefail
+          composer --working-dir=wp/community-tour test 2>&1 | tee test.log
+          # Only the test that needs WordPress MCP Connect may be skipped here.
+          test "$(grep '^SKIPPED' test.log)" = 'SKIPPED: mcp-sign-in.php'
+      - run: composer --working-dir=wp/community-tour audit --locked --no-dev
+      - run: composer --working-dir=wp/community-tour/mcp audit --locked --no-dev
+
+  package:
+    name: Plugin zip
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # v2
+        with:
+          php-version: '8.2'
+          tools: composer:v2
+          coverage: none
+      - run: scripts/package.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: community-tour
+          path: dist/*.zip
+          if-no-files-found: error
+          retention-days: 14

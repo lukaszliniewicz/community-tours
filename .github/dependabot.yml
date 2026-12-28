@@ -1,0 +1,22 @@
+version: 2
+
+# Minor and patch updates come together. Major ones come one by one.
+updates:
+  - package-ecosystem: npm
+    directory: /frontend
+    schedule: { interval: weekly }
+    open-pull-requests-limit: 3
+    groups:
+      npm: { patterns: ['*'], update-types: [minor, patch] }
+  - package-ecosystem: composer
+    directories: [/wp/community-tour, /wp/community-tour/mcp]
+    schedule: { interval: weekly }
+    open-pull-requests-limit: 3
+    groups:
+      composer: { patterns: ['*'], update-types: [minor, patch] }
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly }
+    open-pull-requests-limit: 2
+    groups:
+      actions: { patterns: ['*'], update-types: [minor, patch] }

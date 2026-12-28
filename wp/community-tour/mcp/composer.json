@@ -1,0 +1,20 @@
+{
+    "name": "community-tour/community-tour-mcp",
+    "description": "Libraries for the MCP server of Community Tours, kept apart so that they load only when it is used.",
+    "license": "GPL-3.0-or-later",
+    "type": "project",
+    "require": {
+        "php": ">=8.2",
+        "mcp/sdk": "0.10.0",
+        "nyholm/psr7": "^1.8"
+    },
+    "config": {
+        "allow-plugins": {
+            "php-http/discovery": false
+        },
+        "platform": {
+            "php": "8.2"
+        },
+        "sort-packages": true
+    }
+}

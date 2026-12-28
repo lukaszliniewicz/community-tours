@@ -1,0 +1,6 @@
+# Same line endings on Windows and Linux; the deploy scripts embed shell code that breaks with CRLF.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.webp binary
+*.woff2 binary

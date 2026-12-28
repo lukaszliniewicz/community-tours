@@ -1,0 +1,32 @@
+{
+  "tour": { "id": 7, "name": "Oslo; walks, talks", "revision": 12, "timezone": "Europe/Oslo", "url": "https://example.test/tours/oslo/" },
+  "itinerary": [
+    {
+      "id": 1, "day_number": 1, "title": "Arrival", "actual_date": "2027-10-30",
+      "stops": [
+        { "id": 11, "title": "Station, hall 2", "location": "Jernbanetorget 1, Oslo", "custom_data": { "location_detail": "By the tiger" }, "start_time": "09:00", "end_time": "10:30", "time_string": "", "desc": "<p>Bring &amp; carry;\\ all</p><p>Second  <a href=\"https://a.test/\"><b>line</b></a>, at last</p>" },
+        { "id": 12, "title": "Free time", "location": "", "custom_data": [], "start_time": "", "end_time": "", "time_string": "afternoon", "desc": "" },
+        { "id": 13, "title": "Night\u000b train", "location": "", "custom_data": [], "start_time": "11:15\u00a0pm", "end_time": "00:45", "time_string": "", "desc": "" },
+        { "id": 14, "title": "Dinner", "location": "Grünerløkka", "custom_data": [], "start_time": "19:00", "end_time": "19:00", "time_string": "19:00", "desc": null }
+      ]
+    },
+    {
+      "id": 2, "day_number": 2, "title": "Day 2", "actual_date": "2027-10-31",
+      "stops": [
+        { "id": 21, "title": "京都の庭園と茶室を歩く午後の散策について京都の庭園と茶室を歩く午後の散策について", "location": "", "custom_data": [], "start_time": "9:05", "end_time": "", "time_string": "after breakfast", "desc": "" },
+        { "id": 22, "title": "Odd times", "location": "", "custom_data": [], "start_time": "25:00", "end_time": "11:00", "time_string": "", "desc": "" }
+      ]
+    },
+    { "id": 3, "day_number": 0, "title": "", "actual_date": "2028-02-29", "stops": [] },
+    { "id": 4, "day_number": 4, "title": "Not dated yet", "actual_date": "0000-00-00", "stops": [ { "id": 41, "title": "Somewhere", "location": "", "custom_data": [], "start_time": "08:00", "end_time": "", "time_string": "", "desc": "" } ] }
+  ],
+  "entries": [
+    { "UID": "day-1-tour-7@example.test", "DTSTART;VALUE=DATE": "20271030", "DTEND;VALUE=DATE": "20271031", "SUMMARY": "Oslo\\; walks\\, talks\\, Day 1: Arrival", "DESCRIPTION": "09:00 - 10:30  Station\\, hall 2\\nafternoon  Free time\\n11:15\u00a0pm - 00:45  Night train\\n19:00  Dinner\\n\\nIn the tour: https://example.test/tours/oslo/", "URL": "https://example.test/tours/oslo/", "TRANSP": "TRANSPARENT" },
+    { "UID": "stop-11-tour-7@example.test", "DTSTART": "20271030T070000Z", "DTEND": "20271030T083000Z", "SUMMARY": "Station\\, hall 2", "LOCATION": "By the tiger\\, Jernbanetorget 1\\, Oslo", "DESCRIPTION": "Local time: 09:00 - 10:30\\n\\nBring & carry\\;\\\\ all Second line\\, at last\\n\\nIn the tour: https://example.test/tours/oslo/?stop=11", "URL": "https://example.test/tours/oslo/?stop=11" },
+    { "UID": "stop-13-tour-7@example.test", "DTSTART": "20271030T211500Z", "DTEND": "20271030T224500Z", "SUMMARY": "Night train", "DESCRIPTION": "Local time: 11:15\u00a0pm - 00:45\\n\\nIn the tour: https://example.test/tours/oslo/?stop=13", "URL": "https://example.test/tours/oslo/?stop=13" },
+    { "UID": "stop-14-tour-7@example.test", "DTSTART": "20271030T170000Z", "SUMMARY": "Dinner", "LOCATION": "Grünerløkka", "DESCRIPTION": "Local time: 19:00\\n\\nIn the tour: https://example.test/tours/oslo/?stop=14", "URL": "https://example.test/tours/oslo/?stop=14" },
+    { "UID": "day-2-tour-7@example.test", "DTSTART;VALUE=DATE": "20271031", "DTEND;VALUE=DATE": "20271101", "SUMMARY": "Oslo\\; walks\\, talks\\, Day 2", "DESCRIPTION": "9:05 (after breakfast)  京都の庭園と茶室を歩く午後の散策について京都の庭園と茶室を歩く午後の散策について\\n25:00 - 11:00  Odd times\\n\\nIn the tour: https://example.test/tours/oslo/", "URL": "https://example.test/tours/oslo/", "TRANSP": "TRANSPARENT" },
+    { "UID": "stop-21-tour-7@example.test", "DTSTART": "20271031T080500Z", "SUMMARY": "京都の庭園と茶室を歩く午後の散策について京都の庭園と茶室を歩く午後の散策について", "DESCRIPTION": "Local time: 9:05 (after breakfast)\\n\\nIn the tour: https://example.test/tours/oslo/?stop=21", "URL": "https://example.test/tours/oslo/?stop=21" },
+    { "UID": "day-3-tour-7@example.test", "DTSTART;VALUE=DATE": "20280229", "DTEND;VALUE=DATE": "20280301", "SUMMARY": "Oslo\\; walks\\, talks\\, Day 3", "DESCRIPTION": "In the tour: https://example.test/tours/oslo/", "URL": "https://example.test/tours/oslo/", "TRANSP": "TRANSPARENT" }
+  ]
+}
