@@ -3,7 +3,7 @@
  * Plugin Name: Community Tours
  * Plugin URI: https://github.com/lukaszliniewicz/community-tours
  * Description: Tours for groups that travel together: a map, a programme day by day, and an album of stories and photos.
- * Version: 1.14.0
+ * Version: 1.14.1
  * Requires at least: 6.8
  * Tested up to: 7.2
  * Requires PHP: 8.2
@@ -21,7 +21,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 if ( ! defined( 'COMMUNITY_TOUR_VERSION' ) ) {
-    define( 'COMMUNITY_TOUR_VERSION', '1.14.0' );
+    define( 'COMMUNITY_TOUR_VERSION', '1.14.1' );
 }
 
 require_once plugin_dir_path( __FILE__ ) . 'includes/class-community-tour-activator.php';
