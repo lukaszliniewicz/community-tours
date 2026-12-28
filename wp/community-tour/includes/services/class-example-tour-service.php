@@ -21,7 +21,7 @@ final class Community_Tour_Example_Tour_Service {
     /** The tour as an export file, still without its pictures. */
     public static function as_export() {
         $example = self::read();
-        $first_day = current_datetime()->modify( '-1 day' );
+        $first_day = new DateTimeImmutable( 'yesterday', new DateTimeZone( $example['timezone'] ) );
         $export = array( 'tour' => array_intersect_key( $example, array_flip( array( 'timezone', 'description', 'content_sections' ) ) ) );
         $export['tour'] += array( 'name' => $example['name'], 'year' => $first_day->format( 'Y' ), 'route_legs' => array() );
         $date = static fn( $days ) => $first_day->modify( "+{$days} days" )->format( 'Y-m-d' );

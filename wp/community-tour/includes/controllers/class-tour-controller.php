@@ -1356,7 +1356,12 @@ class Community_Tour_Tour_Controller {
             $this->service->delete_tour( $tour_id );
             return $added;
         }
-        return rest_ensure_response( array( 'notes' => array() ) + $imported->get_data() );
+        return rest_ensure_response(
+            array(
+                'notes' => array(),
+                'url'   => Community_Tour_Tour_Service::get_tour_url( $this->service->get_access_record( $tour_id ) ),
+            ) + $imported->get_data()
+        );
     }
 
     public function export_tour_document( $request ) {

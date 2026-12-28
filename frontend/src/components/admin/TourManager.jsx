@@ -110,9 +110,8 @@ export default function TourManager() {
     const addExampleTour = async () => {
         setCreating(true);
         try {
-            const { tour_id: tourId } = await apiPost('tours/import', { example: true });
-            const added = (await apiGet('tours')).find(tour => Number(tour.id) === tourId);
-            window.location.assign(added.url);
+            const { url } = await apiPost('tours/import', { example: true });
+            window.location.assign(url);
         } catch (err) {
             addToast(`The example tour was not added. ${err.message}`, 'error');
             setCreating(false);

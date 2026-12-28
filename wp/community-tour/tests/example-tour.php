@@ -12,17 +12,18 @@ $prefix = $wpdb->prefix;
 $added = itinerary_rest( 'POST', '/tours/import', array( 'example' => true ), $status );
 itinerary_same( array( 200, array() ), array( $status, $added['notes'] ?? null ), 'the example is added: ' . wp_json_encode( $added ) );
 $tour_id = $added['tour_id'];
+itinerary_assert( str_contains( $added['url'], "/example-tour-{$tour_id}" ), 'the answer says where it is' );
 $tour = itinerary_rest( 'GET', "/tours/{$tour_id}" );
 itinerary_same( array( 'participants_only', false ), array( $tour['visibility'], str_contains( $tour['name'], 'Imported' ) ), 'only administrators see it, under its own name' );
 
 $days = itinerary_rest( 'GET', "/tours/{$tour_id}/itinerary" );
-itinerary_same( wp_date( 'Y-m-d' ), $days[1]['actual_date'], 'the second day is today' );
+itinerary_same( wp_date( 'Y-m-d', null, new DateTimeZone( 'Europe/Zurich' ) ), $days[1]['actual_date'], 'the second day is today, by the clock of the tour' );
 $stops = array_merge( ...array_column( $days, 'stops' ) );
 itinerary_same( 13, count( $stops ), 'every stop is there' );
 $example = json_decode( (string) file_get_contents( dirname( __DIR__ ) . '/includes/example-tour/tour.json' ), true );
 foreach ( array_merge( ...array_column( $example['days'], 'stops' ) ) as $index => $expected ) {
     $stop = $stops[ $index ];
-    itinerary_same( array( $expected['title'], $expected['type'] ), array( $stop['title'], $stop['type'] ), 'in its order' );
+    itinerary_same( array( $expected['title'], $expected['type'], $expected['location'], $expected['coords'] ), array( $stop['title'], $stop['type'], $stop['location'], $stop['coords'] ), 'in its order and place' );
     itinerary_same( isset( $expected['picture'] ) ? 1 : 0, count( $stop['media'] ), "{$expected['title']} has its picture" );
     if ( isset( $expected['picture'] ) ) {
         itinerary_same( $expected['caption'], $stop['media'][0]['caption'], 'with its caption' );
