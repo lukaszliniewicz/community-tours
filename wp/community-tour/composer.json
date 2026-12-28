@@ -9,13 +9,15 @@
         },
         "allow-plugins": {
             "dealerdirect/phpcodesniffer-composer-installer": true,
+            "php-http/discovery": false,
             "phpstan/extension-installer": true
         }
     },
     "require": {
         "php": ">=8.2",
-        "minishlink/web-push": "^10.1",
-        "dompdf/dompdf": "^3.0"
+        "minishlink/web-push": "^11.0",
+        "dompdf/dompdf": "^3.0",
+        "guzzlehttp/guzzle": "^7.9"
     },
     "require-dev": {
         "php-stubs/wp-cli-stubs": "^2",

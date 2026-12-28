@@ -3,6 +3,8 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
+use GuzzleHttp\Client;
+use GuzzleHttp\Psr7\HttpFactory;
 use Minishlink\WebPush\WebPush;
 use Minishlink\WebPush\Subscription;
 use Minishlink\WebPush\VAPID;
@@ -187,10 +189,12 @@ class Community_Tour_Push_Service {
         }
 
         try {
-            $client_options = array( 'allow_redirects' => false );
+            $client_options = array( 'allow_redirects' => false, 'timeout' => self::TIMEOUT_SECONDS );
             if ( function_exists( 'apply_filters' ) ) {
                 $client_options = (array) apply_filters( 'community_tour_push_client_options', $client_options );
             }
+            // Named here, so that the library does not take a client that another plugin brings along.
+            $factory = new HttpFactory();
             $webPush = new WebPush(
                 array(
                     'VAPID' => array(
@@ -200,8 +204,9 @@ class Community_Tour_Push_Service {
                     ),
                 ),
                 array(),
-                self::TIMEOUT_SECONDS,
-                $client_options
+                new Client( $client_options ),
+                $factory,
+                $factory
             );
             $webPush->setReuseVAPIDHeaders( true );
         } catch ( Throwable $error ) {
