@@ -172,6 +172,7 @@ class Community_Tour_Tour_Service {
             WHERE (" . implode( ' OR ', $where ) . ")
             ORDER BY t.created_at DESC, t.id DESC
             LIMIT %d OFFSET %d";
+        // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- fixed clauses and checked table names, prepared here
         $rows = $wpdb->get_results( $wpdb->prepare( $query, $args ), ARRAY_A );
         $has_more = count( $rows ) > $per_page;
         $rows = array_slice( $rows, 0, $per_page );
@@ -593,6 +594,7 @@ class Community_Tour_Tour_Service {
                 WHERE tour_id IN ({$placeholders}) AND image_url != ''
                 ORDER BY sort_order ASC, id ASC
                 LIMIT 1000";
+            // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- fixed text and placeholders, prepared here
             $cover_rows = $wpdb->get_results( $wpdb->prepare( $cover_query, $tour_ids ), ARRAY_A );
             foreach ( (array) $cover_rows as $cover_row ) {
                 $cover_tour_id = (int) $cover_row['tour_id'];

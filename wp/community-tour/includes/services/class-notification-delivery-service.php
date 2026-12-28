@@ -144,6 +144,7 @@ class Community_Tour_Notification_Delivery_Service {
         $message .= '<h1 style="margin:8px 0 0;font-size:28px;line-height:1.2;color:#ffffff;">' . esc_html( $heading ) . '</h1>';
         $message .= '</div>';
         $message .= '<div style="padding:30px;line-height:1.65;font-size:16px;">';
+        /* translators: %s: name of the person the e-mail is to */
         $message .= '<p style="margin:0 0 18px;">' . sprintf( esc_html__( 'Hello %s,', 'community-tour' ), '<strong>' . esc_html( Community_Tour_Mention_Service::get_public_name( $user ) ) . '</strong>' ) . '</p>';
         $message .= '<div style="margin:0 0 22px;padding:16px 18px;border-radius:16px;background:#f8fafc;border:1px solid #e2e8f0;">';
         $message .= '<div style="font-size:16px;color:#1e293b;">' . esc_html( $body ) . '</div>';

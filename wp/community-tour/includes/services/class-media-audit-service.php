@@ -123,7 +123,7 @@ class Community_Tour_Media_Audit_Service {
     }
 
     private static function split_urls( $urls ) {
-        return array_values( array_filter( array_map( 'trim', explode( ',', $urls ) ), 'strlen' ) );
+        return array_values( array_filter( array_map( 'trim', explode( ',', $urls ) ), static fn( $part ) => '' !== $part ) );
     }
 
     /**

@@ -115,6 +115,7 @@ class Community_Tour_Tour_Document_Export_Service {
         header( 'Content-Type: ' . ( 'text' === $format ? 'text/plain; charset=utf-8' : 'application/pdf' ) );
         header( 'Content-Disposition: attachment; filename="' . $name . '-itinerary.' . ( 'text' === $format ? 'txt' : 'pdf' ) . '"' );
         header( 'Cache-Control: private, no-store, max-age=0' );
+        // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- a text or PDF download, not HTML
         echo $document;
         exit;
     }
@@ -454,9 +455,7 @@ class Community_Tour_Tour_Document_Export_Service {
         $html .= '<div class="cover-kicker">Visual Tour Brochure</div>';
         $html .= '<div class="cover-title">' . esc_html( $tour['name'] ) . '</div>';
 
-        if ( ! empty( $meta_parts ) ) {
-            $html .= '<div class="cover-meta">' . implode( ' | ', array_map( 'esc_html', $meta_parts ) ) . '</div>';
-        }
+        $html .= '<div class="cover-meta">' . implode( ' | ', array_map( 'esc_html', $meta_parts ) ) . '</div>';
 
         if ( '' !== $description ) {
             $html .= '<div class="cover-description">' . esc_html( $description ) . '</div>';

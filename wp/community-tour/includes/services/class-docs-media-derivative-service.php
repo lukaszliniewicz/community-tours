@@ -675,7 +675,7 @@ class Community_Tour_Docs_Media_Derivative_Service {
         }
 
         $source_hash = @hash_file( 'sha256', $source['path'] );
-        if ( ! is_string( $source_hash ) || '' === $source_hash ) {
+        if ( false === $source_hash ) {
             $message = 'The Community Tour docs source image could not be fingerprinted.';
             self::update_derivative_state( $media_id, 'failed', $message );
             return array(
@@ -885,7 +885,7 @@ class Community_Tour_Docs_Media_Derivative_Service {
             return true;
         }
         $source_hash = @hash_file( 'sha256', $source_path );
-        if ( ! is_string( $source_hash ) || '' === $source_hash || ! hash_equals( $source_hash, (string) ( $registry['source_sha256'] ?? '' ) ) ) {
+        if ( false === $source_hash || ! hash_equals( $source_hash, (string) ( $registry['source_sha256'] ?? '' ) ) ) {
             return true;
         }
 
@@ -1013,7 +1013,7 @@ class Community_Tour_Docs_Media_Derivative_Service {
         }
         $relative = ltrim( substr( $directory, strlen( trailingslashit( $root ) ) ), '/' );
         $cursor = $root;
-        foreach ( array_filter( explode( '/', $relative ), 'strlen' ) as $part ) {
+        foreach ( array_filter( explode( '/', $relative ), static fn( $part ) => '' !== $part ) as $part ) {
             $cursor = trailingslashit( $cursor ) . $part;
             if ( is_link( $cursor ) ) {
                 return new WP_Error( 'unsafe_docs_media_derivative_path', 'A protected documentation derivative directory is unsafe.' );
@@ -1068,7 +1068,7 @@ class Community_Tour_Docs_Media_Derivative_Service {
         }
         $relative = ltrim( substr( $path, strlen( $root ) ), '/' );
         $cursor = $root;
-        foreach ( array_filter( explode( '/', $relative ), 'strlen' ) as $part ) {
+        foreach ( array_filter( explode( '/', $relative ), static fn( $part ) => '' !== $part ) as $part ) {
             $cursor = trailingslashit( $cursor ) . $part;
             if ( file_exists( $cursor ) && is_link( $cursor ) ) {
                 return true;
@@ -1087,7 +1087,7 @@ class Community_Tour_Docs_Media_Derivative_Service {
         if ( ! file_exists( $directory ) ) {
             return true;
         }
-        if ( ! is_dir( $directory ) || is_link( $directory ) ) {
+        if ( ! is_dir( $directory ) ) {
             return new WP_Error( 'unsafe_docs_media_derivative_path', 'The documentation derivative path is not a safe directory.' );
         }
 
@@ -1303,9 +1303,7 @@ class Community_Tour_Docs_Media_Derivative_Service {
             return $editor;
         }
 
-        if ( method_exists( $editor, 'set_quality' ) ) {
-            $editor->set_quality( self::DEFAULT_QUALITY );
-        }
+        $editor->set_quality( self::DEFAULT_QUALITY );
 
         $size = $editor->get_size();
         if ( ! empty( $size['width'] ) && ! empty( $size['height'] ) ) {
@@ -1325,14 +1323,14 @@ class Community_Tour_Docs_Media_Derivative_Service {
             return $saved;
         }
 
-        if ( ! @rename( $saved['path'] ?? $tmp_path, $target_path ) ) {
-            @unlink( $saved['path'] ?? $tmp_path );
+        if ( ! @rename( $saved['path'], $target_path ) ) {
+            @unlink( $saved['path'] );
             return new WP_Error( 'rename_failed', 'Could not move the generated Community Tour docs derivative into place.' );
         }
 
         return array(
-            'width'     => isset( $saved['width'] ) ? (int) $saved['width'] : 0,
-            'height'    => isset( $saved['height'] ) ? (int) $saved['height'] : 0,
+            'width'     => (int) $saved['width'],
+            'height'    => (int) $saved['height'],
             'bytes'     => file_exists( $target_path ) ? (int) filesize( $target_path ) : 0,
             'converter' => 'wp_image_editor',
         );
@@ -1538,7 +1536,7 @@ class Community_Tour_Docs_Media_Derivative_Service {
         }
 
         $clean_url = strtok( (string) $url, '?#' );
-        if ( '' === $clean_url || 0 !== strpos( $clean_url, $dirs['baseurl'] . '/' ) ) {
+        if ( 0 !== strpos( $clean_url, $dirs['baseurl'] . '/' ) ) {
             return new WP_Error( 'external_media', 'Only local uploads can be processed as Community Tour docs derivatives.' );
         }
 

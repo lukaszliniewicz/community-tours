@@ -109,6 +109,7 @@ class Community_Tour_BuddyPress {
                 return $content;
             }
 
+            /* translators: %s: name of a person */
             $text = sprintf( _n( '%s mentioned you in a tour stop', '%s mentioned you in tour stops', $total_items, 'community-tour' ), $actor_name );
             if ( 'string' === $format ) {
                 return '<a href="' . esc_url( $context['link'] ) . '">' . esc_html( $text ) . '</a>';
@@ -126,6 +127,7 @@ class Community_Tour_BuddyPress {
                 return $content;
             }
 
+            /* translators: %s: name of a person */
             $text = sprintf( _n( '%s mentioned you in a tour', '%s mentioned you in tours', $total_items, 'community-tour' ), $actor_name );
             if ( 'string' === $format ) {
                 return '<a href="' . esc_url( $context['link'] ) . '">' . esc_html( $text ) . '</a>';
@@ -167,12 +169,16 @@ class Community_Tour_BuddyPress {
         $link = $context['link'];
 
         if ( Community_Tour_Notification_Service::ACTION_MENTION === $component_action ) {
+            /* translators: %s: name of a person */
             $text = sprintf( _n( '%s mentioned you in a tour story', '%s mentioned you in tour stories', $total_items, 'community-tour' ), $actor_name );
         } elseif ( Community_Tour_Notification_Service::ACTION_LIKE === $component_action ) {
+            /* translators: %s: name of a person */
             $text = sprintf( _n( '%s liked your tour story', '%s liked your tour stories', $total_items, 'community-tour' ), $actor_name );
         } elseif ( Community_Tour_Notification_Service::ACTION_NEW_STORY === $component_action ) {
+            /* translators: 1: name of a person, 2: name of a tour */
             $text = sprintf( _n( '%1$s added a new story to %2$s', '%1$s added new stories to %2$s', $total_items, 'community-tour' ), $actor_name, $tour_name );
         } elseif ( Community_Tour_Notification_Service::ACTION_REPLY === $component_action ) {
+            /* translators: %s: name of a person */
             $text = sprintf( _n( '%s replied to your tour story', '%s replied to your tour stories', $total_items, 'community-tour' ), $actor_name );
         } elseif ( Community_Tour_Notification_Service::ACTION_REPORT === $component_action ) {
             /* translators: %s: name of the tour */
@@ -236,10 +242,6 @@ class Community_Tour_BuddyPress {
             return 0;
         }
 
-        if ( $group_feed_activity && ! $group_id ) {
-            return 0;
-        }
-
         // An edit keeps the row, and with it its comments, likes and date.
         if ( $existing ) {
             $actor_id = (int) $existing->user_id;
@@ -298,13 +300,17 @@ class Community_Tour_BuddyPress {
         $group_link = $group_id ? self::get_group_link( $group_id ) : '';
         if ( $group_link ) {
             return $photo_count > 1
+                /* translators: 1: link to a person, 2: number of photos, 3: link to a group */
                 ? sprintf( __( '%1$s uploaded %2$d photos in the group %3$s', 'community-tour' ), $user_link, $photo_count, $group_link )
+                /* translators: 1: link to a person, 2: link to a group */
                 : sprintf( __( '%1$s shared a story in the group %2$s', 'community-tour' ), $user_link, $group_link );
         }
 
         $tour_link = '<a href="' . esc_url( self::get_tour_url( $tour->id ) ) . '">' . esc_html( $tour->name ) . '</a>';
         return $photo_count > 1
+            /* translators: 1: link to a person, 2: number of photos, 3: link to a tour */
             ? sprintf( __( '%1$s uploaded %2$d photos to %3$s', 'community-tour' ), $user_link, $photo_count, $tour_link )
+            /* translators: 1: link to a person, 2: link to a tour */
             : sprintf( __( '%1$s shared a story on %2$s', 'community-tour' ), $user_link, $tour_link );
     }
 
@@ -653,6 +659,7 @@ class Community_Tour_BuddyPress {
 
         $story_url = self::get_story_url( $story );
         $title     = $stop ? $stop->title : ( $tour ? $tour->name : __( 'Tour Story', 'community-tour' ) );
+        /* translators: 1: number of a stop, 2: name of a stop */
         $location  = $stop ? ( ! empty( $stop->sort_order ) ? sprintf( __( 'Stop %1$s: %2$s', 'community-tour' ), $stop->sort_order, $stop->title ) : $stop->title ) : __( 'Custom Map Location', 'community-tour' );
         if ( ! empty( $stop->location_name ) ) {
             $location .= ' - ' . $stop->location_name;
@@ -666,6 +673,7 @@ class Community_Tour_BuddyPress {
 
         if ( '' === $excerpt ) {
             if ( $photo_count > 0 ) {
+                /* translators: %d: number of photos */
                 $excerpt = sprintf( _n( '%d photo was added to this tour.', '%d photos were added to this tour.', $photo_count, 'community-tour' ), $photo_count );
             } else {
                 $excerpt = __( 'A new community story was added to this tour.', 'community-tour' );
@@ -709,7 +717,7 @@ class Community_Tour_BuddyPress {
         }
 
         $atts = shortcode_parse_atts( $matches[1] );
-        if ( ! is_array( $atts ) || empty( $atts['id'] ) ) {
+        if ( empty( $atts['id'] ) ) {
             return $content;
         }
 

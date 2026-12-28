@@ -1,0 +1,21 @@
+parameters:
+	level: 5
+	paths:
+		- community-tour.php
+		- uninstall.php
+		- includes
+		- templates
+	scanDirectories:
+		- mcp/vendor
+	scanFiles:
+		- vendor/php-stubs/wp-cli-stubs/wp-cli-stubs.php
+	stubFiles:
+		- phpstan/wordpress.stub
+	ignoreErrors:
+		# BuddyPress and WordPress MCP Connect are optional and not installed here. The code
+		# asks whether they are there before it uses them.
+		- '#(class|Class) WpMcpConnect\\#'
+		- '#^Function groups_get_group not found\.$#'
+		- '#^Call to function method_exists\(\) with ''BP_Groups_Member'' and ''get_all_for_group'' will always evaluate to false\.$#'
+		# wp-config.php defines it, and the stubs leave it out.
+		- '#^Constant DB_NAME not found\.$#'

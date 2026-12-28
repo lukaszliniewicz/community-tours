@@ -254,6 +254,7 @@ class Community_Tour_Media_Derivative_Service {
     private static function send_bytes( $bytes, $type, $identity, $request ) {
         if ( ! self::send_headers( $type, $identity, $request ) ) {
             header( 'Content-Length: ' . strlen( $bytes ) );
+            // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the bytes of a media file
             echo $bytes;
         }
         exit;
@@ -294,6 +295,7 @@ class Community_Tour_Media_Derivative_Service {
             if ( false === $buffer || '' === $buffer ) {
                 break;
             }
+            // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the bytes of a media file
             echo Community_Tour_Media_Cleaning_Service::blank_buffer( $buffer, $position, $blank_ranges );
             $position += strlen( $buffer );
             flush();

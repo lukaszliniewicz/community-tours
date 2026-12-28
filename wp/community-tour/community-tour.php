@@ -285,24 +285,25 @@ class Community_Tour_Plugin {
 
     /** The page with one traveller's stories, /?ct_journey=<tour>-<key>. */
     public function serve_journey() {
-        $name = $_GET['ct_journey'] ?? null;
-        if ( null === $name ) {
+        if ( ! isset( $_GET['ct_journey'] ) ) {
             return;
         }
+        $name = is_string( $_GET['ct_journey'] ) ? sanitize_text_field( wp_unslash( $_GET['ct_journey'] ) ) : '';
 
         nocache_headers();
         header( 'Cache-Control: private, no-store, max-age=0' );
         header( 'Referrer-Policy: no-referrer' );
         header( 'X-Robots-Tag: noindex' );
-        $journey = Community_Tour_Journey_Service::find( is_string( $name ) ? wp_unslash( $name ) : '' );
+        $journey = Community_Tour_Journey_Service::find( $name );
         if ( is_wp_error( $journey ) ) {
             $status = $journey->get_error_data()['status'] ?? 429;
             wp_die(
                 esc_html( $journey->get_error_message() ),
                 esc_html__( 'Stories', 'community-tour' ),
+                // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the status is a number for the header, not output
                 array( 'response' => $status ) + ( 403 === $status && ! is_user_logged_in() ? array(
-                    'link_url'  => wp_login_url( home_url( '/?ct_journey=' . rawurlencode( wp_unslash( $name ) ) ) ),
-                    'link_text' => __( 'Log in', 'community-tour' ),
+                    'link_url'  => esc_url( wp_login_url( home_url( '/?ct_journey=' . rawurlencode( $name ) ) ) ),
+                    'link_text' => esc_html__( 'Log in', 'community-tour' ),
                 ) : array() )
             );
         }
@@ -457,6 +458,7 @@ JS
 
             // A device that keeps a copy of a tour needs the worker even where the app itself is switched off.
             if ( ! get_option('ct_pwa_enable', 0) && empty( $_GET['saved'] ) ) {
+                // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JavaScript of the plugin, not HTML
                 echo $this->get_retirement_service_worker();
                 exit;
             }
@@ -470,6 +472,7 @@ JS
                     'script' => $this->get_asset_url( 'src/main.jsx', 'index.js' ),
                     'style'  => $this->get_asset_url( 'src/style.css', 'style.css' ),
                 ) ) . ";\n";
+                // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the built service worker, sent as JavaScript
                 echo file_get_contents( $sw_path );
             } else {
                 echo "// Dummy Service Worker\n";
@@ -577,6 +580,7 @@ JS
     private function print_in_theme( $html ) {
         if ( ! wp_is_block_theme() ) {
             get_header();
+            // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML that the callers build and escape
             echo $html;
             get_footer();
             return;
@@ -603,9 +607,11 @@ JS
 <body <?php body_class(); ?>>
         <?php wp_body_open(); ?>
     <div class="wp-site-blocks">
+        <?php // phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped -- rendered blocks of the theme, and HTML that the callers escape ?>
         <header class="wp-block-template-part"><?php echo $parts['header']; ?></header>
         <?php echo $html; ?>
         <footer class="wp-block-template-part"><?php echo $parts['footer']; ?></footer>
+        <?php // phpcs:enable WordPress.Security.EscapeOutput.OutputNotEscaped ?>
     </div>
         <?php wp_footer(); ?>
 </body>
@@ -725,7 +731,7 @@ JS
                         1000
                     )
                 );
-                $needs_continuation = $needs_continuation || 1000 === (int) $deleted_reservations;
+                $needs_continuation = 1000 === (int) $deleted_reservations;
             }
 
             if ( microtime( true ) < $deadline ) {

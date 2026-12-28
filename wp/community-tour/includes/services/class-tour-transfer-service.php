@@ -51,6 +51,7 @@ class Community_Tour_Tour_Transfer_Service {
     private function read_tour( $tour_id ) {
         global $wpdb;
         $prefix = $wpdb->prefix;
+        // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- the callers pass fixed text, prepared here
         $select = static fn( $sql ) => Community_Tour_Tour_Write_Service::select( $wpdb->prepare( $sql, $tour_id ) );
 
         $tour = $select( "SELECT * FROM {$prefix}ct_tours WHERE id = %d" )[0] ?? null;

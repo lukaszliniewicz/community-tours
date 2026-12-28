@@ -111,6 +111,7 @@ class Community_Tour_Story_Media_Service {
             $updated = $this->save_media( $story_id, $media );
             break;
         }
+        // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- one of two fixed statements
         $wpdb->query( $updated ? 'COMMIT' : 'ROLLBACK' );
         if ( ! $updated ) {
             return new WP_Error( 'rotation_update_failed', 'Image rotated, but the story could not be updated.', array( 'status' => 500 ) );
@@ -137,6 +138,7 @@ class Community_Tour_Story_Media_Service {
         global $wpdb;
         $wpdb->query( 'START TRANSACTION' );
         $result = $this->move_media_to_stop( $request );
+        // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- one of two fixed statements
         $wpdb->query( is_wp_error( $result ) ? 'ROLLBACK' : 'COMMIT' );
 
         return is_wp_error( $result ) ? $result : rest_ensure_response( $result );

@@ -7,13 +7,6 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Owns bounded documentation Markdown and media-placeholder parsing/formatting.
  */
 class Community_Tour_Docs_Markdown_Service {
-    private const MAX_MARKDOWN_BYTES = 512 * 1024;
-    private const MAX_PLACEHOLDERS = 200;
-    private const MAX_ALT_TEXT_BYTES = 500;
-    private const MAX_CAPTION_BYTES = 10 * 1024;
-    private const MAX_POSTER_URL_BYTES = 2048;
-    private const MAX_ANNOTATION_ELEMENTS = 80;
-
     public function normalize_scope( $scope, $tour_id = 0 ) {
         $scope = sanitize_key( $scope );
         if ( 'tour' !== $scope ) {
@@ -99,7 +92,7 @@ class Community_Tour_Docs_Markdown_Service {
             $existing = isset( $placeholders[ $clean ] ) ? $placeholders[ $clean ] : array(
                 'placeholder_id' => $clean,
             );
-            $metadata = $this->parse_placeholder_metadata( isset( $match[2] ) ? $match[2] : '' );
+            $metadata = $this->parse_placeholder_metadata( $match[2] );
 
             foreach ( array( 'caption', 'alt_text', 'poster_url' ) as $field ) {
                 if ( isset( $metadata[ $field ] ) && '' !== $metadata[ $field ] ) {
@@ -186,7 +179,7 @@ class Community_Tour_Docs_Markdown_Service {
             '/\{\{\s*media:([a-z0-9][a-z0-9_-]*)([\s\S]*?)\}\}/i',
             function( $match ) use ( $media_by_id ) {
                 $placeholder_id = sanitize_title( $match[1] );
-                $existing_meta  = $this->parse_placeholder_metadata( isset( $match[2] ) ? $match[2] : '' );
+                $existing_meta  = $this->parse_placeholder_metadata( $match[2] );
                 $stored_meta    = isset( $media_by_id[ $placeholder_id ] ) ? $media_by_id[ $placeholder_id ] : array();
 
                 return $this->format_media_placeholder(

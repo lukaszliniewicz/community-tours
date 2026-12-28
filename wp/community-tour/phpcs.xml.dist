@@ -1,0 +1,36 @@
+<?xml version="1.0"?>
+<ruleset name="Community Tours">
+	<description>Security, translation and compatibility checks. Deliberately no formatting rules.</description>
+
+	<file>community-tour.php</file>
+	<file>uninstall.php</file>
+	<file>includes</file>
+	<file>templates</file>
+
+	<arg name="extensions" value="php"/>
+	<arg name="parallel" value="8"/>
+	<arg value="ps"/>
+
+	<config name="testVersion" value="8.2-"/>
+	<config name="minimum_wp_version" value="6.8"/>
+
+	<rule ref="PHPCompatibilityWP"/>
+	<rule ref="WordPress.Security">
+		<!-- Shared links, calendar feeds and public pages are read with GET and change nothing. -->
+		<exclude name="WordPress.Security.NonceVerification.Recommended"/>
+		<!-- Exception messages reach people as JSON or plain errors, which escaping would garble. -->
+		<exclude name="WordPress.Security.EscapeOutput.ExceptionNotEscaped"/>
+	</rule>
+	<rule ref="WordPress.WP.I18n">
+		<properties>
+			<property name="text_domain" type="array">
+				<element value="community-tour"/>
+			</property>
+		</properties>
+	</rule>
+	<rule ref="WordPress.DB.PreparedSQLPlaceholders"/>
+	<rule ref="WordPress.DB.PreparedSQL">
+		<!-- Table names are interpolated throughout; they come from $wpdb, not from requests. -->
+		<exclude name="WordPress.DB.PreparedSQL.InterpolatedNotPrepared"/>
+	</rule>
+</ruleset>

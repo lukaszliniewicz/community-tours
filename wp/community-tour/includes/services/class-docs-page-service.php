@@ -80,7 +80,7 @@ class Community_Tour_Docs_Page_Service {
             return;
         }
 
-        $requested = trim( (string) wp_parse_url( wp_unslash( $_SERVER['REQUEST_URI'] ?? '' ), PHP_URL_PATH ), '/' );
+        $requested = trim( (string) wp_parse_url( esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ?? '' ) ), PHP_URL_PATH ), '/' );
         $legacy    = trim( trim( (string) wp_parse_url( home_url(), PHP_URL_PATH ), '/' ) . '/' . self::LEGACY_DOCS_SLUG, '/' );
         if ( $requested !== $legacy ) {
             return;

@@ -97,6 +97,24 @@ jobs:
       - run: composer --working-dir=wp/community-tour audit --locked --no-dev
       - run: composer --working-dir=wp/community-tour/mcp audit --locked --no-dev
 
+  analysis:
+    name: PHP analysis
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # v2
+        with:
+          php-version: '8.4'
+          tools: composer:v2
+          coverage: none
+      - run: composer --working-dir=wp/community-tour install --no-interaction --no-progress --prefer-dist
+      - run: composer --working-dir=wp/community-tour/mcp install --no-interaction --no-progress --prefer-dist
+      - run: composer --working-dir=wp/community-tour lint
+      - run: composer --working-dir=wp/community-tour analyse
+
   package:
     name: Plugin zip
     runs-on: ubuntu-24.04

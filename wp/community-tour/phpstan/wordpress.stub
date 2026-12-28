@@ -1,0 +1,11 @@
+<?php
+
+/**
+ * The upload_dir filter can change what comes back, so the code checks what it reads.
+ *
+ * @param string|null $time
+ * @param bool        $create_dir
+ * @param bool        $refresh_cache
+ * @return array<string, mixed>
+ */
+function wp_upload_dir( $time = null, $create_dir = true, $refresh_cache = false ) {}

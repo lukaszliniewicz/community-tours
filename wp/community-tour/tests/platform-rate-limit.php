@@ -25,6 +25,7 @@ $peer_filter = null;
 function is_wp_error( $value ) { return $value instanceof WP_Error; }
 function get_current_user_id() { return $GLOBALS['user_id']; }
 function sanitize_key( $value ) { return $value; }
+function sanitize_text_field( $value ) { return trim( (string) $value ); }
 function wp_unslash( $value ) { return $value; }
 function apply_filters( $hook, $value ) { return $GLOBALS['peer_filter'] ? $GLOBALS['peer_filter']( $value ) : $value; }
 

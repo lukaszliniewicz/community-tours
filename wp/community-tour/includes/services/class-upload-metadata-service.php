@@ -229,7 +229,7 @@ class Community_Tour_Upload_Metadata_Service {
         }
 
         $mime_type = strtolower( (string) $this->detect_mime_type( $file_path ) );
-        if ( ! is_string( $mime_type ) || $mime_type === '' ) {
+        if ( $mime_type === '' ) {
             return new WP_Error( 'invalid_file_type', 'Could not detect media file type.', array( 'status' => 400 ) );
         }
         if ( in_array( $mime_type, array( 'image/heic', 'image/heif', 'image/heic-sequence', 'image/heif-sequence' ), true ) ) {
@@ -258,8 +258,8 @@ class Community_Tour_Upload_Metadata_Service {
         }
         if ( 0 === strpos( $mime_type, 'image/' ) ) {
             $dimensions = @getimagesize( $file_path );
-            $width = is_array( $dimensions ) ? (int) ( $dimensions[0] ?? 0 ) : 0;
-            $height = is_array( $dimensions ) ? (int) ( $dimensions[1] ?? 0 ) : 0;
+            $width = is_array( $dimensions ) ? (int) $dimensions[0] : 0;
+            $height = is_array( $dimensions ) ? (int) $dimensions[1] : 0;
             if ( $width <= 0 || $height <= 0 ) {
                 return new WP_Error( 'unreadable_image', 'This photo is damaged and could not be read. Please choose another copy of it.', array( 'status' => 415 ) );
             }

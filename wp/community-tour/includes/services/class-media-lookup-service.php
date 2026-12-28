@@ -47,6 +47,7 @@ class Community_Tour_Media_Lookup_Service {
         foreach ( array_chunk( $ids, 200 ) as $id_chunk ) {
             $this->media_rows_by_id += array_fill_keys( $id_chunk, null );
             $placeholders = implode( ',', array_fill( 0, count( $id_chunk ), '%d' ) );
+            // phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- the placeholders are in the interpolated list
             foreach ( $this->query_rows( $wpdb->prepare( "m.id IN ({$placeholders})", $id_chunk ) ) as $row ) {
                 $this->media_rows_by_id[ (int) $row['id'] ] = $row;
             }

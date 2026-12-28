@@ -129,6 +129,7 @@ class Community_Tour_Mention_Notification_Queue {
     private function deliver_to_recipient( $action, $recipient_id, $actor_id, $author_name, $context, $full_text, $source_label ) {
         if ( Community_Tour_Notification_Service::ACTION_MENTION === $action ) {
             $body = sprintf(
+                /* translators: 1: name of a person, 2: name of a tour */
                 __( '%1$s mentioned you in a story or photo caption on %2$s.', 'community-tour' ),
                 $author_name,
                 $context['tour']->name
@@ -140,10 +141,13 @@ class Community_Tour_Mention_Notification_Queue {
                 $context['story']->id,
                 $context['story']->tour_id,
                 $context['story']->stop_id,
+                /* translators: %s: name of a person */
                 sprintf( __( '%s mentioned you', 'community-tour' ), $author_name ),
                 $body,
+                /* translators: %s: name of a person */
                 sprintf( __( '%s mentioned you in a tour story', 'community-tour' ), $author_name ),
-                sprintf( __( '%s tagged you in %s.', 'community-tour' ), $author_name, $context['tour']->name ),
+                /* translators: 1: name of a person, 2: name of a tour */
+                sprintf( __( '%1$s tagged you in %2$s.', 'community-tour' ), $author_name, $context['tour']->name ),
                 $full_text,
                 __( 'View the Story', 'community-tour' )
             );
@@ -153,11 +157,13 @@ class Community_Tour_Mention_Notification_Queue {
         if ( Community_Tour_Notification_Service::ACTION_STOP_MENTION === $action ) {
             $stop_name = ! empty( $context['stop']->title ) ? $context['stop']->title : __( 'a tour stop', 'community-tour' );
             $body = sprintf(
+                /* translators: 1: name of a person, 2: name of a stop, 3: name of a tour */
                 __( '%1$s mentioned you in the description for %2$s on %3$s.', 'community-tour' ),
                 $author_name,
                 $stop_name,
                 $context['tour']->name
             );
+            /* translators: %s: name of a person */
             $heading = sprintf( __( '%s mentioned you', 'community-tour' ), $author_name );
             $this->delivery_service->notify_with_link(
                 $action,
@@ -167,8 +173,10 @@ class Community_Tour_Mention_Notification_Queue {
                 $context['tour']->id,
                 $heading,
                 $body,
+                /* translators: %s: name of a person */
                 sprintf( __( '%s mentioned you in a tour stop', 'community-tour' ), $author_name ),
-                sprintf( __( '%s tagged you in %s.', 'community-tour' ), $author_name, $context['tour']->name ),
+                /* translators: 1: name of a person, 2: name of a tour */
+                sprintf( __( '%1$s tagged you in %2$s.', 'community-tour' ), $author_name, $context['tour']->name ),
                 $context['link'],
                 $full_text,
                 __( 'View the Stop', 'community-tour' )
@@ -178,6 +186,7 @@ class Community_Tour_Mention_Notification_Queue {
 
         $source_label = '' !== $source_label ? $source_label : __( 'tour details', 'community-tour' );
         $body = sprintf(
+            /* translators: 1: name of a person, 2: part of the tour, 3: name of a tour */
             __( '%1$s mentioned you in %2$s on %3$s.', 'community-tour' ),
             $author_name,
             $source_label,
@@ -189,10 +198,13 @@ class Community_Tour_Mention_Notification_Queue {
             $actor_id,
             $context['tour']->id,
             $context['tour']->id,
+            /* translators: %s: name of a person */
             sprintf( __( '%s mentioned you', 'community-tour' ), $author_name ),
             $body,
+            /* translators: %s: name of a person */
             sprintf( __( '%s mentioned you in a tour', 'community-tour' ), $author_name ),
-            sprintf( __( '%s tagged you in %s.', 'community-tour' ), $author_name, $context['tour']->name ),
+            /* translators: 1: name of a person, 2: name of a tour */
+            sprintf( __( '%1$s tagged you in %2$s.', 'community-tour' ), $author_name, $context['tour']->name ),
             $context['link'],
             $full_text,
             __( 'Open the Tour', 'community-tour' )

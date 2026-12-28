@@ -317,7 +317,7 @@ class Community_Tour_Profile_Controller {
             }
         } 
         // NEW: Prevent duplicate custom locations (round to 4 decimal places approx 11 meters)
-        else if ( $lat !== null && $lng !== null ) {
+        else {
             $existing = $wpdb->get_var($wpdb->prepare(
                 "SELECT id FROM {$wpdb->prefix}ct_tour_bookmarks WHERE tour_id = %d AND user_id = %d AND stop_id IS NULL AND ROUND(lat, 4) = ROUND(%f, 4) AND ROUND(lng, 4) = ROUND(%f, 4)", 
                 $tour_id, $user_id, $lat, $lng
@@ -463,7 +463,7 @@ class Community_Tour_Profile_Controller {
         }
 
         $target_user_id = $users[0];
-        $user_info = get_userdata( $target_user_id );
+        $user_info = get_user_by( 'id', $target_user_id );
         $pagination = $this->get_profile_page_args( $request );
         
         $avatar = get_avatar_url( $target_user_id, array( 'size' => 96 ) );
@@ -472,7 +472,7 @@ class Community_Tour_Profile_Controller {
             if ( $bp_avatar ) $avatar = $bp_avatar;
         }
 
-        $bookmarks_result = '1' === get_user_meta( $target_user_id, 'ct_share_places_' . $tour_id, true )
+        $bookmarks_result = '1' === get_user_meta( $user_info->ID, 'ct_share_places_' . $tour_id, true )
             ? $this->get_profile_bookmarks( $tour_id, $target_user_id, $pagination )
             : array( 'items' => array(), 'has_more' => false );
         $stories_result = $this->get_profile_stories( $tour_id, $target_user_id, $pagination, $request, $access, $user_info, $avatar );

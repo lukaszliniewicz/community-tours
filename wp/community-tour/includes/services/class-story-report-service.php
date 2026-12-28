@@ -58,6 +58,7 @@ class Community_Tour_Story_Report_Service {
             $saved = $wpdb->insert( $table, $row + array( 'story_id' => (int) $story['id'], 'tour_id' => (int) $story['tour_id'], 'user_id' => (int) $user_id ) );
             $report_id = (int) $wpdb->insert_id;
         }
+        // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- one of two fixed statements
         $wpdb->query( false === $saved ? 'ROLLBACK' : 'COMMIT' );
         if ( false === $saved ) {
             return new WP_Error( 'report_not_saved', 'Your report could not be saved. Please try again.', array( 'status' => 500 ) );

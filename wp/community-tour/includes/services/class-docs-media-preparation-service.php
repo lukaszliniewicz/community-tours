@@ -80,7 +80,7 @@ class Community_Tour_Docs_Media_Preparation_Service {
         list( $target_dir, $url_dir ) = $folder;
         $path_info = pathinfo( sanitize_file_name( $file_name ) );
         $extension = isset( $path_info['extension'] ) ? '.' . strtolower( $path_info['extension'] ) : '';
-        $base_name = sanitize_title( $placeholder_id . '-' . ( $path_info['filename'] ?? 'media' ) );
+        $base_name = sanitize_title( $placeholder_id . '-' . $path_info['filename'] );
         if ( empty( $base_name ) ) {
             $base_name = sanitize_title( $placeholder_id . '-media' );
         }
@@ -230,8 +230,8 @@ class Community_Tour_Docs_Media_Preparation_Service {
         }
         if ( 0 === strpos( $mime_type, 'image/' ) ) {
             $dimensions = @getimagesize( $file_path );
-            $width = is_array( $dimensions ) ? (int) ( $dimensions[0] ?? 0 ) : 0;
-            $height = is_array( $dimensions ) ? (int) ( $dimensions[1] ?? 0 ) : 0;
+            $width = is_array( $dimensions ) ? (int) $dimensions[0] : 0;
+            $height = is_array( $dimensions ) ? (int) $dimensions[1] : 0;
             if (
                 $width <= 0
                 || $height <= 0
@@ -341,8 +341,8 @@ class Community_Tour_Docs_Media_Preparation_Service {
         }
 
         $filetype = wp_check_filetype( $file_name, null );
-        $filetype_extension = strtolower( (string) ( $filetype['ext'] ?? '' ) );
-        $filetype_mime_type = $this->normalize_docs_media_mime_type( $filetype['type'] ?? '' );
+        $filetype_extension = strtolower( (string) $filetype['ext'] );
+        $filetype_mime_type = $this->normalize_docs_media_mime_type( $filetype['type'] );
         $types_by_extension = $this->docs_media_types_by_extension();
         if (
             empty( $filetype_extension )

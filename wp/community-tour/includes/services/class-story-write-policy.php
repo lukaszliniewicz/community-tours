@@ -158,9 +158,6 @@ class Community_Tour_Story_Write_Policy {
             if ( $nodes > self::MAX_DRAFT_NODES || (int) $node['depth'] > self::MAX_DRAFT_NESTING ) {
                 return new WP_Error( 'draft_structure_too_large', 'The draft structure is too large or deeply nested.', array( 'status' => 413 ) );
             }
-            if ( ! is_array( $node['value'] ) ) {
-                continue;
-            }
             foreach ( $node['value'] as $key => $item ) {
                 if ( in_array( $key, array( 'id', 'media_id' ), true ) && is_numeric( $item ) ) {
                     $ids[] = absint( $item );

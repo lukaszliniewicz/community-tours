@@ -445,6 +445,7 @@ class Community_Tour_Docs_Service {
 
         $sql .= ' ORDER BY placeholder_id ASC';
         $items = array();
+        // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- prepared above; only fixed text is appended
         foreach ( (array) $wpdb->get_results( $sql, ARRAY_A ) as $item ) {
             $items[] = $this->prepare_media_item( $item, $request );
         }

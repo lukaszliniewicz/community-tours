@@ -130,6 +130,7 @@ class Community_Tour_Protected_Local_Media_Storage implements Community_Tour_Med
     private static function is_inside_web_root( $path ) {
         $path = trailingslashit( wp_normalize_path( $path ) );
         $wordpress_root = rtrim( wp_normalize_path( ABSPATH ), '/' );
+        // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- a folder that is only compared; cleaning could change its name
         $document_root = ! empty( $_SERVER['DOCUMENT_ROOT'] ) ? wp_unslash( $_SERVER['DOCUMENT_ROOT'] ) : '';
         foreach ( array( $wordpress_root, realpath( $wordpress_root ), $document_root, $document_root ? realpath( $document_root ) : '' ) as $root ) {
             if ( $root && 0 === strpos( $path, trailingslashit( wp_normalize_path( $root ) ) ) ) {
@@ -325,7 +326,7 @@ class Community_Tour_Protected_Local_Media_Storage implements Community_Tour_Med
             return '';
         }
 
-        return implode( '/', array_map( 'sanitize_file_name', array_filter( explode( '/', $key ), 'strlen' ) ) );
+        return implode( '/', array_map( 'sanitize_file_name', array_filter( explode( '/', $key ), static fn( $part ) => '' !== $part ) ) );
     }
 }
 
@@ -670,7 +671,7 @@ class Community_Tour_Media_Storage {
         $uploads = wp_upload_dir();
         $url = strtok( (string) ( $row['file_url'] ?? '' ), '?#' );
         $baseurl = rtrim( (string) ( $uploads['baseurl'] ?? '' ), '/' );
-        if ( '' === $url || '' === $baseurl || 0 !== strpos( $url, $baseurl . '/' ) ) {
+        if ( '' === $baseurl || 0 !== strpos( $url, $baseurl . '/' ) ) {
             return new WP_Error( 'external_media', 'Only local Community Tour media can be resolved from storage.' );
         }
 

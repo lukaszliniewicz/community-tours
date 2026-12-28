@@ -6,6 +6,10 @@
     "config": {
         "platform": {
             "php": "8.2"
+        },
+        "allow-plugins": {
+            "dealerdirect/phpcodesniffer-composer-installer": true,
+            "phpstan/extension-installer": true
         }
     },
     "require": {
@@ -13,7 +17,17 @@
         "minishlink/web-push": "^10.1",
         "dompdf/dompdf": "^3.0"
     },
+    "require-dev": {
+        "php-stubs/wp-cli-stubs": "^2",
+        "phpcompatibility/phpcompatibility-wp": "^2.1",
+        "phpstan/extension-installer": "^1.4",
+        "phpstan/phpstan": "^2.1",
+        "szepeviktor/phpstan-wordpress": "^2.0",
+        "wp-coding-standards/wpcs": "^3.2"
+    },
     "scripts": {
+        "analyse": "phpstan analyse --memory-limit=2G",
+        "lint": "phpcs",
         "test": "@php tests/bin/run-tests.php"
     }
 }
