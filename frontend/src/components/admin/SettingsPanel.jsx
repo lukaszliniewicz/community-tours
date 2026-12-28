@@ -200,6 +200,14 @@ export default function SettingsPanel({ settings }) {
             </Section>
             <Assistants {...settings} />
             <OtherServices {...settings} />
+            <Section title="If you delete the plugin" intro="The tours stay on this website, and are there again when you install the plugin once more.">
+                <CheckField
+                    label="Delete the tours as well"
+                    checked={draft.delete_data}
+                    onChange={isOn => change({ delete_data: isOn ? 1 : 0 })}
+                    hint="All tours, stories, photos and settings then go together with the plugin, and cannot be brought back. Turning the plugin off never deletes anything."
+                />
+            </Section>
             <div className="sticky bottom-0 -mx-6 -mb-6 rounded-b-lg border-t border-slate-200 bg-white px-6 py-4">
                 <button type="submit" disabled={isSaving} className={primaryButton}>{isSaving ? 'Saving…' : 'Save settings'}</button>
             </div>

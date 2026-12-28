@@ -39,6 +39,7 @@ export default function useSiteSettings() {
                 directory_page_id: asNumber(data.directory_page_id),
                 pwa_enable: asNumber(data.pwa_enable),
                 mcp_enable: asNumber(data.mcp_enable),
+                delete_data: asNumber(data.delete_data),
                 new_story_email_digest_delay_minutes: asNumber(data.new_story_email_digest_delay_minutes)
             };
             setPages(wpPages || []);
