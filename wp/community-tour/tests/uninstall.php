@@ -58,8 +58,17 @@ require dirname( __DIR__ ) . '/uninstall.php';
 itinerary_same( $before, array( $files(), $tables() ), 'the tours stay unless somebody chose otherwise' );
 itinerary_same( 'Help', get_option( 'ct_docs_heading' ), 'and so do the settings' );
 
+itinerary_rest( 'POST', '/settings', array( 'delete_data' => 'false' ) );
+itinerary_same( 0, itinerary_rest( 'GET', '/settings' )['delete_data'], 'the word "false" is no yes' );
 itinerary_rest( 'POST', '/settings', array( 'delete_data' => true ) );
 itinerary_same( 1, itinerary_rest( 'GET', '/settings' )['delete_data'], 'an administrator chooses to delete everything' );
+
+// While the photos cannot be reached, nothing that leads to them is lost.
+rename( $photos, "{$photos}-away" );
+Community_Tour_Uninstaller::run();
+rename( "{$photos}-away", $photos );
+itinerary_same( array( $before, '1' ), array( array( $files(), $tables() ), (string) get_option( 'ct_delete_data' ) ), 'a folder that is not there stops the removal' );
+
 Community_Tour_Uninstaller::run();
 itinerary_same( 0, $tables(), 'the tables are gone' );
 itinerary_same( array( "{$photos}/tour_1/0123456789abcdef0123456789abcdef/original.jpg" ), glob( "{$photos}/*/*/*" ), 'the photos too, but not those of the other website' );

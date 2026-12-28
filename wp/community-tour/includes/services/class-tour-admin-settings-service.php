@@ -127,7 +127,7 @@ class Community_Tour_Tour_Admin_Settings_Service {
             $delay_minutes = max( 0, min( 10080, absint( $request->get_param('new_story_email_digest_delay_minutes') ) ) );
             update_option('ct_new_story_email_digest_delay_minutes', $delay_minutes);
         }
-        if ( $request->has_param( 'delete_data' ) ) update_option( Community_Tour_Uninstaller::DELETE_DATA_OPTION, (int) (bool) $request->get_param( 'delete_data' ) );
+        if ( $request->has_param( 'delete_data' ) ) update_option( Community_Tour_Uninstaller::DELETE_DATA_OPTION, (int) rest_sanitize_boolean( $request->get_param( 'delete_data' ) ) );
         if ($request->has_param('docs_heading')) update_option('ct_docs_heading', sanitize_text_field($request->get_param('docs_heading')));
         if ($request->has_param('docs_intro')) update_option('ct_docs_intro', sanitize_textarea_field($request->get_param('docs_intro')));
 

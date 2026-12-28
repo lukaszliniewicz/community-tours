@@ -69,28 +69,38 @@ class Community_Tour_Uninstaller {
             set_time_limit( 0 );
         }
 
-        self::remove_files_and_tours();
+        // What is left after a failure stays with its records and the choice, so that deleting the
+        // plugin once more can finish.
+        if ( ! self::remove_files() || ! self::remove_tours() ) {
+            error_log( 'Community Tours: not everything could be deleted. Install the plugin and delete it again to finish.' );
+            return;
+        }
         ( new Community_Tour_Tour_Participant_Service() )->set_tour_creators( array() );
         self::remove_empty_folders();
-        self::remove_tables();
-        self::remove_options();
+        if ( self::remove_tables() ) {
+            self::remove_options();
+        }
     }
 
     /** Each file is deleted by its record, because another website may keep its photos in the same folder. */
-    private static function remove_files_and_tours() {
+    private static function remove_files() {
         global $wpdb;
-        $tours = new Community_Tour_Tour_Service();
-        foreach ( $wpdb->get_col( "SELECT id FROM {$wpdb->prefix}ct_tours" ) as $tour_id ) {
-            $tours->delete_tour( $tour_id );
+        $removed = array();
+        foreach ( $wpdb->get_results( "SELECT * FROM {$wpdb->prefix}ct_media", ARRAY_A ) as $row ) {
+            $removed[] = Community_Tour_Media_Storage::delete_row_files( $row );
         }
         $help = new Community_Tour_Docs_Service();
         foreach ( $wpdb->get_col( "SELECT id FROM {$wpdb->prefix}ct_docs_media" ) as $media_id ) {
-            $help->delete_media( $media_id );
+            $removed[] = $help->delete_media( $media_id );
         }
-        // What was uploaded and never used.
-        foreach ( $wpdb->get_results( "SELECT * FROM {$wpdb->prefix}ct_media", ARRAY_A ) as $row ) {
-            Community_Tour_Media_Storage::delete_row_files( $row );
-        }
+        return ! array_filter( $removed, 'is_wp_error' );
+    }
+
+    private static function remove_tours() {
+        global $wpdb;
+        $tours = new Community_Tour_Tour_Service();
+        $removed = array_map( array( $tours, 'delete_tour' ), $wpdb->get_col( "SELECT id FROM {$wpdb->prefix}ct_tours" ) );
+        return ! array_filter( $removed, 'is_wp_error' );
     }
 
     private static function remove_empty_folders() {
@@ -131,10 +141,12 @@ class Community_Tour_Uninstaller {
         global $wpdb;
         // Older installs have foreign keys between the tables.
         $wpdb->query( 'SET FOREIGN_KEY_CHECKS = 0' );
+        $dropped = array();
         foreach ( array_keys( Community_Tour_Activator::schema() ) as $table ) {
-            $wpdb->query( "DROP TABLE IF EXISTS `{$wpdb->prefix}{$table}`" );
+            $dropped[] = $wpdb->query( "DROP TABLE IF EXISTS `{$wpdb->prefix}{$table}`" );
         }
         $wpdb->query( 'SET FOREIGN_KEY_CHECKS = 1' );
+        return ! in_array( false, $dropped, true );
     }
 
     private static function remove_options() {
